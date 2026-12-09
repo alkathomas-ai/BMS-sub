@@ -1,0 +1,7 @@
+{
+  "BMS_ENV": "prod",
+  "BMS_API_BASE_URL": "",
+  "BMS_REALTIME_URL": "",
+  "BMS_USE_MOCKS": "false",
+  "BMS_LOG_LEVEL": "warning"
+}

@@ -1,0 +1,19 @@
+name: bms_widgets
+description: "Reusable BMS UI components (buttons, inputs, cards, chips, sheets, nav bar, states, icons)."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  bms_theme: any
+  path_drawing: ^1.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

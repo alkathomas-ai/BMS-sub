@@ -1,0 +1,105 @@
+# App workflows
+
+Every workflow here comes from the design artifacts (`docs/design-specs/*.md`).
+Nothing is invented. Where the artifacts disagree, the spec docs record which
+reading was implemented.
+
+## 1. Mandatory cross-app workflow: fault → repair → confirmation
+
+People: **Sneha Pillai** (Station Manager, GreenMile Fleet), **Vikram Krishnan**
+(Service Manager, Kochi) and **Riya Nair** (Service Engineer). Escalations go
+to **Kiran Das** (Super Admin, web).
+
+The fault: **BMS_E12** cell over-temperature on **Porter1 · C1 · Bay 4**, pack
+**PK-127**, 61 °C.
+
+| Step | Who / app | What happens | State after |
+|---|---|---|---|
+| A1 | Controller → Station app | Critical alert *Cell over-temperature*, 61 °C on PK-127 | Alert open |
+| A2 | Sneha · Station | **Report fault** (type, priority, note, photo) | Issue `IS-0042` New · **bay locked for riders** |
+| A3 | Vikram · Service (SM) | Reviews the issue and asks *"Is the cabinet fan running?"* | Issue Asked |
+| A4 | Sneha · Station | Replies *"Fan is silent. Photo attached."* | Issue Ready |
+| A5 | Vikram · Service (SM) | **Create work order** `WO-1042`, High, due +4 h | WO Unassigned · Issue Converted |
+| A6 | Vikram · Service (SM) | **Assign** Riya (Free, 1.2 km) | WO Assigned (Riya sees "New") |
+| A7 | Riya · Service (SE) | **Accept** → **Start travel** (ETA 6 min, 1.2 km) → **Arrived** | Accepted → En route → On site |
+| A8 | Riya · Service (SE) | **Ask station to open the door** | `doorRequested` |
+| A9 | Sneha · Station | **Open door** | `doorOpened`, bay door open |
+| A10 | Riya · Service (SE) | Repair checklist (5 items) → **Mark resolved**: fan 92 mm × 1, 3 photos, root cause *Fan failure* | Resolved (SE sees "Awaiting verify") |
+| A11 | Vikram · Service (SM) | **Verify**: 4 safety checks → **Approve & close** (or **Reopen** with a reason) | Closed (or Reopened → back to Riya) |
+| A12 | Sneha · Station | Sees *"WO-1042 fixed · please confirm"*. The bay **stays locked** | Closed |
+| A13 | Sneha · Station | **Confirm fix** → bay returns to service. Or **Not fixed** with a reason → reopens | Confirmed (or Reopened) |
+
+How to run it on a device (mock mode):
+
+* **Station app.** Sign in as Sneha, open the alert and report it. The director
+  then plays A3 and A5 to A8 and A10 to A11, with short delays. Open the door
+  when asked, and confirm the fix at the end.
+* **Service app.** Sign in as Vikram and work through IS-0042; the director
+  answers as Sneha. Then sign out and sign in as Riya to do A7 to A10, and sign
+  back in as Vikram to verify. The director then confirms as Sneha.
+
+## 2. Work-order lifecycle (`WorkOrderWorkflow`)
+
+| Action | Role | From | To |
+|---|---|---|---|
+| assign | SM | Unassigned | Assigned |
+| reassign | SM | Assigned, Accepted, On hold, Reopened, Escalated | Assigned |
+| decline (with reason) | SE | Assigned | Unassigned |
+| accept | SE | Assigned, Reopened | Accepted |
+| startTravel | SE | Accepted | En route |
+| arrive | SE | En route | On site |
+| startRepair | SE | On site | Repairing |
+| requestDoor (once) | SE | On site, Repairing | — |
+| openDoor (after a request) | Station Manager | On site, Repairing | — |
+| putOnHold (Needs a part / Needs help / Unsafe to continue / Something else + finding) | SE | Repairing | On hold |
+| resume | SE | On hold | Repairing |
+| orderPart (once) | SM | On hold | — |
+| resolve (photo ≥ 1, root cause, parts, checklist) | SE | Repairing | Resolved |
+| approveAndClose (4 safety checks) | SM | Resolved | Closed |
+| reopen (Still overheating in the charge test / Photos don't show the new fan / Something else) | SM | Resolved | Reopened |
+| escalate (to Kiran Das) | SM | any open state except Escalated | Escalated |
+| changePriority (due = created + SLA: High 4 h, Medium 8 h, Low 24 h) | SM | any open state | — |
+| confirmResolution | Station Manager | Closed | Confirmed (bay unlocked) |
+| reportNotFixed (reason) | Station Manager | Closed | Reopened |
+
+SM list grouping:
+
+* **Open**
+  * Unassigned
+  * Assigned (Assigned, Accepted, En route, On site, Reopened)
+  * Repairing (Repairing, On hold)
+  * Escalated
+* **To verify**: Resolved
+* **Closed**: Closed, Confirmed
+
+Bay lock rule: from the report until the Station Manager **confirms**.
+Closing a work order alone never unlocks the bay, and *Return to service* is
+refused while the work order is open.
+
+## 3. Issue lifecycle
+
+New → Asked (SM question) → Ready (reporter replied) → **Converted** (work
+order created). An issue can also be **Returned** to the reporter with a
+reason, which unlocks the bay.
+
+## 4. Inventory
+
+Sneha requests packs for a station. The request goes to the **web-based
+Inventory Manager**. In mock mode the director approves it, then dispatches a
+van, and the transfer stages run Requested → Approved → On the way. Sneha
+confirms each received pack, or reports missing packs; the request completes
+when every pack is received, and station stock updates.
+
+## 5. Rider swap
+
+1. 07a How it works
+2. 07a2 Scan the cabinet QR (simulated)
+3. 07b Checking the rider. If there are unpaid dues, 07c **Locked**: pay ₹455, then continue.
+4. 07d Verified
+5. 07e Return PK-2041 into C1 · Bay 4
+6. 07f Checking the pack
+7. 07g Take PK-103 (98 %) from C2 · Bay 7
+8. 07h Fit the pack
+9. 07i Receipt
+
+The swap then shows in Activity and Wallet.

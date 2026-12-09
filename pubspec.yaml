@@ -1,0 +1,80 @@
+name: bms_platform
+description: BMS Flutter monorepo — Station Manager, Service and Rider apps plus shared packages.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+# Pub workspace: one shared lockfile / resolution for every app and package.
+# (Melos 7+ reads its configuration from the `melos:` key below; the old
+# standalone melos.yaml is no longer used.)
+workspace:
+  - packages/bms_core
+  - packages/bms_models
+  - packages/bms_network
+  - packages/bms_auth
+  - packages/bms_theme
+  - packages/bms_widgets
+  - packages/bms_realtime
+  - packages/bms_shared
+  - apps/station_manager
+  - apps/service_app
+  - apps/rider_app
+
+dev_dependencies:
+  melos: ^8.10.0
+  flutter_lints: ^6.0.0
+
+melos:
+  command:
+    bootstrap:
+      # Resolution is shared through the pub workspace; this only keeps
+      # IDE run configurations in sync.
+      runPubGetInParallel: true
+
+  scripts:
+    analyze:
+      description: Static analysis for every package and app (fails on infos).
+      exec:
+        command: flutter analyze --fatal-infos --no-pub .
+        concurrency: 4
+
+    format:
+      description: Format all Dart sources.
+      run: dart format packages apps
+
+    format:check:
+      description: Verify formatting (CI).
+      run: dart format --output=none --set-exit-if-changed packages apps
+
+    test:
+      description: Run tests in every package/app that has a test/ folder.
+      exec:
+        command: flutter test --no-pub
+        concurrency: 1
+      packageFilters:
+        dirExists: test
+
+    codegen:
+      description: Run build_runner (freezed / json_serializable) where needed.
+      exec:
+        command: dart run build_runner build --delete-conflicting-outputs
+        concurrency: 1
+      packageFilters:
+        dependsOn: build_runner
+
+    build:station:dev:
+      description: Debug APK — Station Manager (dev environment).
+      run: cd apps/station_manager && flutter build apk --debug --flavor dev --dart-define-from-file=../../config/env/dev.json
+
+    build:service:dev:
+      description: Debug APK — Service app (dev environment).
+      run: cd apps/service_app && flutter build apk --debug --flavor dev --dart-define-from-file=../../config/env/dev.json
+
+    build:rider:dev:
+      description: Debug APK — Rider app (dev environment).
+      run: cd apps/rider_app && flutter build apk --debug --flavor dev --dart-define-from-file=../../config/env/dev.json
+
+    build:all:dev:
+      description: Debug APKs for all three apps.
+      run: melos run build:station:dev && melos run build:service:dev && melos run build:rider:dev

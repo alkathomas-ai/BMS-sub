@@ -1,0 +1,78 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:bms_models/bms_models.dart';
+import 'package:bms_shared/bms_shared.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:station_manager/core/view_status.dart';
+import 'package:station_manager/features/report_fault/presentation/cubit/report_fault_cubit.dart';
+
+import '../helpers/backend.dart';
+
+void main() {
+  late BmsMockBackend backend;
+  setUp(() => backend = snehaBackend());
+  tearDown(() => backend.dispose());
+
+  ReportFaultCubit build({String? station, String? cab, int? bay}) => ReportFaultCubit(
+    stations: backend,
+    alerts: backend,
+    issues: backend,
+    initialStationId: station,
+    initialCabinetId: cab,
+    initialBay: bay,
+  );
+
+  blocTest<ReportFaultCubit, ReportFaultState>(
+    'pre-selects the faulted bay and its fault type',
+    build: build,
+    wait: const Duration(milliseconds: 20),
+    verify: (c) {
+      final s = c.state;
+      expect(s.status, ViewStatus.ready);
+      expect(s.stationId, 'porter1');
+      expect(s.assetLabel, 'C1 · Bay 4');
+      expect(s.faultType, 'Cell over-temp');
+      expect(s.valid, isFalse, reason: 'needs a note or a photo');
+      expect(s.hint, 'Add a note or a photo');
+    },
+  );
+
+  blocTest<ReportFaultCubit, ReportFaultState>(
+    'switching to a charger clears the fault type',
+    build: build,
+    act: (c) async {
+      await flush();
+      c.selectKind(AssetKind.charger);
+    },
+    verify: (c) {
+      expect(c.state.kind, AssetKind.charger);
+      expect(c.state.faultType, isNull);
+      expect(c.state.hint, 'Pick what’s wrong');
+    },
+  );
+
+  blocTest<ReportFaultCubit, ReportFaultState>(
+    'submitting reports the issue and locks the bay',
+    build: build,
+    act: (c) async {
+      await flush();
+      c.togglePhoto();
+      await c.submit();
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (c) {
+      final issue = c.state.submitted!;
+      expect(issue.asset.label, 'Porter1 · C1 · Bay 4');
+      expect(issue.faultType, 'Cell over-temperature');
+      expect(issue.status, IssueStatus.open);
+      final bay = backend.stationsSnapshot.firstWhere((s) => s.id == 'porter1').bay('C1', 4)!;
+      expect(bay.lockedOut, isTrue);
+    },
+  );
+
+  blocTest<ReportFaultCubit, ReportFaultState>(
+    'honours a pre-filled bay',
+    build: () => build(station: 'porter1', cab: 'C2', bay: 3),
+    wait: const Duration(milliseconds: 20),
+    verify: (c) => expect(c.state.assetLabel, 'C2 · Bay 3'),
+  );
+}

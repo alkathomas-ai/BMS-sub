@@ -1,0 +1,7 @@
+{
+  "BMS_ENV": "dev",
+  "BMS_API_BASE_URL": "http://10.0.2.2:8080/api/v1",
+  "BMS_REALTIME_URL": "ws://10.0.2.2:8080/ws",
+  "BMS_USE_MOCKS": "true",
+  "BMS_LOG_LEVEL": "debug"
+}

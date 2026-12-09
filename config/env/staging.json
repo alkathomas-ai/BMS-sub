@@ -1,0 +1,7 @@
+{
+  "BMS_ENV": "staging",
+  "BMS_API_BASE_URL": "",
+  "BMS_REALTIME_URL": "",
+  "BMS_USE_MOCKS": "true",
+  "BMS_LOG_LEVEL": "info"
+}

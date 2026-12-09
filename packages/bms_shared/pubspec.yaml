@@ -1,0 +1,26 @@
+name: bms_shared
+description: "Shared BMS business layer: repositories, use cases, mock backend and fixtures used by more than one app."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  bms_auth: any
+  bms_core: any
+  bms_models: any
+  bms_network: any
+  bms_realtime: any
+  equatable: ^2.0.7
+  flutter_bloc: ^9.1.1
+  get_it: ^9.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.4

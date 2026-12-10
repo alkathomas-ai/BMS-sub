@@ -61,6 +61,63 @@ class _FadeUpState extends State<FadeUp> with SingleTickerProviderStateMixin {
   );
 }
 
+/// Artifact `ride` entry: the hero scooter rides in from the right —
+/// translateX 70→0 and opacity 0→1 over 1.2 s with
+/// `cubic-bezier(.16, 1, .3, 1)`, after a 0.2 s delay. Plays once when shown;
+/// under reduced motion it is simply there.
+class RideIn extends StatefulWidget {
+  const RideIn({super.key, required this.child, this.dx = 70});
+
+  final Widget child;
+  final double dx;
+
+  static const delay = Duration(milliseconds: 200);
+  static const duration = Duration(milliseconds: 1200);
+  static const curve = Cubic(0.16, 1, 0.3, 1);
+
+  @override
+  State<RideIn> createState() => _RideInState();
+}
+
+class _RideInState extends State<RideIn> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: RideIn.delay + RideIn.duration);
+  late final Animation<double> _a = CurvedAnimation(
+    parent: _c,
+    curve: Interval(
+      RideIn.delay.inMilliseconds / (RideIn.delay + RideIn.duration).inMilliseconds,
+      1,
+      curve: RideIn.curve,
+    ),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.isAnimating || _c.isCompleted) return;
+    if (reduceMotion(context)) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _a,
+    builder: (_, child) => Opacity(
+      opacity: _a.value.clamp(0.0, 1.0),
+      child: Transform.translate(offset: Offset(widget.dx * (1 - _a.value), 0), child: child),
+    ),
+    child: widget.child,
+  );
+}
+
 /// Drives a looping animation value 0→1 (optionally reversing). Under reduced
 /// motion the value is pinned to [still].
 class LoopAnimation extends StatefulWidget {

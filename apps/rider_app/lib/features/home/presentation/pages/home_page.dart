@@ -362,10 +362,13 @@ class _VehiclePage extends StatelessWidget {
           right: 0,
           top: t.isDark ? 2 : 18,
           child: Center(
-            child: Bob(
-              distance: t.isDark ? -5 : -8,
-              duration: Duration(milliseconds: t.isDark ? 2000 : 1100),
-              child: ScooterArt(width: t.isDark ? 156 : 142, view: ScooterView.hero),
+            // Rides in from the right (artifact `ride`), then keeps bobbing.
+            child: RideIn(
+              child: Bob(
+                distance: t.isDark ? -5 : -8,
+                duration: Duration(milliseconds: t.isDark ? 2000 : 1100),
+                child: ScooterArt(width: t.isDark ? 156 : 142, view: ScooterView.hero),
+              ),
             ),
           ),
         ),

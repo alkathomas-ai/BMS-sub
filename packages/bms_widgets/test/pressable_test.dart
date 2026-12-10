@@ -188,6 +188,7 @@ void main() {
       ),
     );
     await tester.tap(find.text('Send report'));
+    await tester.pump(const Duration(milliseconds: 260)); // press seen, action starts
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
@@ -238,10 +239,46 @@ void main() {
     expect(_iconScale(tester), 1);
   });
 
-  testWidgets('the tap is delivered on release, not delayed by the animation', (tester) async {
+  testWidgets('the tap fires once the press has been seen (press, then bounce back)', (tester) async {
     var taps = 0;
     await tester.pumpWidget(_host(_option('Reserve', () => taps++)));
     await tester.tap(find.text('Reserve'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(taps, 0, reason: 'still showing the press');
+    expect(_scaleOf(tester, 'Reserve'), closeTo(0.965, 0.002));
+    for (var i = 0; i < 9; i++) {
+      await tester.pump(const Duration(milliseconds: 16)); // real frames, as on a device
+    }
+    expect(taps, 1, reason: 'fires ~240 ms after a quick tap');
+    expect(_scaleOf(tester, 'Reserve'), greaterThan(0.995), reason: 'button is back to full size');
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+  });
+
+  testWidgets('a repeat tap while the press is showing is ignored', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(_host(_option('Reserve', () => taps++)));
+    await tester.tap(find.text('Reserve'));
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(find.text('Reserve'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(taps, 1);
+  });
+
+  testWidgets('filters still fire immediately', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _host(
+        BmsPressable(
+          onTap: () => taps++,
+          style: BmsPressStyle.filter,
+          child: const SizedBox(width: 100, height: 40, child: Center(child: Text('All'))),
+        ),
+      ),
+    );
+    await tester.tap(find.text('All'));
     expect(taps, 1);
     await tester.pumpAndSettle();
   });
@@ -409,7 +446,7 @@ void main() {
     );
 
     await tester.tap(find.text('Pay now'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 260));
     await tester.tap(find.text('Pay now'), warnIfMissed: false); // ignored while processing
     await tester.pump(const Duration(milliseconds: 120));
     await tester.pump(const Duration(milliseconds: 100));
@@ -426,6 +463,7 @@ void main() {
     expect(find.text('Pay now'), findsOneWidget, reason: 'resets for a retry');
 
     await tester.tap(find.text('Pay now'));
+    await tester.pump(const Duration(milliseconds: 260));
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pump();
     expect(find.text('Done'), findsOneWidget);
@@ -539,6 +577,7 @@ void main() {
     expect(taps, 0);
 
     await tester.tap(find.text('C')); // a real tap in the list still presses + fires
+    await tester.pump(const Duration(milliseconds: 300));
     expect(taps, 1);
     await tester.pumpAndSettle();
   });

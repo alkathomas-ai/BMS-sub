@@ -32,8 +32,10 @@ enum BmsPressStyle {
 /// **Release:** springs back over ~340 ms with a slight overshoot
 /// (`cubic-bezier(0.34, 1.56, 0.64, 1)`); movement and the tint ease out over
 /// 300 ms (`cubic-bezier(0.22, 1, 0.36, 1)`); icons spring back over 300 ms.
-/// A quick tap still plays the whole press. The tap itself is delivered on
-/// release as normal — the animation never delays navigation.
+/// A quick tap still plays the whole press. The tap fires once the press has
+/// been seen: when the spring-back has brought the button back to full size
+/// ([tapAfterRelease] into the release; ~240 ms after touch for a quick tap),
+/// so a new page never covers the press. Repeat taps meanwhile are ignored.
 ///
 /// **Hover** (only on devices with a real pointer: web / desktop): lifts 1 px
 /// (2 px for cards), brightens ~4% and icons grow to 1.08×.
@@ -103,6 +105,11 @@ class BmsPressable extends StatefulWidget {
   /// Show a not-allowed cursor (web / desktop) while disabled.
   final bool disabledCursor;
 
+  /// How far into the spring-back the tap fires: the button is back at full
+  /// size (starting its small overshoot), so the whole press has been seen
+  /// before a new screen or sheet covers it.
+  static const tapAfterRelease = Duration(milliseconds: 140);
+
   /// Press-in time.
   static const pressDuration = Duration(milliseconds: 100);
 
@@ -141,6 +148,7 @@ class _BmsPressableState extends State<BmsPressable> with TickerProviderStateMix
   int? _pointer;
   Offset? _downAt;
   Timer? _startTimer;
+  Timer? _tapTimer; // deferred onTap (see _handleTap)
 
   /// Inside a scrollable a touch waits this long (or for release) before
   /// pressing, so starting to scroll a list doesn't flash a press.
@@ -165,6 +173,7 @@ class _BmsPressableState extends State<BmsPressable> with TickerProviderStateMix
   @override
   void dispose() {
     _startTimer?.cancel();
+    _tapTimer?.cancel();
     _owners.removeWhere((_, owner) => owner == this);
     _press.dispose();
     _hover.dispose();
@@ -261,7 +270,21 @@ class _BmsPressableState extends State<BmsPressable> with TickerProviderStateMix
       });
     }
     _sawDown = false;
-    onTap(); // never delayed by the animation
+    if (_legacy) return onTap(); // filters: immediate, as before
+    // Let the press be seen before anything covers the button (a new page
+    // would hide it instantly): finish the press-in, start the spring-back,
+    // and fire once the button has bounced back to full size. Quick tap:
+    // ~240 ms after touch. Repeat taps meanwhile are ignored.
+    if (_tapTimer?.isActive ?? false) return;
+    final v = _press.value.clamp(0.0, 1.0);
+    final bounce = BmsPressable.tapAfterRelease.inMicroseconds;
+    final wait = _releasing
+        ? bounce - ((1 - v) * BmsPressable.releaseDuration.inMicroseconds).round()
+        : ((1 - v) * BmsPressable.pressDuration.inMicroseconds).round() + bounce;
+    if (wait <= 0) return onTap();
+    _tapTimer = Timer(Duration(microseconds: wait), () {
+      if (mounted) onTap();
+    });
   }
 
   @override

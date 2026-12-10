@@ -107,8 +107,11 @@ screen, chips, tabs, icon buttons, radio options) goes through
   0.64, 1)` (a slight overshoot, < 1%). Movement and the tint ease out over
   300 ms with `cubic-bezier(0.22, 1, 0.36, 1)`. Icons spring back over 300 ms.
   A quick tap still plays the whole press.
-* **No delay:** the tap fires on release as normal. The animation never
-  holds back navigation.
+* **Press is always seen:** the tap fires once the spring-back has brought
+  the button back to full size (`BmsPressable.tapAfterRelease`, 140 ms into
+  the release; ~240 ms after touch for a quick tap). Otherwise a button that
+  opens a new page (Navigate, Reserve) is covered before its press shows.
+  Repeat taps meanwhile are ignored. Filters still fire immediately.
 * **Cards that open a screen:** the card itself is the pressable (e.g. the
   Home scooter card), not an invisible layer on top. Scale 0.98
   (`pressedScale: 0.98`) and a 2 px hover lift. Wide list rows use 0.98 too.

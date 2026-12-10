@@ -87,7 +87,7 @@ void main() {
     expect(saved.valueOrNull!.rider.fullName, 'Arjun K Menon');
   });
 
-  testWidgets('Reserve on the home card shows its press, then navigates on release without delay', (tester) async {
+  testWidgets('Reserve on the home card shows its press and bounce, then navigates', (tester) async {
     await pumpRiderApp(tester, g, initialLocation: Routes.home);
     final reserve = find.text('Reserve').first;
     await tester.ensureVisible(reserve);
@@ -103,9 +103,11 @@ void main() {
     expect(find.byType(ReservationPage), findsNothing);
 
     await gesture.up();
-    await tester.pump(); // router processes the push
-    await tester.pump(const Duration(milliseconds: 16)); // next frame
-    expect(find.byType(ReservationPage), findsOneWidget, reason: 'navigates on release, not delayed');
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.byType(ReservationPage), findsNothing, reason: 'the spring-back is seen first');
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(find.byType(ReservationPage), findsOneWidget, reason: 'then it navigates (~140 ms after release)');
     await settle(tester);
   });
 
@@ -124,7 +126,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '50');
     await tester.pump();
     await tester.tap(find.text('Add ₹50'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 260));
     expect(find.text('Check the amount'), findsOneWidget);
     expect(find.text('Minimum top-up is ₹100'), findsOneWidget);
     await settle(tester, const Duration(milliseconds: 1600));
@@ -133,7 +135,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '500');
     await tester.pump();
     await tester.tap(find.text('Add ₹500'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 260));
     var sawAdded = false;
     for (var i = 0; i < 20 && !sawAdded; i++) {
       await tester.pump(const Duration(milliseconds: 50));

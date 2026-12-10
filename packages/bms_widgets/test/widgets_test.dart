@@ -13,6 +13,7 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(_host(BmsButton(label: 'Report fault', onPressed: () => taps++)));
     await tester.tap(find.text('Report fault'));
+    await tester.pump(const Duration(milliseconds: 260)); // tap fires after the press is seen
     expect(taps, 1);
 
     await tester.pumpWidget(_host(BmsButton(label: 'Report fault', loading: true, onPressed: () => taps++)));
@@ -36,6 +37,7 @@ void main() {
     );
     expect(find.text('Stations'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(RegExp('Alerts')));
+    await tester.pump(const Duration(milliseconds: 260)); // tap fires after the press is seen
     expect(tapped, 1);
   });
 
@@ -50,6 +52,7 @@ void main() {
     var retried = false;
     await tester.pumpWidget(_host(BmsErrorState(message: 'Could not load', onRetry: () => retried = true)));
     await tester.tap(find.text('Try again'));
+    await tester.pump(const Duration(milliseconds: 260)); // tap fires after the press is seen
     expect(retried, isTrue);
   });
 }

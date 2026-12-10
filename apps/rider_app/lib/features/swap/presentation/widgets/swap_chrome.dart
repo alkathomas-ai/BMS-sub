@@ -81,7 +81,7 @@ class SwapPageScaffold extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 26,
                                 height: 1.15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w900,
                                 letterSpacing: -0.52,
                                 color: t.text,
                               ),
@@ -135,7 +135,7 @@ class SwapHeader extends StatelessWidget {
             const RiderPill(
               label: 'Cabinet open',
               icon: RiderIcons.unlock,
-              weight: FontWeight.w700,
+              weight: FontWeight.w800,
               padding: EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             )
           else
@@ -145,7 +145,7 @@ class SwapHeader extends StatelessWidget {
               'Swap at $stationName',
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.text),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.text),
             ),
           ),
           ConstrainedBox(
@@ -153,7 +153,7 @@ class SwapHeader extends StatelessWidget {
             child: Text(
               'Step $step of 5',
               textAlign: TextAlign.right,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.mute),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: t.mute),
             ),
           ),
         ],
@@ -226,7 +226,7 @@ class SwapSecondaryButton extends StatelessWidget {
         child: Center(
           child: Text(
             label,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: danger ? t.bad : t.text),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: danger ? t.bad : t.text),
           ),
         ),
       ),
@@ -319,7 +319,7 @@ class ChecklistCard extends StatelessWidget {
       CheckStatus.checking => Text('Checking…', style: TextStyle(fontSize: 12, color: t.mute)),
       CheckStatus.failed when c.detail != null => Text(
         c.detail!,
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: t.bad),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.bad),
       ),
       _ => null,
     };
@@ -329,7 +329,7 @@ class ChecklistCard extends StatelessWidget {
       children: [
         Text(
           c.type.label,
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
         ),
         ?sub,
       ],
@@ -465,19 +465,19 @@ class PackCard extends StatelessWidget {
               children: [
                 Text(
                   kicker,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.7, color: t.mute),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.7, color: t.mute),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   packId,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: t.text),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: t.text),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   detail,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight: returning ? FontWeight.w500 : FontWeight.w700,
+                    fontWeight: returning ? FontWeight.w500 : FontWeight.w800,
                     color: returning ? t.mute : t.accText,
                   ),
                 ),
@@ -545,7 +545,7 @@ class CabinetDiagram extends StatelessWidget {
               children: [
                 Text(
                   'Cabinet $cabinetId',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: RiderColors.nearWhite),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: RiderColors.nearWhite),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -589,12 +589,12 @@ class CabinetDiagram extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 footer,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.accText),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: t.accText),
               ),
               const Spacer(),
               Text(
                 '+1 other cabinet at this station',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.mute),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: t.mute),
               ),
             ],
           ),
@@ -632,7 +632,7 @@ class CabinetDiagram extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 'Bay $n',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: RiderColors.ink),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: RiderColors.ink),
               ),
             ],
           ),
@@ -653,7 +653,7 @@ class CabinetDiagram extends StatelessWidget {
             top: 6,
             child: Text(
               '$n',
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: t.mute),
+              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: t.mute),
             ),
           ),
           Positioned(

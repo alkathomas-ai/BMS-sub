@@ -12,6 +12,7 @@ import '../cubit/wallet_cubit.dart';
 /// Opens the top-up sheet bound to [cubit].
 Future<void> showTopUpSheet(BuildContext context, WalletCubit cubit) => showRiderSheet<void>(
   context,
+  scrollable: false,
   builder: (_) => BlocProvider.value(value: cubit, child: const TopUpSheet()),
 );
 
@@ -42,14 +43,15 @@ class _TopUpSheetState extends State<TopUpSheet> {
     });
   }
 
-  Future<void> _submit() async {
+  /// Runs the top-up; the button shows progress, then "Added" (or the
+  /// failure state) before the sheet closes.
+  Future<bool> _submit() async {
     final invalid = WalletRules.validateTopUp(_amount);
     if (invalid != null) {
       setState(() => _error = invalid);
-      return;
+      return false;
     }
-    final ok = await context.read<WalletCubit>().topUp(_amount!, _method);
-    if (ok && mounted) Navigator.of(context).pop();
+    return context.read<WalletCubit>().topUp(_amount!, _method);
   }
 
   @override
@@ -64,7 +66,7 @@ class _TopUpSheetState extends State<TopUpSheet> {
         children: [
           Text(
             'Top up wallet',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: t.text),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.text),
           ),
           const SizedBox(height: 4),
           Text(
@@ -96,7 +98,7 @@ class _TopUpSheetState extends State<TopUpSheet> {
             const SizedBox(height: 6),
             Text(
               _error!,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: t.bad),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.bad),
             ),
           ],
           const SizedBox(height: 14),
@@ -108,12 +110,14 @@ class _TopUpSheetState extends State<TopUpSheet> {
             segments: [for (final m in TopUpMethod.values) RiderSegment(m, m.label)],
           ),
           const SizedBox(height: 18),
-          BmsButton(
+          BmsActionButton(
             label: 'Add ${BmsFormat.inr(_amount ?? 0)}',
+            successLabel: 'Added',
+            failureLabel: _error != null ? 'Check the amount' : 'Not added · try again',
             height: 54,
             radius: 18,
-            loading: busy,
-            onPressed: _submit,
+            onPressed: busy ? null : _submit,
+            onSuccess: () => Navigator.of(context).pop(),
           ),
         ],
       ),

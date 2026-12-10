@@ -239,7 +239,13 @@ class _Photos extends StatelessWidget {
           if (i > 0) const SizedBox(width: 8),
           Expanded(
             child: i < tiles.length
-                ? (i < count ? GestureDetector(onLongPress: onRemove, child: tiles[i]) : tiles[i])
+                ? (i < count
+                      ? BmsPressable(
+                          key: ValueKey(i),
+                          onLongPress: onRemove,
+                          child: tiles[i],
+                        )
+                      : tiles[i])
                 : const SizedBox.shrink(),
           ),
         ],

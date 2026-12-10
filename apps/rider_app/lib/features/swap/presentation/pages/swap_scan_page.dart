@@ -225,7 +225,7 @@ class _TapPanel extends StatelessWidget {
           const SizedBox(height: 18),
           Text(
             title,
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: t.text),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: t.text),
           ),
           const SizedBox(height: 6),
           Text(
@@ -255,7 +255,7 @@ class _OtpPanel extends StatelessWidget {
         children: [
           Text(
             'Cabinet OTP',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: t.text),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: t.text),
           ),
           const SizedBox(height: 6),
           Text(

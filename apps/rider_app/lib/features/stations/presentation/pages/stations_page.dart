@@ -26,6 +26,24 @@ class StationsPage extends StatefulWidget {
 class _StationsPageState extends State<StationsPage> {
   final _search = TextEditingController();
 
+  /// "Use my location": clears the search and filter, refreshes the nearby
+  /// list (the loading state shows while it runs) and says how many matched.
+  Future<void> _nearMe(StationsCubit cubit) async {
+    _search.clear();
+    cubit
+      ..search('')
+      ..setFilter(StationFilter.all);
+    await cubit.load();
+    if (!mounted) return;
+    final n = cubit.state.visible.length;
+    showBmsToast(
+      context,
+      cubit.state.status == LoadStatus.ready
+          ? 'Showing $n station${n == 1 ? '' : 's'} near you'
+          : 'Couldn’t refresh nearby stations',
+    );
+  }
+
   @override
   void dispose() {
     _search.dispose();
@@ -77,7 +95,7 @@ class _StationsPageState extends State<StationsPage> {
                             MapButton(
                               icon: RiderIcons.crosshair,
                               label: 'Use my location',
-                              onTap: () => showBmsToast(context, 'Showing stations near you'),
+                              onTap: () => _nearMe(cubit),
                             ),
                           ],
                         ),

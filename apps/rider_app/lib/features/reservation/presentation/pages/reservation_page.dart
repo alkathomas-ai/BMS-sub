@@ -52,7 +52,7 @@ class ReservationPage extends StatelessWidget {
                           child: Text(
                             'Pack reserved',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.text),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.text),
                           ),
                         ),
                       ),
@@ -125,7 +125,7 @@ class _Hold extends StatelessWidget {
                         children: [
                           Text(
                             rsv.title,
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.text),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.text),
                           ),
                           Text(rsv.packLine, style: TextStyle(fontSize: 13, color: t.mute)),
                         ],
@@ -180,7 +180,7 @@ class _Hold extends StatelessWidget {
                     children: [
                       Text(
                         'Charger slot',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
                       ),
                       Text(
                         rsv.chargerSlot ?? 'None booked · 1 pack + 1 slot allowed',
@@ -193,13 +193,13 @@ class _Hold extends StatelessWidget {
                   button: true,
                   label: 'Book a charger slot',
                   excludeSemantics: true,
-                  child: GestureDetector(
+                  child: BmsPressable(
                     onTap: () => context.push(Routes.station(rsv.stationId)),
                     child: Padding(
                       padding: const EdgeInsets.all(6),
                       child: Text(
                         'Book',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.accText),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.accText),
                       ),
                     ),
                   ),
@@ -272,7 +272,7 @@ class _ActiveActions extends StatelessWidget {
                   child: Center(
                     child: Text(
                       'Navigate',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.text),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
                     ),
                   ),
                 ),
@@ -295,7 +295,7 @@ class _ActiveActions extends StatelessWidget {
                           )
                         : Text(
                             'Cancel hold',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.bad),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.bad),
                           ),
                   ),
                 ),
@@ -401,7 +401,7 @@ class _Countdown extends StatelessWidget {
                 children: [
                   Text(
                     'HELD FOR',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.96, color: t.mute),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.96, color: t.mute),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -409,7 +409,7 @@ class _Countdown extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 48,
                       height: 1,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       letterSpacing: -1.9,
                       color: t.text,
                       fontFeatures: const [FontFeature.tabularFigures()],

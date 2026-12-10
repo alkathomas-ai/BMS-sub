@@ -22,19 +22,23 @@ class MockSupportRepository implements SupportRepository {
   Future<Result<void>> requestCallback(CallbackSlot slot) => _ctl.run('support.callback', () => const Result.ok(null));
 
   @override
-  Future<Result<SupportTicket>> reportIssue(IssueCategory category, {String? stationName, String? note}) =>
-      _ctl.run('support.report', () {
-        final t = SupportTicket(
-          id: '#VT-${_ticketNo++}',
-          category: category,
-          stationName: stationName ?? _store.pack.lastSwapStation ?? 'Kaloor Hub',
-          status: TicketStatus.received,
-          openedAt: _store.now,
-          note: note,
-        );
-        _store
-          ..tickets = [t, ..._store.tickets]
-          ..notify();
-        return Result.ok(t);
-      });
+  Future<Result<SupportTicket>> reportIssue(IssueReport report) => _ctl.run('support.report', () {
+    final missing = report.missing;
+    if (missing != null) return Result.err(ValidationFailure(missing));
+    final t = SupportTicket(
+      id: '#VT-${_ticketNo++}',
+      category: report.category,
+      stationName: report.stationName,
+      status: TicketStatus.received,
+      openedAt: _store.now,
+      note: report.note,
+      cabinetId: report.cabinetId,
+      bayNumber: report.bayNumber,
+      packId: report.packId,
+    );
+    _store
+      ..tickets = [t, ..._store.tickets]
+      ..notify();
+    return Result.ok(t);
+  });
 }

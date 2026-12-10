@@ -3,7 +3,10 @@ import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _host(Widget child) => MaterialApp(theme: BmsTheme.build(BmsTokens.dark), home: Scaffold(body: Center(child: child)));
+Widget _host(Widget child) => MaterialApp(
+  theme: BmsTheme.build(BmsTokens.dark),
+  home: Scaffold(body: Center(child: child)),
+);
 
 void main() {
   testWidgets('BmsButton fires and is disabled while loading', (tester) async {
@@ -19,14 +22,18 @@ void main() {
 
   testWidgets('BmsNavBar shows only the active label and reports taps', (tester) async {
     int? tapped;
-    await tester.pumpWidget(_host(BmsNavBar(
-      items: const [
-        BmsNavItem(label: 'Stations', icon: BmsIcons.cabinet),
-        BmsNavItem(label: 'Alerts', icon: BmsIcons.bell, badge: 2),
-      ],
-      currentIndex: 0,
-      onTap: (i) => tapped = i,
-    )));
+    await tester.pumpWidget(
+      _host(
+        BmsNavBar(
+          items: const [
+            BmsNavItem(label: 'Stations', icon: BmsIcons.cabinet),
+            BmsNavItem(label: 'Alerts', icon: BmsIcons.bell, badge: 2),
+          ],
+          currentIndex: 0,
+          onTap: (i) => tapped = i,
+        ),
+      ),
+    );
     expect(find.text('Stations'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(RegExp('Alerts')));
     expect(tapped, 1);

@@ -7,7 +7,8 @@ part 'operations.g.dart';
 enum SwapStatus {
   completed('Completed'),
   rejected('Rejected'),
-  interrupted('Interrupted');
+  interrupted('Interrupted')
+  ;
 
   const SwapStatus(this.label);
   final String label;
@@ -49,7 +50,8 @@ enum CommandType {
   maintenanceOn('Put into maintenance'),
   maintenanceOff('End maintenance'),
   takeOffline('Take offline'),
-  bringOnline('Bring online');
+  bringOnline('Bring online')
+  ;
 
   const CommandType(this.label);
   final String label;

@@ -10,7 +10,9 @@ import '../domain/support_repository.dart';
 /// * `GET  /rider/support/contact`     → `SupportContact`
 /// * `GET  /rider/support/tickets`     → `[SupportTicket]`
 /// * `POST /rider/support/callbacks`   `{slot}`
-/// * `POST /rider/support/tickets`     `{category, stationName?, note?}` → `SupportTicket`
+/// * `POST /rider/support/tickets`     `{category, stationId, cabinetId?, bayNumber?, packId?, note?}`
+///   → `SupportTicket`. The backend also raises an `Alert` with
+///   `source: rider` for the station's manager (Station Manager app → Alerts).
 class RemoteSupportRepository implements SupportRepository {
   RemoteSupportRepository(this._api);
   final ApiClient _api;
@@ -30,13 +32,7 @@ class RemoteSupportRepository implements SupportRepository {
       Result.guard(() => _api.postJson('/rider/support/callbacks', body: {'slot': slot.name}));
 
   @override
-  Future<Result<SupportTicket>> reportIssue(IssueCategory category, {String? stationName, String? note}) =>
-      Result.guard(
-        () async => SupportTicket.fromJson(
-          await _api.postJson(
-            '/rider/support/tickets',
-            body: {'category': category.name, 'stationName': ?stationName, 'note': ?note},
-          ),
-        ),
-      );
+  Future<Result<SupportTicket>> reportIssue(IssueReport report) => Result.guard(
+    () async => SupportTicket.fromJson(await _api.postJson('/rider/support/tickets', body: report.toJson())),
+  );
 }

@@ -50,6 +50,23 @@ class AccountCubit extends Cubit<AccountState> {
     if (next != null) await _save(AlertLevelRules.toggle(_levels, next));
   }
 
+  /// Saves a new display name. Returns true on success so the edit sheet can
+  /// show its confirmation and close; failures surface as a toast.
+  Future<bool> rename(String fullName) async {
+    final r = await _repo.updateName(fullName);
+    if (isClosed) return false;
+    return r.fold(
+      (f) {
+        emit(state.copyWith(message: uiMessage(f.message, error: true)));
+        return false;
+      },
+      (saved) {
+        emit(state.copyWith(profile: saved, message: uiMessage('Profile updated')));
+        return true;
+      },
+    );
+  }
+
   List<int> get _levels => state.profile?.rider.alertLevels ?? const [];
 
   Future<void> _save(List<int> levels) async {

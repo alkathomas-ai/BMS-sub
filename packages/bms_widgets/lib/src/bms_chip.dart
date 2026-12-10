@@ -2,6 +2,7 @@ import 'package:bms_theme/bms_theme.dart';
 import 'package:flutter/material.dart';
 
 import 'bms_icon.dart';
+import 'bms_tap.dart';
 
 /// Status pill: tone background, tone foreground, 11px/700 label.
 class BmsStatusChip extends StatelessWidget {
@@ -60,32 +61,33 @@ class BmsFilterChip extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      child: Material(
-        color: selected ? t.hSel : t.surf,
-        shape: StadiumBorder(side: BorderSide(color: selected ? Colors.transparent : t.line)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: selected ? t.hSelShadow : null,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(label, style: BmsType.meta.copyWith(color: fg)),
-                if (count != null) ...[
-                  const SizedBox(width: 6),
-                  Text(
-                    '$count',
-                    style: BmsType.meta.copyWith(color: selected ? t.accText : t.mute, fontWeight: FontWeight.w800),
-                  ),
-                ],
+      child: BmsPressable(
+        style: BmsPressStyle.filter, // filters keep their established press
+        borderRadius: BorderRadius.circular(18),
+        decoration: BoxDecoration(
+          color: selected ? t.hSel : t.surf,
+          border: Border.all(color: selected ? Colors.transparent : t.line),
+        ),
+        onTap: onTap,
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: selected ? t.hSelShadow : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: BmsType.meta.copyWith(color: fg)),
+              if (count != null) ...[
+                const SizedBox(width: 6),
+                Text(
+                  '$count',
+                  style: BmsType.meta.copyWith(color: selected ? t.accText : t.mute, fontWeight: FontWeight.w800),
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),

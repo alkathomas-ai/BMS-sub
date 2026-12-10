@@ -188,7 +188,10 @@ class _FilterChip extends StatelessWidget {
           color: selected ? r.chipOn : r.bar,
           child: Material(
             type: MaterialType.transparency,
-            child: InkWell(
+            child: BmsPressable(
+              style: BmsPressStyle.filter, // filters keep their established press
+              key: ValueKey(filter),
+              borderRadius: BorderRadius.circular(18),
               onTap: onTap,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -199,7 +202,7 @@ class _FilterChip extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       filter.label,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg),
                     ),
                   ],
                 ),
@@ -225,7 +228,7 @@ class _ZoomStack extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: InkWell(
+      child: BmsPressable(
         onTap: onTap,
         child: SizedBox.square(
           dimension: 46,
@@ -302,7 +305,7 @@ class _SelectedCard extends StatelessWidget {
                     Text(
                       s.name,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: r.cardText),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: r.cardText),
                     ),
                     const SizedBox(height: 2),
                     Row(
@@ -352,7 +355,7 @@ class _SelectedCard extends StatelessWidget {
                           const SizedBox(height: 5),
                           Text(
                             features[i].$2,
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: r.cardText),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: r.cardText),
                           ),
                         ],
                       ),
@@ -383,7 +386,7 @@ class _SelectedCard extends StatelessWidget {
                           child: Text(
                             'Navigate',
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: r.cardText),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: r.cardText),
                           ),
                         ),
                       ],

@@ -68,11 +68,19 @@ abstract final class BmsBootstrap {
     // AuthCubit is the token provider for ApiClient, and ApiClient backs the
     // remote AuthRepository; a lazy provider breaks the cycle.
     final tokens = _LazyTokens(() => di<AuthCubit>());
-    final api = ApiClient(config: ApiConfig.fromEnvironment(env, appId: o.appId), tokens: tokens, logger: log);
+    final api = ApiClient(
+      config: ApiConfig.fromEnvironment(env, appId: o.appId),
+      tokens: tokens,
+      logger: log,
+    );
     di.registerSingleton<ApiClient>(api);
 
     final AuthRepository authRepo = env.useMocks ? MockAuthRepository() : RemoteAuthRepository(api);
-    final auth = AuthCubit(repository: authRepo, store: SessionStore(secure, key: '${o.appId}.session'), allowedRoles: o.allowedRoles);
+    final auth = AuthCubit(
+      repository: authRepo,
+      store: SessionStore(secure, key: '${o.appId}.session'),
+      allowedRoles: o.allowedRoles,
+    );
     di
       ..registerSingleton<AuthRepository>(authRepo)
       ..registerSingleton<AuthCubit>(auth);

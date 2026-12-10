@@ -12,9 +12,9 @@ class JsonCacheStore {
   final DateTime Function() _now;
 
   Future<void> put(String key, Object? json) => _kv.setString(
-        'cache:$key',
-        jsonEncode({'at': _now().toIso8601String(), 'data': json}),
-      );
+    'cache:$key',
+    jsonEncode({'at': _now().toIso8601String(), 'data': json}),
+  );
 
   CachedValue? get(String key) {
     final raw = _kv.getString('cache:$key');

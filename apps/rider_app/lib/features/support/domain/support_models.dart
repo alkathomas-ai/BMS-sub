@@ -13,6 +13,59 @@ enum IssueCategory {
 
   const IssueCategory(this.label);
   final String label;
+
+  /// A door fault only makes sense with the cabinet it happened at.
+  bool get needsCabinet => this == doorDidNotOpen;
+
+  /// Charge and heat problems are about one specific pack.
+  bool get needsPack => this == wrongChargeLevel || this == batteryOverheating;
+
+  /// Whether the cabinet / bay picker is offered at all.
+  bool get asksCabinet => this != paymentProblem && this != stationOffline;
+
+  /// Whether the battery picker is offered at all.
+  bool get asksPack => this != stationOffline && this != paymentProblem;
+}
+
+/// Everything the station manager needs to act on a rider's report: what
+/// went wrong, where (station, cabinet, bay) and with which pack.
+class IssueReport extends Equatable {
+  const IssueReport({
+    required this.category,
+    required this.stationId,
+    required this.stationName,
+    this.cabinetId,
+    this.bayNumber,
+    this.packId,
+    this.note,
+  });
+
+  final IssueCategory category;
+  final String stationId;
+  final String stationName;
+  final String? cabinetId;
+  final int? bayNumber;
+  final String? packId;
+  final String? note;
+
+  /// Null when the report can be sent, otherwise what is missing.
+  String? get missing {
+    if (category.needsCabinet && cabinetId == null) return 'Pick the cabinet';
+    if (category.needsPack && packId == null) return 'Pick the battery';
+    return null;
+  }
+
+  Json toJson() => {
+    'category': category.name,
+    'stationId': stationId,
+    'cabinetId': ?cabinetId,
+    'bayNumber': ?bayNumber,
+    'packId': ?packId,
+    'note': ?note,
+  };
+
+  @override
+  List<Object?> get props => [category, stationId, stationName, cabinetId, bayNumber, packId, note];
 }
 
 enum CallbackSlot {
@@ -45,6 +98,9 @@ class SupportTicket extends Equatable {
     required this.status,
     required this.openedAt,
     this.note,
+    this.cabinetId,
+    this.bayNumber,
+    this.packId,
   });
 
   factory SupportTicket.fromJson(Json j) => SupportTicket(
@@ -54,6 +110,9 @@ class SupportTicket extends Equatable {
     status: j.enumOf('status', TicketStatus.values, TicketStatus.received),
     openedAt: j.date('openedAt'),
     note: j.strOrNull('note'),
+    cabinetId: j.strOrNull('cabinetId'),
+    bayNumber: j.intOrNull('bayNumber'),
+    packId: j.strOrNull('packId'),
   );
 
   final String id;
@@ -62,6 +121,17 @@ class SupportTicket extends Equatable {
   final TicketStatus status;
   final DateTime openedAt;
   final String? note;
+  final String? cabinetId;
+  final int? bayNumber;
+  final String? packId;
+
+  /// `Kaloor Hub · C1 · Bay 4 · PK-2041`
+  String get whereLabel => [
+    stationName,
+    ?cabinetId,
+    if (bayNumber != null) 'Bay $bayNumber',
+    ?packId,
+  ].join(' · ');
 
   double get progress => switch (status) {
     TicketStatus.received => 0.15,
@@ -70,7 +140,7 @@ class SupportTicket extends Equatable {
   };
 
   @override
-  List<Object?> get props => [id, category, stationName, status, openedAt, note];
+  List<Object?> get props => [id, category, stationName, status, openedAt, note, cabinetId, bayNumber, packId];
 }
 
 class SupportContact extends Equatable {

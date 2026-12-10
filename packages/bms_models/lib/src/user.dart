@@ -12,7 +12,8 @@ enum UserRole {
   serviceEngineer('Service Engineer'),
   rider('Rider'),
   inventoryManager('Inventory Manager'),
-  superAdmin('Super Admin');
+  superAdmin('Super Admin')
+  ;
 
   const UserRole(this.label);
   final String label;

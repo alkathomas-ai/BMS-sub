@@ -3,17 +3,23 @@ import 'package:bms_shared/bms_shared.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 WorkOrder _wo(WorkOrderStatus s, {bool doorRequested = false, bool doorOpened = false}) => WorkOrder(
-      id: 'WO-1',
-      title: 't',
-      asset: const AssetRef(stationId: 'porter1', stationName: 'Porter1', kind: AssetKind.bay, cabinetId: 'C1', bayNumber: 4),
-      priority: Priority.high,
-      status: s,
-      createdAt: DateTime(2026),
-      dueAt: DateTime(2026),
-      createdById: 'u',
-      doorRequested: doorRequested,
-      doorOpened: doorOpened,
-    );
+  id: 'WO-1',
+  title: 't',
+  asset: const AssetRef(
+    stationId: 'porter1',
+    stationName: 'Porter1',
+    kind: AssetKind.bay,
+    cabinetId: 'C1',
+    bayNumber: 4,
+  ),
+  priority: Priority.high,
+  status: s,
+  createdAt: DateTime(2026),
+  dueAt: DateTime(2026),
+  createdById: 'u',
+  doorRequested: doorRequested,
+  doorOpened: doorOpened,
+);
 
 void main() {
   const sm = UserRole.serviceManager;
@@ -29,7 +35,13 @@ void main() {
 
   test('engineer happy path follows Accept → Travel → Arrive → Repair → Resolve', () {
     var wo = _wo(WorkOrderStatus.assigned);
-    for (final a in [WorkOrderAction.accept, WorkOrderAction.startTravel, WorkOrderAction.arrive, WorkOrderAction.startRepair, WorkOrderAction.resolve]) {
+    for (final a in [
+      WorkOrderAction.accept,
+      WorkOrderAction.startTravel,
+      WorkOrderAction.arrive,
+      WorkOrderAction.startRepair,
+      WorkOrderAction.resolve,
+    ]) {
       expect(WorkOrderWorkflow.can(wo, a, se), isTrue, reason: '$a from ${wo.status}');
       wo = wo.copyWith(status: WorkOrderWorkflow.next(wo, a));
     }
@@ -51,7 +63,10 @@ void main() {
 
   test('closed work order: station confirms or reports not fixed', () {
     final closed = _wo(WorkOrderStatus.closed);
-    expect(WorkOrderWorkflow.available(closed, st), {WorkOrderAction.confirmResolution, WorkOrderAction.reportNotFixed});
+    expect(WorkOrderWorkflow.available(closed, st), {
+      WorkOrderAction.confirmResolution,
+      WorkOrderAction.reportNotFixed,
+    });
     expect(WorkOrderWorkflow.next(closed, WorkOrderAction.reportNotFixed), WorkOrderStatus.reopened);
   });
 

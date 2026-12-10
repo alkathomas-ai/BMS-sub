@@ -53,6 +53,13 @@ void main() {
   testWidgets('Alerts and work orders', (tester) async {
     await open(tester, Routes.alerts);
     expect(find.text('Cell over-temperature'), findsWidgets);
+    // A rider's report from the Rider app shows where it happened and who sent it.
+    await tester.scrollUntilVisible(find.text('Door did not open'), 200);
+    expect(find.text('Rider report'), findsOneWidget);
+    expect(find.text('Porter1 · C1 · Bay 2'), findsOneWidget);
+    expect(find.text('Pack PK-2041'), findsOneWidget);
+    expect(find.textContaining('Arjun Menon'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Work orders'), -200);
     await tester.tap(find.text('Work orders'));
     await settle(tester);
     expect(find.text('Read only · your Service Manager runs these'), findsOneWidget);

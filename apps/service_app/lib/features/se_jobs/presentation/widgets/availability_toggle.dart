@@ -1,5 +1,6 @@
 import 'package:bms_models/bms_models.dart';
 import 'package:bms_theme/bms_theme.dart';
+import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/widgets.dart';
@@ -26,11 +27,11 @@ class AvailabilityToggle extends StatelessWidget {
           button: true,
           label: label,
           excludeSemantics: true,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+          child: BmsPressable(
+            key: ValueKey(a),
             onTap: on ? null : () => onChanged(a),
-            child: AnimatedContainer(
-              duration: BmsMotion.fast,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
               height: 44,
               decoration: BoxDecoration(
                 color: on ? (t.isDark ? t.hText : const Color(0xFFFFFFFF)) : Colors.transparent,

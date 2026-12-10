@@ -30,19 +30,13 @@ _Bay _$BayFromJson(Map<String, dynamic> json) => _Bay(
   cabinetId: json['cabinetId'] as String,
   number: (json['number'] as num).toInt(),
   state: $enumDecode(_$BayStateEnumMap, json['state']),
-  pack: json['pack'] == null
-      ? null
-      : Pack.fromJson(json['pack'] as Map<String, dynamic>),
+  pack: json['pack'] == null ? null : Pack.fromJson(json['pack'] as Map<String, dynamic>),
   lockedOut: json['lockedOut'] as bool? ?? false,
   doorOpen: json['doorOpen'] as bool? ?? false,
   workOrderId: json['workOrderId'] as String?,
   faultCode: json['faultCode'] as String?,
-  faultSince: json['faultSince'] == null
-      ? null
-      : DateTime.parse(json['faultSince'] as String),
-  holdUntil: json['holdUntil'] == null
-      ? null
-      : DateTime.parse(json['holdUntil'] as String),
+  faultSince: json['faultSince'] == null ? null : DateTime.parse(json['faultSince'] as String),
+  holdUntil: json['holdUntil'] == null ? null : DateTime.parse(json['holdUntil'] as String),
 );
 
 Map<String, dynamic> _$BayToJson(_Bay instance) => <String, dynamic>{
@@ -71,11 +65,7 @@ _Cabinet _$CabinetFromJson(Map<String, dynamic> json) => _Cabinet(
   stationId: json['stationId'] as String,
   locationHint: json['locationHint'] as String?,
   online: json['online'] as bool? ?? true,
-  bays:
-      (json['bays'] as List<dynamic>?)
-          ?.map((e) => Bay.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
+  bays: (json['bays'] as List<dynamic>?)?.map((e) => Bay.fromJson(e as Map<String, dynamic>)).toList() ?? const [],
 );
 
 Map<String, dynamic> _$CabinetToJson(_Cabinet instance) => <String, dynamic>{
@@ -86,13 +76,12 @@ Map<String, dynamic> _$CabinetToJson(_Cabinet instance) => <String, dynamic>{
   'bays': instance.bays.map((e) => e.toJson()).toList(),
 };
 
-_ChargingSessionInfo _$ChargingSessionInfoFromJson(Map<String, dynamic> json) =>
-    _ChargingSessionInfo(
-      vehicle: json['vehicle'] as String,
-      minutes: (json['minutes'] as num).toInt(),
-      soc: (json['soc'] as num).toInt(),
-      powerKw: (json['powerKw'] as num).toDouble(),
-    );
+_ChargingSessionInfo _$ChargingSessionInfoFromJson(Map<String, dynamic> json) => _ChargingSessionInfo(
+  vehicle: json['vehicle'] as String,
+  minutes: (json['minutes'] as num).toInt(),
+  soc: (json['soc'] as num).toInt(),
+  powerKw: (json['powerKw'] as num).toDouble(),
+);
 
 Map<String, dynamic> _$ChargingSessionInfoToJson(
   _ChargingSessionInfo instance,
@@ -110,9 +99,7 @@ _Charger _$ChargerFromJson(Map<String, dynamic> json) => _Charger(
   connector: json['connector'] as String,
   powerKw: (json['powerKw'] as num).toDouble(),
   state: $enumDecode(_$ChargerStateEnumMap, json['state']),
-  session: json['session'] == null
-      ? null
-      : ChargingSessionInfo.fromJson(json['session'] as Map<String, dynamic>),
+  session: json['session'] == null ? null : ChargingSessionInfo.fromJson(json['session'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ChargerToJson(_Charger instance) => <String, dynamic>{
@@ -136,21 +123,13 @@ _Station _$StationFromJson(Map<String, dynamic> json) => _Station(
   id: json['id'] as String,
   name: json['name'] as String,
   area: json['area'] as String,
-  mode:
-      $enumDecodeNullable(_$StationModeEnumMap, json['mode']) ??
-      StationMode.online,
-  lastHeartbeatAt: json['lastHeartbeatAt'] == null
-      ? null
-      : DateTime.parse(json['lastHeartbeatAt'] as String),
+  mode: $enumDecodeNullable(_$StationModeEnumMap, json['mode']) ?? StationMode.online,
+  lastHeartbeatAt: json['lastHeartbeatAt'] == null ? null : DateTime.parse(json['lastHeartbeatAt'] as String),
   cabinets:
-      (json['cabinets'] as List<dynamic>?)
-          ?.map((e) => Cabinet.fromJson(e as Map<String, dynamic>))
-          .toList() ??
+      (json['cabinets'] as List<dynamic>?)?.map((e) => Cabinet.fromJson(e as Map<String, dynamic>)).toList() ??
       const [],
   chargers:
-      (json['chargers'] as List<dynamic>?)
-          ?.map((e) => Charger.fromJson(e as Map<String, dynamic>))
-          .toList() ??
+      (json['chargers'] as List<dynamic>?)?.map((e) => Charger.fromJson(e as Map<String, dynamic>)).toList() ??
       const [],
   swapsToday: (json['swapsToday'] as num?)?.toInt() ?? 0,
   lat: (json['lat'] as num?)?.toDouble(),

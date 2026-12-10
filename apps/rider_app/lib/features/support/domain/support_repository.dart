@@ -10,5 +10,8 @@ abstract interface class SupportRepository {
 
   Future<Result<void>> requestCallback(CallbackSlot slot);
 
-  Future<Result<SupportTicket>> reportIssue(IssueCategory category, {String? stationName, String? note});
+  /// Opens a ticket. The backend also raises it as a station alert
+  /// (`source: rider`) for that station's manager, with the cabinet, bay and
+  /// pack, so they can open the door / pull the pack / raise a work order.
+  Future<Result<SupportTicket>> reportIssue(IssueReport report);
 }

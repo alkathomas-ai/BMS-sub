@@ -8,7 +8,8 @@ part 'service.g.dart';
 enum Priority {
   high('High', Duration(hours: 4)),
   medium('Medium', Duration(hours: 8)),
-  low('Low', Duration(hours: 24));
+  low('Low', Duration(hours: 24))
+  ;
 
   const Priority(this.label, this.sla);
   final String label;
@@ -37,11 +38,11 @@ abstract class AssetRef with _$AssetRef {
 
   /// `C1 · Bay 4`, `Charger 1`, or the station name.
   String get shortLabel => switch (kind) {
-        AssetKind.bay => '$cabinetId · Bay $bayNumber',
-        AssetKind.charger => chargerId ?? 'Charger',
-        AssetKind.cabinet => 'Cabinet $cabinetId',
-        AssetKind.station => stationName,
-      };
+    AssetKind.bay => '$cabinetId · Bay $bayNumber',
+    AssetKind.charger => chargerId ?? 'Charger',
+    AssetKind.cabinet => 'Cabinet $cabinetId',
+    AssetKind.station => stationName,
+  };
 
   /// `Porter1 · C1 · Bay 4`
   String get label => kind == AssetKind.station ? stationName : '$stationName · $shortLabel';
@@ -60,7 +61,8 @@ enum IssueStatus {
   /// Station Manager replied ("Ready" / "Reviewing").
   ready('Ready', 'Reviewing'),
   converted('Converted', 'Work order created'),
-  returned('Returned', 'Returned to you');
+  returned('Returned', 'Returned to you')
+  ;
 
   const IssueStatus(this.serviceLabel, this.stationLabel);
 
@@ -113,7 +115,8 @@ enum WorkOrderStatus {
   confirmed('Confirmed'),
   reopened('Reopened'),
   escalated('Escalated'),
-  cancelled('Cancelled');
+  cancelled('Cancelled')
+  ;
 
   const WorkOrderStatus(this.label);
   final String label;
@@ -129,7 +132,8 @@ enum WorkOrderKind {
   repair('Repair'),
   maintenance('Maintenance'),
   inspection('Inspection'),
-  installation('Installation');
+  installation('Installation')
+  ;
 
   const WorkOrderKind(this.label);
   final String label;
@@ -184,6 +188,7 @@ abstract class WorkOrder with _$WorkOrder {
     double? distanceKm,
     @Default([]) List<WorkOrderEvent> events,
     Resolution? resolution,
+
     /// Can't-fix reason key (Needs a part / Needs help / Unsafe to continue / Something else).
     String? holdReason,
 
@@ -239,7 +244,8 @@ abstract class ChatMessage with _$ChatMessage {
 enum EngineerAvailability {
   available('Free'),
   busy('Busy'),
-  offline('Off shift');
+  offline('Off shift')
+  ;
 
   const EngineerAvailability(this.label);
   final String label;

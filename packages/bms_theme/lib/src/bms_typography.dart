@@ -7,14 +7,14 @@ abstract final class BmsType {
   static const String _pkg = 'bms_theme';
 
   static TextStyle _s(double size, FontWeight w, {double? height, double em = 0, FontStyle? style}) => TextStyle(
-        fontFamily: family,
-        package: _pkg,
-        fontSize: size,
-        fontWeight: w,
-        height: height,
-        letterSpacing: em * size,
-        fontStyle: style,
-      );
+    fontFamily: family,
+    package: _pkg,
+    fontSize: size,
+    fontWeight: w,
+    height: height,
+    letterSpacing: em * size,
+    fontStyle: style,
+  );
 
   /// 30/700, -0.02em — onboarding / sign-in headlines.
   static final display = _s(30, FontWeight.w700, height: 1.1, em: -0.02);

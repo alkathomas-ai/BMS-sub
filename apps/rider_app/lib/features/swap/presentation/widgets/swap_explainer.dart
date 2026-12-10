@@ -55,7 +55,7 @@ class SwapExplainerCard extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 'HOW YOUR SWAP WORKS',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.66, color: t.accText),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.66, color: t.accText),
               ),
             ],
           ),
@@ -221,7 +221,7 @@ class _Stage extends StatelessWidget {
                     decoration: BoxDecoration(color: RiderColors.lime, borderRadius: BorderRadius.circular(12)),
                     child: const Text(
                       'On plan',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: RiderColors.ink),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: RiderColors.ink),
                     ),
                   ),
                 ),
@@ -335,7 +335,7 @@ class _Cell extends StatelessWidget {
               bottom: 3,
               child: Text(
                 label,
-                style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: t.mute),
+                style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: t.mute),
               ),
             ),
           if (door < 1 && (empty || fill == 0 || pack != null))
@@ -495,7 +495,7 @@ class _StepRow extends StatelessWidget {
                   children: [
                     Text(
                       item.title,
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                     ),
                     Text(item.sub, style: TextStyle(fontSize: 13, color: t.mute)),
                   ],
@@ -542,7 +542,7 @@ class _StepRow extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         '${index + 1}',
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.mute),
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.mute),
       ),
     );
   }

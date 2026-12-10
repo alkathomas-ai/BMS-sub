@@ -123,7 +123,7 @@ class _Header extends StatelessWidget {
             header: true,
             child: Text(
               'Your impact',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: -0.84, color: t.text),
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.84, color: t.text),
             ),
           ),
         ),
@@ -142,10 +142,11 @@ class _Header extends StatelessWidget {
                   button: true,
                   label: p.label,
                   excludeSemantics: true,
-                  child: GestureDetector(
+                  child: BmsPressable(
+                    style: BmsPressStyle.filter, // filters keep their established press
+                    key: ValueKey(p),
                     onTap: () => onChanged(p),
-                    child: AnimatedContainer(
-                      duration: BmsMotion.fast,
+                    child: Container(
                       height: 32,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       alignment: Alignment.center,
@@ -155,7 +156,7 @@ class _Header extends StatelessWidget {
                       ),
                       child: Text(
                         p.label,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: p == period ? t.bg : t.mute),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p == period ? t.bg : t.mute),
                       ),
                     ),
                   ),
@@ -212,14 +213,14 @@ class _HeroCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 40,
                         height: 1.1,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -1.6,
                         color: r.heroText,
                       ),
                     ),
                     Text(
                       '+${RiderFormat.kg(stats.co2ThisMonthKg)} this month',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: r.heroAcc),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: r.heroAcc),
                     ),
                   ],
                 ),
@@ -312,7 +313,7 @@ class _Milestone extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Next milestone · ${stats.nextMilestoneKg.toStringAsFixed(0)} kg',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.text),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: t.text),
                 ),
               ),
               Text('${RiderFormat.kg(stats.toMilestoneKg)} to go', style: TextStyle(fontSize: 13, color: t.mute)),
@@ -360,7 +361,7 @@ class _LatestSwap extends StatelessWidget {
                   children: [
                     Text(
                       entry.stationName,
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                     ),
                     Text(_sub(entry), style: TextStyle(fontSize: 12, color: t.mute)),
                   ],
@@ -440,7 +441,7 @@ class _EntryList extends StatelessWidget {
                       children: [
                         Text(
                           entries[i].stationName,
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
                         ),
                         Text(
                           [_sub(entries[i]), ?entries[i].detail].join(' · '),
@@ -472,14 +473,13 @@ class _InvoiceLink extends StatelessWidget {
       button: true,
       label: 'Invoice for ${entry.stationName}',
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: BmsPressable(
         onTap: () => _show(context),
         child: Padding(
           padding: const EdgeInsets.all(6),
           child: Text(
             label,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.accText),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: t.accText),
           ),
         ),
       ),
@@ -498,7 +498,7 @@ class _InvoiceLink extends StatelessWidget {
           children: [
             Text(
               'Invoice',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: t.text),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.text),
             ),
             Text(entry.id.toUpperCase(), style: TextStyle(fontSize: 13, color: t.mute)),
             const SizedBox(height: 14),

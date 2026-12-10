@@ -10,12 +10,21 @@ Future<void> _settle() async {
 }
 
 void main() {
-  const bay4 = AssetRef(stationId: 'porter1', stationName: 'Porter1', kind: AssetKind.bay, cabinetId: 'C1', bayNumber: 4);
+  const bay4 = AssetRef(
+    stationId: 'porter1',
+    stationName: 'Porter1',
+    kind: AssetKind.bay,
+    cabinetId: 'C1',
+    bayNumber: 4,
+  );
 
   test('Station app: director plays Vikram and Riya up to the door request', () async {
-    final b = BmsMockBackend(clock: FixedClock(DateTime(2026, 12, 7, 9, 41)), latency: Duration.zero)..currentUser = People.sneha;
+    final b = BmsMockBackend(clock: FixedClock(DateTime(2026, 12, 7, 9, 41)), latency: Duration.zero)
+      ..currentUser = People.sneha;
     final d = ScenarioDirector(b, ScenarioApp.stationManager, pace: 0)..start();
-    final issue = (await b.report(const ReportIssueInput(asset: bay4, faultType: 'Cell over-temperature', priority: Priority.high))).valueOrNull!;
+    final issue = (await b.report(
+      const ReportIssueInput(asset: bay4, faultType: 'Cell over-temperature', priority: Priority.high),
+    )).valueOrNull!;
     await _settle();
     expect(b.issue(issue.id)!.status, IssueStatus.asked);
 
@@ -37,8 +46,11 @@ void main() {
   });
 
   test('Service app: Sneha answers and confirms; other engineers self-progress', () async {
-    final b = BmsMockBackend(clock: FixedClock(DateTime(2026, 12, 7, 9, 41)), latency: Duration.zero, stage: SeedStage.issueReported)
-      ..currentUser = People.vikram;
+    final b = BmsMockBackend(
+      clock: FixedClock(DateTime(2026, 12, 7, 9, 41)),
+      latency: Duration.zero,
+      stage: SeedStage.issueReported,
+    )..currentUser = People.vikram;
     final d = ScenarioDirector(b, ScenarioApp.service, pace: 0)..start();
     await b.askQuestion('IS-0042', 'Is the cabinet fan running?');
     await _settle();
@@ -47,14 +59,22 @@ void main() {
     await b.convertToWorkOrder('IS-0042');
     await b.assign('WO-1042', People.riya.id);
     await _settle();
-    expect(b.workOrder('WO-1042')!.status, WorkOrderStatus.assigned, reason: 'Riya is a real demo login; nobody plays her');
+    expect(
+      b.workOrder('WO-1042')!.status,
+      WorkOrderStatus.assigned,
+      reason: 'Riya is a real demo login; nobody plays her',
+    );
 
     await b.assign('WO-1047', 'u-joseph');
     await _settle();
     expect(b.workOrder('WO-1047')!.status, WorkOrderStatus.resolved);
     await b.approveAndClose('WO-1047', ScenarioDirector.safetyChecks);
     await _settle();
-    expect(b.workOrder('WO-1047')!.status, WorkOrderStatus.closed, reason: 'Porter12 is not Sneha’s, so nobody confirms');
+    expect(
+      b.workOrder('WO-1047')!.status,
+      WorkOrderStatus.closed,
+      reason: 'Porter12 is not Sneha’s, so nobody confirms',
+    );
     await d.stop();
     await b.dispose();
   });

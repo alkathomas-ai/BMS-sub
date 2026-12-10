@@ -1,5 +1,6 @@
 import 'package:bms_models/bms_models.dart';
 import 'package:bms_theme/bms_theme.dart';
+import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/format.dart';
@@ -30,72 +31,69 @@ class BayTile extends StatelessWidget {
     final empty = bay.state == BayState.empty || p == null;
     final faulted = bay.state == BayState.faulted;
     final label = bay.lockedOut && !faulted ? 'Locked' : bay.state.label;
-    final tile = Material(
-      color: t.surf,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: faulted ? t.bad : t.line, width: 1.5),
+    final tile = BmsPressable(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      decoration: BoxDecoration(
+        color: t.surf,
+        border: Border.fromBorderSide(BorderSide(color: faulted ? t.bad : t.line, width: 1.5)),
       ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            spacing: 10,
-            children: [
-              SmBatteryGlyph(
-                medium: true,
-                level: empty ? 0 : p.soc / 100,
-                color: empty ? Colors.transparent : battery,
-                capColor: empty ? t.line2 : battery,
-                blink: bay.state == BayState.charging,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 3,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Bay ${bay.number}',
-                            style: BmsType.meta.copyWith(color: t.text, fontWeight: FontWeight.w700),
-                          ),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          spacing: 10,
+          children: [
+            SmBatteryGlyph(
+              medium: true,
+              level: empty ? 0 : p.soc / 100,
+              color: empty ? Colors.transparent : battery,
+              capColor: empty ? t.line2 : battery,
+              blink: bay.state == BayState.charging,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 3,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Bay ${bay.number}',
+                          style: BmsType.meta.copyWith(color: t.text, fontWeight: FontWeight.w700),
                         ),
-                        Text(
-                          empty ? '—' : '${p.soc}%',
-                          style: BmsType.meta.copyWith(
-                            color: !empty && p.soc < 50 ? t.warn : t.text,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      empty ? 'No pack' : SmFormat.celsius(p.tempC),
-                      style: BmsType.caption.copyWith(
-                        fontSize: 11,
-                        color: !empty && p.tempC > 45 ? t.bad : t.mute,
                       ),
+                      Text(
+                        empty ? '—' : '${p.soc}%',
+                        style: BmsType.meta.copyWith(
+                          color: !empty && p.soc < 50 ? t.warn : t.text,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    empty ? 'No pack' : SmFormat.celsius(p.tempC),
+                    style: BmsType.caption.copyWith(
+                      fontSize: 11,
+                      color: !empty && p.tempC > 45 ? t.bad : t.mute,
                     ),
-                    SmTag(
-                      label: label,
-                      tone: BmsTone.mute,
-                      background: chipBg,
-                      foreground: chipFg,
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                      radius: 6,
-                      fontSize: 10,
-                    ),
-                  ],
-                ),
+                  ),
+                  SmTag(
+                    label: label,
+                    tone: BmsTone.mute,
+                    background: chipBg,
+                    foreground: chipFg,
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    radius: 6,
+                    fontSize: 10,
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -12,6 +12,7 @@ import '../../../../core/format.dart';
 import '../../../../core/svc_icons.dart';
 import '../../../../core/ui_feedback.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../work_orders/presentation/pages/work_order_detail_page.dart' show copyDirections;
 import '../../data/onboarding_repository.dart';
 import '../cubit/onboarding_cubit.dart';
 
@@ -164,7 +165,7 @@ class _SiteVisitViewState extends State<_SiteVisitView> {
                           label: 'Navigate',
                           icon: BmsIcons.nav,
                           height: 42,
-                          onPressed: () => showBmsToast(context, 'Open maps for ${r.area}'),
+                          onPressed: () => copyDirections(context, '${r.location}, ${r.area}'),
                         ),
                       ],
                     ),

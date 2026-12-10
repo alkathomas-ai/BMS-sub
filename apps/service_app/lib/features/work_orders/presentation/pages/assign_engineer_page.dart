@@ -207,7 +207,8 @@ class _TeamMap extends StatelessWidget {
                 button: true,
                 label: 'Select ${e.name}',
                 excludeSemantics: true,
-                child: GestureDetector(
+                child: BmsPressable(
+                  key: ValueKey(e.id),
                   onTap: e.availability == EngineerAvailability.offline ? null : () => onPick(e.id),
                   child: Opacity(
                     opacity: e.availability == EngineerAvailability.offline ? 0.45 : 1,

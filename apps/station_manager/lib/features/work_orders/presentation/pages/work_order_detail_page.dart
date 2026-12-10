@@ -145,7 +145,7 @@ class _Timeline extends StatelessWidget {
             button: true,
             label: 'Messages, ${view.messageCount}',
             excludeSemantics: true,
-            child: InkWell(
+            child: BmsPressable(
               onTap: view.threadId == null ? null : onMessages,
               borderRadius: BorderRadius.circular(8),
               child: SizedBox(

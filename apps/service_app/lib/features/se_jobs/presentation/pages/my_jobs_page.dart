@@ -103,7 +103,7 @@ class _MyJobsViewState extends State<_MyJobsView> {
               avatar: Semantics(
                 button: true,
                 label: 'Account',
-                child: GestureDetector(
+                child: BmsPressable(
                   onTap: () => context.go(Routes.seAccount),
                   child: SvcAvatar(initials: SvcFormat.initials(name), size: 44, fontSize: 15),
                 ),

@@ -5,6 +5,7 @@ extension JsonRead on Json {
   String str(String k, [String fallback = '']) => (this[k] as String?) ?? fallback;
   String? strOrNull(String k) => this[k] as String?;
   int integer(String k, [int fallback = 0]) => (this[k] as num?)?.toInt() ?? fallback;
+  int? intOrNull(String k) => (this[k] as num?)?.toInt();
   double dbl(String k, [double fallback = 0]) => (this[k] as num?)?.toDouble() ?? fallback;
   bool flag(String k, [bool fallback = false]) => (this[k] as bool?) ?? fallback;
   DateTime date(String k) => DateTime.parse(this[k] as String);

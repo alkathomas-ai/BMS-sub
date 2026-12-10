@@ -96,7 +96,7 @@ class _Content extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 20,
                                   height: 1.15,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
                                   letterSpacing: -0.4,
                                   color: t.text,
                                 ),
@@ -180,7 +180,7 @@ class _Content extends StatelessWidget {
                       child: Center(
                         child: Text(
                           'Charge here',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.text),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
                         ),
                       ),
                     ),
@@ -224,7 +224,7 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: t.text),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: t.text),
           ),
           Text(
             label,
@@ -258,7 +258,7 @@ class _BaysCard extends StatelessWidget {
             children: [
               Text(
                 'Battery bays',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -328,7 +328,7 @@ class _ChargerRow extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               c.badge,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.fast ? t.accText : t.text),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: c.fast ? t.accText : t.text),
             ),
           ),
           const SizedBox(width: 12),
@@ -338,7 +338,7 @@ class _ChargerRow extends StatelessWidget {
               children: [
                 Text(
                   c.title,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
                 ),
                 Text(c.name, style: TextStyle(fontSize: 12, color: t.mute)),
               ],
@@ -346,7 +346,7 @@ class _ChargerRow extends StatelessWidget {
           ),
           Text(
             c.status.label,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: free ? t.accText : t.warn),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: free ? t.accText : t.warn),
           ),
         ],
       ),

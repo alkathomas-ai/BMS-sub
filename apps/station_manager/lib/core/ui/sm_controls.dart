@@ -270,11 +270,11 @@ class SmSegmented<T> extends StatelessWidget {
       button: true,
       label: s.count == null ? s.label : '${s.label}, ${s.count}',
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: BmsPressable(
+        style: BmsPressStyle.filter, // filters keep their established press
+        key: ValueKey(s.value),
         onTap: () => onChanged(s.value),
-        child: AnimatedContainer(
-          duration: BmsMotion.fast,
+        child: Container(
           height: height,
           decoration: BoxDecoration(
             color: selected ? t.acc : Colors.transparent,
@@ -339,6 +339,7 @@ class SmPillRow<T> extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: BmsTap(
+        style: BmsPressStyle.filter, // filters keep their established press
         onTap: () => onChanged(v),
         radius: 999,
         color: selected ? t.acc : t.surf,

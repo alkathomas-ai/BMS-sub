@@ -58,7 +58,7 @@ class _HomeView extends StatelessWidget {
               avatar: Semantics(
                 button: true,
                 label: 'Account',
-                child: GestureDetector(
+                child: BmsPressable(
                   onTap: () => context.go(Routes.smAccount),
                   child: SvcAvatar(initials: user?.initials ?? '', size: 44, highlighted: true, fontSize: 15),
                 ),
@@ -132,27 +132,25 @@ class _OpenHero extends StatelessWidget {
                   gap: 8,
                   children: [
                     for (final (k, col) in legend)
-                      Material(
-                        color: t.hTint,
+                      BmsPressable(
+                        key: ValueKey(k),
+                        onTap: () => context.go(Routes.smWorkOrdersFiltered(k)),
                         borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () => context.go(Routes.smWorkOrdersFiltered(k)),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    SvcSwatch(color: col),
-                                    const SizedBox(width: 6),
-                                    Text('${g[k]}', style: SvcText.strong(18, t.hText).copyWith(height: 1.1)),
-                                  ],
-                                ),
-                                Text(k, style: SvcText.s(11, color: t.hMute)),
-                              ],
-                            ),
+                        decoration: BoxDecoration(color: t.hTint),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  SvcSwatch(color: col),
+                                  const SizedBox(width: 6),
+                                  Text('${g[k]}', style: SvcText.strong(18, t.hText).copyWith(height: 1.1)),
+                                ],
+                              ),
+                              Text(k, style: SvcText.s(11, color: t.hMute)),
+                            ],
                           ),
                         ),
                       ),
@@ -162,42 +160,39 @@ class _OpenHero extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Material(
-            color: t.hTint,
+          BmsPressable(
+            onTap: () => verify.length == 1
+                ? context.push(Routes.smVerify(verify.first.id))
+                : context.go(Routes.smWorkOrdersFiltered('To verify')),
             borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => verify.length == 1
-                  ? context.push(Routes.smVerify(verify.first.id))
-                  : context.go(Routes.smWorkOrdersFiltered('To verify')),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                child: Row(
-                  children: [
-                    BmsIconTile(
-                      icon: BmsIcons.shield,
-                      size: 34,
-                      radius: 11,
-                      iconSize: 17,
-                      background: t.chip,
-                      foreground: t.hAcc,
+            decoration: BoxDecoration(color: t.hTint),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  BmsIconTile(
+                    icon: BmsIcons.shield,
+                    size: 34,
+                    radius: 11,
+                    iconSize: 17,
+                    background: t.chip,
+                    foreground: t.hAcc,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${verify.length} resolved, waiting for you', style: SvcText.strong(14, t.hText)),
+                        Text(
+                          'Not in the ${state.openCount} open · check and close',
+                          style: SvcText.s(11, color: t.hMute),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('${verify.length} resolved, waiting for you', style: SvcText.strong(14, t.hText)),
-                          Text(
-                            'Not in the ${state.openCount} open · check and close',
-                            style: SvcText.s(11, color: t.hMute),
-                          ),
-                        ],
-                      ),
-                    ),
-                    BmsIcon(BmsIcons.chevron, size: 16, color: t.hMute),
-                  ],
-                ),
+                  ),
+                  BmsIcon(BmsIcons.chevron, size: 16, color: t.hMute),
+                ],
               ),
             ),
           ),
@@ -239,7 +234,7 @@ class _StationHealth extends StatelessWidget {
                 ],
               ),
             ),
-            InkWell(
+            BmsPressable(
               onTap: () => context.go(Routes.smStations),
               borderRadius: BorderRadius.circular(8),
               child: SizedBox(
@@ -289,30 +284,27 @@ class _AllStationsCard extends StatelessWidget {
       width: 122,
       child: CustomPaint(
         foregroundPainter: DashedBorderPainter(color: t.line2, width: 1.5),
-        child: Material(
-          color: t.surf,
+        child: BmsPressable(
+          onTap: () => context.go(Routes.smStations),
           borderRadius: BorderRadius.circular(20),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(20),
-            onTap: () => context.go(Routes.smStations),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  BmsIconTile(
-                    icon: SvcIcons.grid,
-                    size: 40,
-                    radius: 13,
-                    iconSize: 20,
-                    background: t.chip,
-                    foreground: t.accText,
-                  ),
-                  const Spacer(),
-                  Text('All $count stations', style: SvcText.strong(14, t.text)),
-                  Text('Search and filter', style: SvcText.s(12, color: t.mute)),
-                ],
-              ),
+          decoration: BoxDecoration(color: t.surf),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BmsIconTile(
+                  icon: SvcIcons.grid,
+                  size: 40,
+                  radius: 13,
+                  iconSize: 20,
+                  background: t.chip,
+                  foreground: t.accText,
+                ),
+                const Spacer(),
+                Text('All $count stations', style: SvcText.strong(14, t.text)),
+                Text('Search and filter', style: SvcText.s(12, color: t.mute)),
+              ],
             ),
           ),
         ),
@@ -563,9 +555,10 @@ class _Engineers extends StatelessWidget {
             children: [
               for (final e in engineers.take(4))
                 Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                  child: BmsPressable(
+                    key: ValueKey(e.id),
                     onTap: () => context.go(Routes.smTeam),
+                    borderRadius: BorderRadius.circular(14),
                     child: EngineerBadgeAvatar(engineer: e),
                   ),
                 ),

@@ -2,7 +2,14 @@
 /// (the artifacts' `F` map and ReportFault fault types).
 abstract final class FaultCatalog {
   /// Fault types a Station Manager can pick when reporting a bay.
-  static const bayFaults = ['Cell over-temp', 'Door won’t open', 'Comms loss', 'Pack not detected', 'Physical damage', 'Other'];
+  static const bayFaults = [
+    'Cell over-temp',
+    'Door won’t open',
+    'Comms loss',
+    'Pack not detected',
+    'Physical damage',
+    'Other',
+  ];
 
   /// Fault types for a charger.
   static const chargerFaults = ['No output', 'Connector damaged', 'Payment error', 'Other'];

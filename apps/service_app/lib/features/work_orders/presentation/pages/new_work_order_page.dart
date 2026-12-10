@@ -267,44 +267,42 @@ class _StationCard extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Material(
-              color: selected ? t.acc : t.surf,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: selected ? t.acc : t.line),
+            BmsPressable(
+              key: ValueKey(station.id),
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(16),
+              decoration: BoxDecoration(
+                color: selected ? t.acc : t.surf,
+                border: Border.fromBorderSide(BorderSide(color: selected ? t.acc : t.line)),
               ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: onTap,
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 64),
-                  padding: const EdgeInsets.all(8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      BmsIconTile(
-                        icon: BmsIcons.pin,
-                        size: 22,
-                        radius: 8,
-                        iconSize: 13,
-                        background: selected ? const Color(0x1A0A0C0F) : t.chip,
-                        foreground: selected ? t.onAcc : t.accText,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 64),
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    BmsIconTile(
+                      icon: BmsIcons.pin,
+                      size: 22,
+                      radius: 8,
+                      iconSize: 13,
+                      background: selected ? const Color(0x1A0A0C0F) : t.chip,
+                      foreground: selected ? t.onAcc : t.accText,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(station.name, style: SvcText.strong(13, fg), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(
+                      station.area.split(' · ').first,
+                      style: SvcText.s(
+                        10,
+                        color: selected ? const Color(0xB30A0C0F) : t.mute,
+                        weight: FontWeight.w600,
                       ),
-                      const SizedBox(height: 4),
-                      Text(station.name, style: SvcText.strong(13, fg), maxLines: 1, overflow: TextOverflow.ellipsis),
-                      Text(
-                        station.area.split(' · ').first,
-                        style: SvcText.s(
-                          10,
-                          color: selected ? const Color(0xB30A0C0F) : t.mute,
-                          weight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -383,19 +381,17 @@ class _Toggle extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      child: Material(
-        color: bg,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: selected ? bg : t.line, width: 1.5),
+      child: BmsPressable(
+        key: ValueKey(label),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        decoration: BoxDecoration(
+          color: bg,
+          border: Border.fromBorderSide(BorderSide(color: selected ? bg : t.line, width: 1.5)),
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: SizedBox.square(
-            dimension: 44,
-            child: Center(child: Text(label, style: SvcText.strong(14, fg))),
-          ),
+        child: SizedBox.square(
+          dimension: 44,
+          child: Center(child: Text(label, style: SvcText.strong(14, fg))),
         ),
       ),
     );
@@ -418,30 +414,28 @@ class _BayButton extends StatelessWidget {
       button: true,
       label: 'Bay $n, $pack',
       excludeSemantics: true,
-      child: Material(
-        color: selected ? t.chip : t.surf,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: selected ? t.accText : t.line, width: 1.5),
+      child: BmsPressable(
+        key: ValueKey(n),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        decoration: BoxDecoration(
+          color: selected ? t.chip : t.surf,
+          border: Border.fromBorderSide(BorderSide(color: selected ? t.accText : t.line, width: 1.5)),
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 52),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('$n', style: SvcText.strong(14, t.text)),
-                Text(
-                  pack,
-                  style: SvcText.s(10, color: selected ? t.accText : t.mute, weight: FontWeight.w600),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('$n', style: SvcText.strong(14, t.text)),
+              Text(
+                pack,
+                style: SvcText.s(10, color: selected ? t.accText : t.mute, weight: FontWeight.w600),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ),
         ),
       ),

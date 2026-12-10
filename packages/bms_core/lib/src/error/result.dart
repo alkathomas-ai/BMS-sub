@@ -12,24 +12,24 @@ sealed class Result<T> {
   bool get isErr => this is Err<T>;
 
   T? get valueOrNull => switch (this) {
-        Ok<T>(:final value) => value,
-        Err<T>() => null,
-      };
+    Ok<T>(:final value) => value,
+    Err<T>() => null,
+  };
 
   Failure? get failureOrNull => switch (this) {
-        Ok<T>() => null,
-        Err<T>(:final failure) => failure,
-      };
+    Ok<T>() => null,
+    Err<T>(:final failure) => failure,
+  };
 
   R fold<R>(R Function(Failure failure) onErr, R Function(T value) onOk) => switch (this) {
-        Ok<T>(:final value) => onOk(value),
-        Err<T>(:final failure) => onErr(failure),
-      };
+    Ok<T>(:final value) => onOk(value),
+    Err<T>(:final failure) => onErr(failure),
+  };
 
   Result<R> map<R>(R Function(T value) transform) => switch (this) {
-        Ok<T>(:final value) => Result.ok(transform(value)),
-        Err<T>(:final failure) => Result.err(failure),
-      };
+    Ok<T>(:final value) => Result.ok(transform(value)),
+    Err<T>(:final failure) => Result.err(failure),
+  };
 
   /// Runs [body] and converts thrown [AppException]s into [Err].
   static Future<Result<T>> guard<T>(Future<T> Function() body) async {
@@ -55,12 +55,12 @@ final class Err<T> extends Result<T> {
 
 /// Maps data-layer exceptions to presentation-safe failures.
 Failure failureFromException(AppException e) => switch (e) {
-      NetworkException() => const NetworkFailure(),
-      ServerException(:final statusCode) => ServerFailure(e.message, statusCode),
-      UnauthorizedException() => const UnauthorizedFailure(),
-      ForbiddenException() => const ForbiddenFailure(),
-      NotFoundException() => NotFoundFailure(e.message),
-      ValidationException(:final fieldErrors) => ValidationFailure(e.message, fieldErrors: fieldErrors),
-      ConflictException() => ConflictFailure(e.message),
-      CacheException() => UnexpectedFailure(e.message),
-    };
+  NetworkException() => const NetworkFailure(),
+  ServerException(:final statusCode) => ServerFailure(e.message, statusCode),
+  UnauthorizedException() => const UnauthorizedFailure(),
+  ForbiddenException() => const ForbiddenFailure(),
+  NotFoundException() => NotFoundFailure(e.message),
+  ValidationException(:final fieldErrors) => ValidationFailure(e.message, fieldErrors: fieldErrors),
+  ConflictException() => ConflictFailure(e.message),
+  CacheException() => UnexpectedFailure(e.message),
+};

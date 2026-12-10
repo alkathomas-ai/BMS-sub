@@ -96,33 +96,30 @@ class SvcSoftButton extends StatelessWidget {
       excludeSemantics: true,
       child: Opacity(
         opacity: onPressed == null ? 0.5 : 1,
-        child: Material(
-          color: background ?? t.surf2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radius),
-            side: bordered ? BorderSide(color: t.line) : BorderSide.none,
+        child: BmsPressable(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(radius),
+          decoration: BoxDecoration(
+            color: background ?? t.surf2,
+            border: Border.fromBorderSide(bordered ? BorderSide(color: t.line) : BorderSide.none),
           ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(radius),
-            onTap: onPressed,
-            child: SizedBox(
-              height: height,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                // min: usable inside an unbounded Row; tight parents still stretch it.
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (icon != null) ...[
-                      BmsIcon(icon!, size: 17, color: iconColor ?? fg, strokeWidth: 2),
-                      const SizedBox(width: 8),
-                    ],
-                    Flexible(
-                      child: Text(label, style: SvcText.strong(fontSize, fg), overflow: TextOverflow.ellipsis),
-                    ),
+          child: SizedBox(
+            height: height,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              // min: usable inside an unbounded Row; tight parents still stretch it.
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    BmsIcon(icon!, size: 17, color: iconColor ?? fg, strokeWidth: 2),
+                    const SizedBox(width: 8),
                   ],
-                ),
+                  Flexible(
+                    child: Text(label, style: SvcText.strong(fontSize, fg), overflow: TextOverflow.ellipsis),
+                  ),
+                ],
               ),
             ),
           ),
@@ -161,32 +158,30 @@ class SvcColumnButton extends StatelessWidget {
       excludeSemantics: true,
       child: Opacity(
         opacity: enabled || primary ? 1 : 0.45,
-        child: Material(
-          color: bg,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: primary ? BorderSide.none : BorderSide(color: t.line),
+        child: BmsPressable(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(16),
+          glow: primary && enabled,
+          decoration: BoxDecoration(
+            color: bg,
+            border: Border.fromBorderSide(primary ? BorderSide.none : BorderSide(color: t.line)),
           ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: onPressed,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 60),
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  BmsIcon(icon, size: 20, color: fg, strokeWidth: 2),
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    style: SvcText.strong(12, fg),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 60),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                BmsIcon(icon, size: 20, color: fg, strokeWidth: 2),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  style: SvcText.strong(12, fg),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
         ),
@@ -370,26 +365,23 @@ class SvcPhotoTile extends StatelessWidget {
     final t = context.bms;
     return AspectRatio(
       aspectRatio: 1,
-      child: Material(
-        color: filled ? t.surf2 : (onTap != null ? t.surf : t.surf2),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: filled ? Colors.transparent : t.line2),
+      child: BmsPressable(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        decoration: BoxDecoration(
+          color: filled ? t.surf2 : (onTap != null ? t.surf : t.surf2),
+          border: Border.fromBorderSide(BorderSide(color: filled ? Colors.transparent : t.line2)),
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              BmsIcon(icon, size: 20, color: onTap != null ? t.accText : t.mute),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: SvcText.s(10, color: onTap != null ? t.accText : t.mute, weight: FontWeight.w600),
-              ),
-            ],
-          ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            BmsIcon(icon, size: 20, color: onTap != null ? t.accText : t.mute),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: SvcText.s(10, color: onTap != null ? t.accText : t.mute, weight: FontWeight.w600),
+            ),
+          ],
         ),
       ),
     );

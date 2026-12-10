@@ -121,7 +121,7 @@ class _SignInViewState extends State<_SignInView> {
                                     height: 1.05,
                                     letterSpacing: -0.68,
                                     fontStyle: FontStyle.italic,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w900,
                                     color: t.text,
                                   ),
                                 ),
@@ -173,7 +173,7 @@ class _SignInViewState extends State<_SignInView> {
                                     else
                                       Semantics(
                                         button: true,
-                                        child: GestureDetector(
+                                        child: BmsPressable(
                                           onTap: () async {
                                             _resendTimer = null;
                                             setState(() {
@@ -186,7 +186,7 @@ class _SignInViewState extends State<_SignInView> {
                                             'Resend code',
                                             style: TextStyle(
                                               fontSize: 12,
-                                              fontWeight: FontWeight.w700,
+                                              fontWeight: FontWeight.w800,
                                               color: t.accText,
                                             ),
                                           ),
@@ -226,7 +226,7 @@ class _SignInViewState extends State<_SignInView> {
                             liveRegion: true,
                             child: Text(
                               s.error!,
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.bad),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.bad),
                             ),
                           ),
                         ],
@@ -284,7 +284,7 @@ class _SignInViewState extends State<_SignInView> {
           children: [
             Text(
               'Need help signing in?',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: t.text),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.text),
             ),
             const SizedBox(height: 12),
             for (final tip in tips)
@@ -319,7 +319,7 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text.toUpperCase(),
-    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.72, color: context.bms.mute),
+    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.72, color: context.bms.mute),
   );
 }
 
@@ -346,7 +346,7 @@ class _HelpPill extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               'Need help?',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.text),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
             ),
           ],
         ),
@@ -391,7 +391,7 @@ class _PhoneField extends StatelessWidget {
             children: [
               Text(
                 '+91',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: t.text),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.text),
               ),
               const SizedBox(width: 12),
               Container(width: 1, height: 22, color: t.line),
@@ -426,7 +426,7 @@ class _PhoneField extends StatelessWidget {
                 Semantics(
                   button: true,
                   label: 'Change number',
-                  child: GestureDetector(
+                  child: BmsPressable(
                     onTap: onEdit,
                     child: Padding(
                       padding: const EdgeInsets.all(4),
@@ -486,7 +486,7 @@ class _RefusedBanner extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'This app is for SnapGo riders',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.bad),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.bad),
                   ),
                 ),
               ],

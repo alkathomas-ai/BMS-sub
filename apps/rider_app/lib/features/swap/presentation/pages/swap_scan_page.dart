@@ -9,10 +9,13 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/rider_widgets.dart';
 import '../../domain/swap_models.dart';
 import '../cubit/swap_cubit.dart';
+import '../widgets/cabinet_scanner.dart';
 import '../widgets/swap_chrome.dart';
 
-/// 07a2 Swap · Scan to unlock. The camera is simulated: the viewfinder
-/// animates and "Scan QR" completes the scan (no camera plugin in the app yet).
+/// 07a2 Swap · Scan to unlock. In QR mode the camera reads the cabinet's code
+/// (`snapgo://cabinet/<stationId>/<cabinetId>`, see [CabinetQr]) and unlocks as
+/// soon as it sees one. Without a camera (widget tests) "Scan QR" simulates the
+/// scan.
 class SwapScanPage extends StatefulWidget {
   const SwapScanPage({super.key});
 
@@ -29,12 +32,15 @@ class _SwapScanPageState extends State<SwapScanPage> {
     final state = context.watch<SwapCubit>().state;
     final method = state.method;
     final (label, icon) = switch (method) {
-      UnlockMethod.qr => ('Scan QR', RiderIcons.qr),
+      UnlockMethod.qr => (CabinetScanner.useCamera ? 'Point at the cabinet QR' : 'Scan QR', RiderIcons.qr),
       UnlockMethod.card => ('I’ve tapped my card', RiderIcons.card),
       UnlockMethod.nfc => ('Unlock with NFC', RiderIcons.nfc),
       UnlockMethod.otp => ('Unlock cabinet', RiderIcons.keypad),
     };
-    final canSubmit = method != UnlockMethod.otp || _otp.length == 6;
+    // With a live camera the QR scan happens on its own; the button is only the
+    // simulated scan when there's no camera.
+    final camera = method == UnlockMethod.qr && CabinetScanner.useCamera;
+    final canSubmit = !camera && (method != UnlockMethod.otp || _otp.length == 6);
     return SwapPageScaffold(
       title: 'Unlock the cabinet',
       subtitle: 'Scan the QR code on the cabinet screen, or tap your card, use NFC or enter the cabinet OTP.',
@@ -66,7 +72,11 @@ class _SwapScanPageState extends State<SwapScanPage> {
               const SizedBox(height: 300, width: double.infinity),
               Positioned.fill(
                 child: switch (method) {
-                  UnlockMethod.qr => const _Viewfinder(),
+                  UnlockMethod.qr => CabinetScanner(
+                    paused: state.busy,
+                    onCode: (_, raw) => cubit.scan(code: raw),
+                    onUseOtp: () => cubit.selectMethod(UnlockMethod.otp),
+                  ),
                   UnlockMethod.card => const _TapPanel(
                     icon: RiderIcons.card,
                     title: 'Tap your SnapGo card',
@@ -95,99 +105,6 @@ class _SwapScanPageState extends State<SwapScanPage> {
       ),
     );
   }
-}
-
-class _Viewfinder extends StatelessWidget {
-  const _Viewfinder();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    final r = context.rider;
-    return Semantics(
-      label: 'QR scanner viewfinder. Point at the code on the cabinet screen.',
-      child: Container(
-        decoration: BoxDecoration(
-          color: r.frame,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: t.line),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            for (final a in const [Alignment.topLeft, Alignment.topRight, Alignment.bottomLeft, Alignment.bottomRight])
-              Align(
-                alignment: a,
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: _Corner(alignment: a, color: t.accText),
-                ),
-              ),
-            Center(
-              child: Opacity(opacity: 0.18, child: BmsIcon(RiderIcons.qr, size: 120, color: t.text)),
-            ),
-            LoopAnimation(
-              duration: const Duration(milliseconds: 1200),
-              reverse: true,
-              curve: Curves.easeInOut,
-              still: 0.5,
-              builder: (_, v, _) => Align(
-                alignment: Alignment(0, -1 + 2 * (0.14 + 0.68 * v)),
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 26),
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: RiderColors.lime,
-                    borderRadius: BorderRadius.circular(2),
-                    boxShadow: const [BoxShadow(color: RiderColors.lime, blurRadius: 14)],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Corner extends StatelessWidget {
-  const _Corner({required this.alignment, required this.color});
-  final Alignment alignment;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: const Size.square(38), painter: _CornerPainter(alignment, color));
-}
-
-class _CornerPainter extends CustomPainter {
-  _CornerPainter(this.alignment, this.color);
-  final Alignment alignment;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Drawn for the top-left corner, then mirrored.
-    canvas
-      ..translate(alignment.x > 0 ? size.width : 0, alignment.y > 0 ? size.height : 0)
-      ..scale(alignment.x > 0 ? -1 : 1, alignment.y > 0 ? -1 : 1);
-    final path = Path()
-      ..moveTo(2, size.height)
-      ..lineTo(2, 14)
-      ..arcToPoint(const Offset(14, 2), radius: const Radius.circular(12))
-      ..lineTo(size.width, 2);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_CornerPainter old) => old.color != color;
 }
 
 class _TapPanel extends StatelessWidget {

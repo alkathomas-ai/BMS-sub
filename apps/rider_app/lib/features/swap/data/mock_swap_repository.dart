@@ -6,6 +6,7 @@ import '../../account/domain/profile_models.dart';
 import '../../activity/domain/activity_models.dart';
 import '../../stations/domain/station_models.dart';
 import '../../wallet/domain/wallet_models.dart';
+import '../domain/cabinet_qr.dart';
 import '../domain/swap_machine.dart';
 import '../domain/swap_models.dart';
 import '../domain/swap_repository.dart';
@@ -64,6 +65,22 @@ class MockSwapRepository implements SwapRepository {
     return Result.ok(session);
   });
 
+  Failure? _checkCabinetCode(SwapSession s, String code) {
+    final qr = CabinetQr.parse(code);
+    if (qr == null) {
+      return const ValidationFailure('That isn’t a SnapGo cabinet code. Scan the QR on the cabinet screen.');
+    }
+    if (qr.stationId != s.stationId) {
+      final other = _store.stationById(qr.stationId)?.name ?? 'another station';
+      return ValidationFailure('That cabinet is at $other. Scan a cabinet at ${s.stationName}.');
+    }
+    final st = _store.stationById(s.stationId);
+    if (st == null || !st.cabinets.any((c) => c.id == qr.cabinetId)) {
+      return ValidationFailure('Cabinet ${qr.cabinetId} isn’t at ${s.stationName}.');
+    }
+    return null;
+  }
+
   String _hint(RiderStation st, String cabinetId) =>
       st.cabinets.where((c) => c.id == cabinetId).firstOrNull?.locationHint ?? '';
 
@@ -83,6 +100,12 @@ class MockSwapRepository implements SwapRepository {
         if (s == null) return const Result.err(NotFoundFailure('This swap session has ended.'));
         if (method == UnlockMethod.otp && (code == null || code.length != 6)) {
           return const Result.err(ValidationFailure('Enter the 6-digit code shown on the cabinet.'));
+        }
+        // A scanned cabinet code must name a cabinet at this station. (No code =
+        // the simulated scan used by the demo button and tests.)
+        if (method == UnlockMethod.qr && code != null) {
+          final bad = _checkCabinetCode(s, code);
+          if (bad != null) return Result.err(bad);
         }
         // Coming back from "How it works" after a check: restart from the scan.
         if (SwapMachine.canTransition(s.status, SwapStatus.intro)) _move(sessionId, SwapStatus.intro);

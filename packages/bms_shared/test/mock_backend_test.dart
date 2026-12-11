@@ -5,10 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late BmsMockBackend b;
-  const bay4 = AssetRef(stationId: 'porter1', stationName: 'Porter1', kind: AssetKind.bay, cabinetId: 'C1', bayNumber: 4);
+  const bay4 = AssetRef(
+    stationId: 'porter1',
+    stationName: 'Porter1',
+    kind: AssetKind.bay,
+    cabinetId: 'C1',
+    bayNumber: 4,
+  );
 
   setUp(() {
-    b = BmsMockBackend(clock: FixedClock(DateTime(2026, 12, 7, 9, 41)), latency: Duration.zero)..currentUser = People.sneha;
+    b = BmsMockBackend(clock: FixedClock(DateTime(2026, 12, 7, 9, 41)), latency: Duration.zero)
+      ..currentUser = People.sneha;
   });
   tearDown(() => b.dispose());
 
@@ -18,7 +25,16 @@ void main() {
 
   test('Workflow A end to end: report → … → confirm unlocks the bay', () async {
     expect(bay().lockedOut, isFalse);
-    final issue = ok(await b.report(const ReportIssueInput(asset: bay4, faultType: 'Cell over-temperature', priority: Priority.high, alertId: 'AL-901')));
+    final issue = ok(
+      await b.report(
+        const ReportIssueInput(
+          asset: bay4,
+          faultType: 'Cell over-temperature',
+          priority: Priority.high,
+          alertId: 'AL-901',
+        ),
+      ),
+    );
     expect(issue.id, 'IS-0042');
     expect(issue.asset.packId, 'PK-127');
     expect(bay().lockedOut, isTrue, reason: 'A2: reporting locks the bay');
@@ -39,7 +55,18 @@ void main() {
     ok(await b.openDoor(wo.id));
     expect(bay().doorOpen, isTrue);
     ok(await b.startRepair(wo.id, actor: People.riya));
-    ok(await b.resolve(wo.id, const ResolveInput(checklistDone: [], photoCount: 3, rootCause: 'Fan failure', parts: ['Cabinet fan 92 mm × 1']), actor: People.riya));
+    ok(
+      await b.resolve(
+        wo.id,
+        const ResolveInput(
+          checklistDone: [],
+          photoCount: 3,
+          rootCause: 'Fan failure',
+          parts: ['Cabinet fan 92 mm × 1'],
+        ),
+        actor: People.riya,
+      ),
+    );
     ok(await b.approveAndClose(wo.id, ScenarioDirector.safetyChecks, actor: People.vikram));
     expect(bay().lockedOut, isTrue, reason: 'closing alone does not unlock');
 
@@ -76,7 +103,10 @@ void main() {
     b
       ..offline = false
       ..failNext(const ServerFailure());
-    expect((await b.requestPacks(const PackRequestInput(stationId: 'porter1', quantity: 4))).failureOrNull, isA<ServerFailure>());
+    expect(
+      (await b.requestPacks(const PackRequestInput(stationId: 'porter1', quantity: 4))).failureOrNull,
+      isA<ServerFailure>(),
+    );
   });
 
   test('resolve requires a photo', () async {
@@ -107,7 +137,12 @@ void main() {
   });
 
   test('return to service is refused while the work order is open', () async {
-    final r = await b.sendCommand(type: CommandType.returnToService, stationId: 'porter1', cabinetId: 'C2', bayNumber: 6);
+    final r = await b.sendCommand(
+      type: CommandType.returnToService,
+      stationId: 'porter1',
+      cabinetId: 'C2',
+      bayNumber: 6,
+    );
     expect(r.failureOrNull, isA<ConflictFailure>());
   });
 }

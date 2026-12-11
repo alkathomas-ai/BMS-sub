@@ -242,8 +242,8 @@ class NotifyCard extends StatelessWidget {
                   label: label,
                   excludeSemantics: true,
                   onTap: () => onToggle(topic),
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
+                  child: BmsPressable(
+                    key: ValueKey(topic),
                     onTap: () => onToggle(topic),
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 10),

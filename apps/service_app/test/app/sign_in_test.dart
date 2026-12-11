@@ -33,7 +33,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('sign-in-phone')), phone);
     await tester.pump();
     await tester.tap(find.text('Send code'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 260)); // tap fires after the press is seen
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.byKey(const Key('sign-in-otp')), findsOneWidget);
     await tester.enterText(

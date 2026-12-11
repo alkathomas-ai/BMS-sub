@@ -23,13 +23,17 @@ void main() {
 
   testWidgets('ThemeData exposes the tokens via context.bms', (tester) async {
     late BmsTokens seen;
-    await tester.pumpWidget(MaterialApp(
-      theme: BmsTheme.build(BmsTokens.dark),
-      home: Builder(builder: (c) {
-        seen = c.bms;
-        return const SizedBox();
-      }),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: BmsTheme.build(BmsTokens.dark),
+        home: Builder(
+          builder: (c) {
+            seen = c.bms;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     expect(seen.bg, BmsTokens.dark.bg);
   });
 }

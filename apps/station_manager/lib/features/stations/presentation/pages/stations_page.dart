@@ -93,7 +93,7 @@ class _Greeting extends StatelessWidget {
           button: true,
           label: 'Your account',
           excludeSemantics: true,
-          child: GestureDetector(
+          child: BmsPressable(
             onTap: () => context.go(Routes.account),
             child: SmAvatar(SmFormat.initials(user?.name ?? ''), accent: true, fontSize: 15),
           ),
@@ -223,6 +223,7 @@ class _QuickActions extends StatelessWidget {
                   onTap: () => unawaited(context.push(Routes.report)),
                   radius: 22,
                   color: t.acc,
+                  glow: true,
                   padding: const EdgeInsets.all(14),
                   semanticLabel: 'New work order. Report a fault, lock the bay',
                   child: Column(

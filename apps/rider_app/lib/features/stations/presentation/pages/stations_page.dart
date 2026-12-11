@@ -12,8 +12,8 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/rider_widgets.dart';
 import '../../domain/station_models.dart';
 import '../cubit/stations_cubit.dart';
-import '../widgets/kochi_map.dart';
 import '../widgets/station_widgets.dart';
+import '../widgets/stations_map.dart';
 
 /// 04 Stations: map with route + pins on top, filterable station list below.
 class StationsPage extends StatefulWidget {
@@ -25,6 +25,24 @@ class StationsPage extends StatefulWidget {
 
 class _StationsPageState extends State<StationsPage> {
   final _search = TextEditingController();
+
+  /// "Use my location": clears the search and filter, refreshes the nearby
+  /// list (the loading state shows while it runs) and says how many matched.
+  Future<void> _nearMe(StationsCubit cubit) async {
+    _search.clear();
+    cubit
+      ..search('')
+      ..setFilter(StationFilter.all);
+    await cubit.load();
+    if (!mounted) return;
+    final n = cubit.state.visible.length;
+    showBmsToast(
+      context,
+      cubit.state.status == LoadStatus.ready
+          ? 'Showing $n station${n == 1 ? '' : 's'} near you'
+          : 'Couldn’t refresh nearby stations',
+    );
+  }
 
   @override
   void dispose() {
@@ -52,11 +70,12 @@ class _StationsPageState extends State<StationsPage> {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: KochiMap(
+                      child: StationsMap(
                         stations: s.stations,
                         selectedId: s.selectedId,
                         showTooltip: s.selectedId != null,
                         onPinTap: _open,
+                        mapPadding: EdgeInsets.only(top: top + 64),
                       ),
                     ),
                     Positioned(
@@ -77,7 +96,7 @@ class _StationsPageState extends State<StationsPage> {
                             MapButton(
                               icon: RiderIcons.crosshair,
                               label: 'Use my location',
-                              onTap: () => showBmsToast(context, 'Showing stations near you'),
+                              onTap: () => _nearMe(cubit),
                             ),
                           ],
                         ),

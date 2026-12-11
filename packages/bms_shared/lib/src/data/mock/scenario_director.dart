@@ -142,7 +142,13 @@ class ScenarioDirector {
           await backend.resolve(
             e.id,
             const ResolveInput(
-              checklistDone: ['Isolate the bay', 'Check fan and filter', 'Read the BMS log', 'Check charger output', 'Run a 10-minute charge test'],
+              checklistDone: [
+                'Isolate the bay',
+                'Check fan and filter',
+                'Read the BMS log',
+                'Check charger output',
+                'Run a 10-minute charge test',
+              ],
               photoCount: 3,
               rootCause: 'Fan failure',
               parts: ['Cabinet fan 92 mm × 1'],

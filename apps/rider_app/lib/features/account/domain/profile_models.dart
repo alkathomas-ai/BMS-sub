@@ -37,9 +37,9 @@ class Rider extends Equatable {
   String get firstName => fullName.split(' ').first;
   String get initials => fullName.split(' ').where((p) => p.isNotEmpty).take(2).map((p) => p[0]).join().toUpperCase();
 
-  Rider copyWith({List<int>? alertLevels, int? unreadNotifications}) => Rider(
+  Rider copyWith({String? fullName, List<int>? alertLevels, int? unreadNotifications}) => Rider(
     id: id,
-    fullName: fullName,
+    fullName: fullName ?? this.fullName,
     phone: phone,
     kycVerified: kycVerified,
     unreadNotifications: unreadNotifications ?? this.unreadNotifications,

@@ -149,7 +149,8 @@ class _Row extends StatelessWidget {
       button: true,
       label: '${n.read ? '' : 'Unread. '}${n.title}',
       excludeSemantics: true,
-      child: InkWell(
+      child: BmsPressable(
+        pressedScale: 0.98,
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),

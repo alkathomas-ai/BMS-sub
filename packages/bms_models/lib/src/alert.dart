@@ -9,13 +9,19 @@ enum AlertSeverity { critical, warning, info }
 @JsonEnum(fieldRename: FieldRename.snake)
 enum AlertSource {
   controller('Controller'),
-  heartbeat('Heartbeat');
+  heartbeat('Heartbeat'),
+
+  /// Raised by a rider from the Rider app's Support screen
+  /// (`POST /rider/support/tickets`), routed to the station's manager.
+  rider('Rider report')
+  ;
 
   const AlertSource(this.label);
   final String label;
 }
 
-/// Device-originated alert (e.g. `BMS_E12 Cell over-temperature`).
+/// Station alert: device-originated (e.g. `BMS_E12 Cell over-temperature`),
+/// a missed heartbeat, or a rider's report ([AlertSource.rider]).
 @freezed
 abstract class Alert with _$Alert {
   const factory Alert({
@@ -30,6 +36,12 @@ abstract class Alert with _$Alert {
     String? cabinetId,
     int? bayNumber,
     String? detail,
+
+    /// Battery pack involved, when known (rider reports name their pack).
+    String? packId,
+
+    /// Who raised it, for rider reports, e.g. `Arjun Menon · +91 98470 12345`.
+    String? reportedBy,
     String? issueId,
     String? workOrderId,
     @Default(false) bool resolved,

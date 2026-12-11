@@ -1,4 +1,5 @@
 import 'package:bms_theme/bms_theme.dart';
+import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -52,13 +53,13 @@ class SwapReturnPage extends StatelessWidget {
           children: [
             Semantics(
               button: true,
-              child: GestureDetector(
+              child: BmsPressable(
                 onTap: () => confirmCancelSwap(context, cubit),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Text(
                     'Cancel swap',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.bad),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.bad),
                   ),
                 ),
               ),

@@ -136,7 +136,8 @@ class _EngineerCard extends StatelessWidget {
               button: true,
               expanded: expanded,
               label: '${e.name}, ${e.availability.label}',
-              child: InkWell(
+              child: BmsPressable(
+                pressedScale: 0.98,
                 onTap: onToggle,
                 child: Padding(
                   padding: const EdgeInsets.all(14),
@@ -189,34 +190,31 @@ class _EngineerCard extends StatelessWidget {
             if (job != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                child: Material(
-                  color: t.surf2,
+                child: BmsPressable(
+                  onTap: () => context.push(Routes.smWorkOrder(job.id)),
                   borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () => context.push(Routes.smWorkOrder(job.id)),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      child: Row(
-                        children: [
-                          BmsIcon(BmsIcons.wrench, size: 16, color: t.warn),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(text: job.id, style: SvcText.strong(13, t.text)),
-                                  TextSpan(text: ' · ${job.title} · ${job.asset.stationName}'),
-                                ],
-                              ),
-                              style: SvcText.s(13, color: t.mute),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                  decoration: BoxDecoration(color: t.surf2),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    child: Row(
+                      children: [
+                        BmsIcon(BmsIcons.wrench, size: 16, color: t.warn),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: job.id, style: SvcText.strong(13, t.text)),
+                                TextSpan(text: ' · ${job.title} · ${job.asset.stationName}'),
+                              ],
                             ),
+                            style: SvcText.s(13, color: t.mute),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          BmsIcon(BmsIcons.chevron, size: 16, color: t.mute),
-                        ],
-                      ),
+                        ),
+                        BmsIcon(BmsIcons.chevron, size: 16, color: t.mute),
+                      ],
                     ),
                   ),
                 ),

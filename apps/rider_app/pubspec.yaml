@@ -19,6 +19,7 @@ dependencies:
   bms_widgets: any
   bms_realtime: any
   bms_shared: any
+  bms_maps: any
   flutter_bloc: ^9.1.1
   go_router: ^17.0.0
   get_it: ^9.2.0

@@ -39,6 +39,13 @@ void callOrMessage(BuildContext context, String phone, {bool message = false}) {
   showBmsToast(context, '${message ? 'Message' : 'Call'} $dial · number copied');
 }
 
+/// "Navigate": copies the destination (no maps plugin in the app yet) so it
+/// can be pasted into any maps app, and tells the user.
+void copyDirections(BuildContext context, String place) {
+  Clipboard.setData(ClipboardData(text: place));
+  showBmsToast(context, 'Address copied · paste it into your maps app');
+}
+
 class _DetailView extends StatelessWidget {
   const _DetailView();
 

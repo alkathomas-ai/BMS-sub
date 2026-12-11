@@ -133,7 +133,7 @@ class _LockedBanner extends StatelessWidget {
                 children: [
                   Text(
                     dues ? 'Clear your dues to swap' : 'Your account needs attention',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.bad),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.bad),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -183,7 +183,7 @@ class _VerifiedCard extends StatelessWidget {
               children: [
                 Text(
                   'Verified · ${session.reservationId != null ? 'reserved' : 'charged'} pack ${session.newPack.id}',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                 ),
                 RichCopy(
                   'Your charged pack is waiting in **${session.pickupBay.label}**.',

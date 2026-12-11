@@ -18,6 +18,8 @@ _Alert _$AlertFromJson(Map<String, dynamic> json) => _Alert(
   cabinetId: json['cabinetId'] as String?,
   bayNumber: (json['bayNumber'] as num?)?.toInt(),
   detail: json['detail'] as String?,
+  packId: json['packId'] as String?,
+  reportedBy: json['reportedBy'] as String?,
   issueId: json['issueId'] as String?,
   workOrderId: json['workOrderId'] as String?,
   resolved: json['resolved'] as bool? ?? false,
@@ -35,6 +37,8 @@ Map<String, dynamic> _$AlertToJson(_Alert instance) => <String, dynamic>{
   'cabinetId': ?instance.cabinetId,
   'bayNumber': ?instance.bayNumber,
   'detail': ?instance.detail,
+  'packId': ?instance.packId,
+  'reportedBy': ?instance.reportedBy,
   'issueId': ?instance.issueId,
   'workOrderId': ?instance.workOrderId,
   'resolved': instance.resolved,
@@ -43,6 +47,7 @@ Map<String, dynamic> _$AlertToJson(_Alert instance) => <String, dynamic>{
 const _$AlertSourceEnumMap = {
   AlertSource.controller: 'controller',
   AlertSource.heartbeat: 'heartbeat',
+  AlertSource.rider: 'rider',
 };
 
 const _$AlertSeverityEnumMap = {

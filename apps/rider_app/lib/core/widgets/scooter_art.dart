@@ -169,7 +169,7 @@ class SnapGoWordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyle(
       fontStyle: FontStyle.italic,
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w900,
       fontSize: size,
       height: 1,
       letterSpacing: size * 0.01,

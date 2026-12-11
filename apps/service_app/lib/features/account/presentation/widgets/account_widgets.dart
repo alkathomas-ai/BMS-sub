@@ -113,7 +113,9 @@ class AccountNotifications extends StatelessWidget {
                         child: Column(
                           children: [
                             for (final (i, n) in items.indexed)
-                              InkWell(
+                              BmsPressable(
+                                pressedScale: 0.98,
+                                key: ValueKey(n.id),
                                 onTap: () {
                                   c.markRead(n.id);
                                   onOpen(n.deepLink);

@@ -53,14 +53,14 @@ class SwapFitPage extends StatelessWidget {
                           alignment: Alignment.center,
                           child: Text(
                             '${i + 1}',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: t.text),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: t.text),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             steps[i],
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.text),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
                           ),
                         ),
                       ],
@@ -118,7 +118,7 @@ class _BayIllustration extends StatelessWidget {
                       decoration: BoxDecoration(color: t.acc, borderRadius: BorderRadius.circular(8)),
                       child: const Text(
                         'Handle up, slide in',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: RiderColors.ink),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: RiderColors.ink),
                       ),
                     ),
                     const SizedBox(height: 2),

@@ -73,12 +73,8 @@ class _AssignViewState extends State<_AssignView> {
     _engineers = di<EngineerRepository>().watchEngineers();
   }
 
-  Future<void> _assign(OnboardingCubit c, Engineer e, OnboardingAssignStage stage) async {
-    final ok = stage == OnboardingAssignStage.site
-        ? await c.assignSite(e.id, e.name)
-        : await c.assignInstall(e.id, e.name);
-    if (ok && mounted) setState(() => _done = (engineer: e, stage: stage));
-  }
+  Future<bool> _assign(OnboardingCubit c, Engineer e, OnboardingAssignStage stage) =>
+      stage == OnboardingAssignStage.site ? c.assignSite(e.id, e.name) : c.assignInstall(e.id, e.name);
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +110,7 @@ class _AssignViewState extends State<_AssignView> {
                       radius: 16,
                       onPressed: () => context.pushReplacement(Routes.smOnboarding),
                     )
-                  : BmsButton(
+                  : BmsActionButton(
                       key: const Key('onboarding-assign'),
                       label: selected == null
                           ? 'Pick an engineer'
@@ -122,8 +118,9 @@ class _AssignViewState extends State<_AssignView> {
                       icon: SvcIcons.arrowRight,
                       height: 54,
                       radius: 16,
-                      loading: s.busy,
-                      onPressed: selected == null ? null : () => _assign(c, selected, stage),
+                      successLabel: 'Assigned',
+                      onPressed: selected == null || s.busy ? null : () => _assign(c, selected, stage),
+                      onSuccess: () => setState(() => _done = (engineer: selected!, stage: stage)),
                     ),
               children: [
                 SvcHeaderRow(

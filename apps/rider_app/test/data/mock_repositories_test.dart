@@ -264,9 +264,27 @@ void main() {
   group('MockSupportRepository', () {
     test('reporting an issue opens a ticket', () async {
       final repo = MockSupportRepository(store, ctl);
-      final t = (await repo.reportIssue(IssueCategory.stationOffline)).valueOrNull!;
+      final t = (await repo.reportIssue(
+        const IssueReport(
+          category: IssueCategory.doorDidNotOpen,
+          stationId: 'kaloor-hub',
+          stationName: 'Kaloor Hub',
+          cabinetId: 'C1',
+          bayNumber: 4,
+          packId: 'PK-2041',
+        ),
+      )).valueOrNull!;
       expect(t.status, TicketStatus.received);
+      expect(t.whereLabel, 'Kaloor Hub · C1 · Bay 4 · PK-2041');
       expect((await repo.tickets()).valueOrNull!.first, t);
+    });
+
+    test('a door report without its cabinet is refused', () async {
+      final repo = MockSupportRepository(store, ctl);
+      final r = await repo.reportIssue(
+        const IssueReport(category: IssueCategory.doorDidNotOpen, stationId: 'kaloor-hub', stationName: 'Kaloor Hub'),
+      );
+      expect(r.failureOrNull, isA<ValidationFailure>());
     });
   });
 

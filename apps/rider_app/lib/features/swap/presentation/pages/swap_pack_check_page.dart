@@ -148,12 +148,12 @@ class _Readout extends StatelessWidget {
                   Expanded(
                     child: Text(
                       rows[i].$2,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.text),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
                     ),
                   ),
                   Text(
                     rows[i].$3,
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
                   ),
                 ],
               ),
@@ -194,7 +194,7 @@ class _RejectedBanner extends StatelessWidget {
                 children: [
                   Text(
                     'Pack not accepted',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.bad),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.bad),
                   ),
                   const SizedBox(height: 2),
                   Text(reason, style: TextStyle(fontSize: 13, height: 1.4, color: t.mute)),

@@ -40,7 +40,8 @@ class NotificationRow extends StatelessWidget {
       button: true,
       label: '${unread ? 'Unread. ' : ''}${item.title}. $sub',
       excludeSemantics: true,
-      child: InkWell(
+      child: BmsPressable(
+        pressedScale: 0.98,
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 14, vertical: compact ? 12 : 13),

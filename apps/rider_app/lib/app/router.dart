@@ -42,6 +42,11 @@ import '../features/swap/presentation/pages/swap_receipt_page.dart';
 import '../features/swap/presentation/pages/swap_return_page.dart';
 import '../features/swap/presentation/pages/swap_scan_page.dart';
 import '../features/swap/presentation/widgets/swap_flow_scope.dart';
+import '../features/trip/domain/trip_plan.dart';
+import '../features/trip/presentation/pages/trip_map_pick_page.dart';
+import '../features/trip/presentation/pages/trip_plan_page.dart';
+import '../features/trip/presentation/pages/trip_ready_page.dart';
+import '../features/trip/presentation/pages/trip_route_page.dart';
 import '../features/wallet/domain/wallet_repository.dart';
 import '../features/wallet/presentation/cubit/wallet_cubit.dart';
 import '../features/wallet/presentation/pages/wallet_page.dart';
@@ -129,7 +134,11 @@ GoRouter buildRouter(GetIt g, {String? initialLocation}) {
               GoRoute(
                 path: Routes.support,
                 builder: (_, _) => BlocProvider(
-                  create: (_) => SupportCubit(g<SupportRepository>())..load(),
+                  create: (_) => SupportCubit(
+                    g<SupportRepository>(),
+                    stations: g<RiderStationRepository>(),
+                    profile: g<RiderProfileRepository>(),
+                  )..load(),
                   child: const SupportPage(),
                 ),
               ),
@@ -169,6 +178,26 @@ GoRouter buildRouter(GetIt g, {String? initialLocation}) {
           create: (_) => ChargingCubit(g<ChargingRepository>(), stationId: state.pathParameters['stationId']!)..start(),
           child: const ChargingPage(),
         ),
+      ),
+      GoRoute(
+        path: Routes.trip,
+        builder: (_, state) => TripPlanPage(initial: _tripOf(state)),
+      ),
+      GoRoute(
+        path: Routes.tripRoute,
+        builder: (_, state) => TripRoutePage(initial: _tripOf(state)),
+      ),
+      GoRoute(
+        path: Routes.tripPick,
+        builder: (_, state) => TripMapPickPage(
+          args: state.extra is TripMapPickArgs
+              ? state.extra! as TripMapPickArgs
+              : const TripMapPickArgs(title: 'Choose on map'),
+        ),
+      ),
+      GoRoute(
+        path: Routes.tripReady,
+        builder: (_, state) => TripReadyPage(trip: _tripOf(state)),
       ),
       GoRoute(
         path: Routes.account,
@@ -227,3 +256,6 @@ class RiderTabShell extends StatelessWidget {
     ),
   );
 }
+
+/// Trip draft passed along the trip screens (demo defaults on a deep link).
+TripDraft _tripOf(GoRouterState state) => state.extra is TripDraft ? state.extra! as TripDraft : const TripDraft();

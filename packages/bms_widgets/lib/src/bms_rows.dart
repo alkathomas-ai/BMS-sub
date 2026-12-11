@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'bms_chip.dart';
 import 'bms_icon.dart';
 import 'bms_icons.dart';
+import 'bms_tap.dart';
 
 /// Small KPI tile: icon tile, big value, caption (artifacts' 4-up KPI grid).
 class BmsKpiTile extends StatelessWidget {
@@ -28,32 +29,29 @@ class BmsKpiTile extends StatelessWidget {
       label: '$value $label',
       button: onTap != null,
       excludeSemantics: true,
-      child: Material(
-        color: t.surf,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: t.line),
+      child: BmsPressable(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        decoration: BoxDecoration(
+          color: t.surf,
+          border: Border.all(color: t.line),
         ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                BmsIconTile(icon: icon, tone: tone, size: 28, iconSize: 15, radius: 9, strokeWidth: 2.2),
-                const SizedBox(height: 6),
-                Text(value, style: BmsType.headline.copyWith(fontSize: 20, height: 1, color: t.text)),
-                const SizedBox(height: 6),
-                Text(
-                  label,
-                  style: BmsType.overline.copyWith(letterSpacing: 0, fontWeight: FontWeight.w500, color: t.mute),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BmsIconTile(icon: icon, tone: tone, size: 28, iconSize: 15, radius: 9, strokeWidth: 2.2),
+              const SizedBox(height: 6),
+              Text(value, style: BmsType.headline.copyWith(fontSize: 20, height: 1, color: t.text)),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: BmsType.overline.copyWith(letterSpacing: 0, fontWeight: FontWeight.w500, color: t.mute),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ),
         ),
       ),
@@ -123,9 +121,10 @@ class BmsListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    return InkWell(
+    return BmsPressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
+      pressedScale: 0.98,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
@@ -306,9 +305,10 @@ class BmsCheckRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.bms;
     return MergeSemantics(
-      child: InkWell(
+      child: BmsPressable(
         onTap: onChanged == null ? null : () => onChanged!(!checked),
         borderRadius: BorderRadius.circular(14),
+        pressedScale: 0.98,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(

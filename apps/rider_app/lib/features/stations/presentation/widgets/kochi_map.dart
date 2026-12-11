@@ -209,11 +209,11 @@ class _MapPainter extends CustomPainter {
 
   void _label(Canvas canvas, MapLabel l) {
     final (color, size, weight, italic) = switch (l.kind) {
-      MapLabelKind.metro => (r.metroLabel, 10.0, FontWeight.w600, false),
-      MapLabelKind.area => (r.areaLabel, 10.0, FontWeight.w700, false),
-      MapLabelKind.road => (r.roadLabel, 8.5, FontWeight.w600, false),
-      MapLabelKind.water => (r.waterLabel, 10.0, FontWeight.w600, true),
-      MapLabelKind.poi => (r.poiLabel, 10.0, FontWeight.w600, false),
+      MapLabelKind.metro => (r.metroLabel, 10.0, FontWeight.w700, false),
+      MapLabelKind.area => (r.areaLabel, 10.0, FontWeight.w800, false),
+      MapLabelKind.road => (r.roadLabel, 8.5, FontWeight.w700, false),
+      MapLabelKind.water => (r.waterLabel, 10.0, FontWeight.w700, true),
+      MapLabelKind.poi => (r.poiLabel, 10.0, FontWeight.w700, false),
     };
     TextStyle style(Paint? fg) => BmsType.caption.copyWith(
       fontSize: size,
@@ -335,7 +335,7 @@ class _EtaBubble extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: RiderColors.ink),
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: RiderColors.ink),
       ),
     ),
   );
@@ -410,8 +410,10 @@ class _Pin extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: BmsPressable(
+        key: ValueKey(s.id),
+        focusRing: false,
+        inkColor: Colors.transparent,
         onTap: onTap == null ? null : () => onTap!(s),
         child: pin,
       ),
@@ -444,12 +446,12 @@ class _Tooltip extends StatelessWidget {
           children: [
             Text(
               s.name,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: r.hubText),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: r.hubText),
             ),
             const SizedBox(height: 1),
             Text(
               sub,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: r.hubMute),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: r.hubMute),
             ),
           ],
         ),

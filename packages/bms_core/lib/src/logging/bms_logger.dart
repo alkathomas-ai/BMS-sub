@@ -8,9 +8,9 @@ class BmsLogger {
   BmsLogger(this.name, {this.minLevel = LogLevel.debug});
 
   factory BmsLogger.forLevel(String name, String level) => BmsLogger(
-        name,
-        minLevel: LogLevel.values.firstWhere((l) => l.name == level, orElse: () => LogLevel.debug),
-      );
+    name,
+    minLevel: LogLevel.values.firstWhere((l) => l.name == level, orElse: () => LogLevel.debug),
+  );
 
   final String name;
   final LogLevel minLevel;

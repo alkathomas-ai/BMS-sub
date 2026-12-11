@@ -1,5 +1,6 @@
 import 'package:bms_models/bms_models.dart';
 import 'package:bms_theme/bms_theme.dart';
+import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 
 import '../tone.dart';
@@ -161,44 +162,45 @@ class SvcChoicePill extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      child: Material(
-        color: bg,
-        shape: StadiumBorder(side: BorderSide(color: border, width: 1.5)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: height),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (leading != null) ...[leading!, const SizedBox(width: 6)],
-                  Flexible(
-                    child: Text(
-                      label,
-                      style: SvcText.s(13, color: fg, weight: FontWeight.w600),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+      child: BmsPressable(
+        key: ValueKey(label),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        decoration: BoxDecoration(
+          color: bg,
+          border: Border.fromBorderSide(BorderSide(color: border, width: 1.5)),
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: height),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (leading != null) ...[leading!, const SizedBox(width: 6)],
+                Flexible(
+                  child: Text(
+                    label,
+                    style: SvcText.s(13, color: fg, weight: FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  if (count != null) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 20),
-                      height: 20,
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: selected ? const Color(0x1F0A0C0F) : t.surf2,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text('$count', style: SvcText.strong(11, fg)),
+                ),
+                if (count != null) ...[
+                  const SizedBox(width: 6),
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 20),
+                    height: 20,
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selected ? const Color(0x1F0A0C0F) : t.surf2,
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                  ],
+                    child: Text('$count', style: SvcText.strong(11, fg)),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),

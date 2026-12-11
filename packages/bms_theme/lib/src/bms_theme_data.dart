@@ -68,15 +68,22 @@ abstract final class BmsTheme {
         fillColor: t.surf,
         hintStyle: BmsType.body.copyWith(color: t.mute),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-        border: OutlineInputBorder(borderRadius: BmsRadius.all(BmsRadius.l), borderSide: BorderSide(color: t.line)),
-        enabledBorder:
-            OutlineInputBorder(borderRadius: BmsRadius.all(BmsRadius.l), borderSide: BorderSide(color: t.line)),
+        border: OutlineInputBorder(
+          borderRadius: BmsRadius.all(BmsRadius.l),
+          borderSide: BorderSide(color: t.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BmsRadius.all(BmsRadius.l),
+          borderSide: BorderSide(color: t.line),
+        ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BmsRadius.all(BmsRadius.l),
           borderSide: BorderSide(color: t.accLine, width: 1.5),
         ),
-        errorBorder:
-            OutlineInputBorder(borderRadius: BmsRadius.all(BmsRadius.l), borderSide: BorderSide(color: t.bad)),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BmsRadius.all(BmsRadius.l),
+          borderSide: BorderSide(color: t.bad),
+        ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BmsRadius.all(BmsRadius.l),
           borderSide: BorderSide(color: t.bad, width: 1.5),
@@ -110,7 +117,9 @@ abstract final class BmsTheme {
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       checkboxTheme: CheckboxThemeData(
-        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? t.acc : Colors.transparent),
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? t.acc : Colors.transparent,
+        ),
         checkColor: WidgetStateProperty.all(t.onAcc),
         side: BorderSide(color: t.line2, width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BmsRadius.all(BmsRadius.xs)),

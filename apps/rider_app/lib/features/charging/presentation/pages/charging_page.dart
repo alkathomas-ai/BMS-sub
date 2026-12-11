@@ -54,13 +54,13 @@ class ChargingPage extends StatelessWidget {
                           child: Text(
                             'Charging',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.text),
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.text),
                           ),
                         ),
                       ),
                       const RiderPill(
                         label: 'Live',
-                        weight: FontWeight.w700,
+                        weight: FontWeight.w800,
                         padding: EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                       ),
                     ],
@@ -162,7 +162,7 @@ class _Session extends StatelessWidget {
                       Expanded(
                         child: Text(
                           'Notify me when it reaches 100%',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.text),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
                         ),
                       ),
                       Switch(
@@ -200,7 +200,7 @@ class _Session extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             'Stop charging',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.bad),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.bad),
                           ),
                         ],
                       ),
@@ -303,12 +303,12 @@ class _Ring extends StatelessWidget {
                         const TextSpan(text: '%', style: TextStyle(fontSize: 22)),
                       ],
                     ),
-                    style: TextStyle(fontSize: 46, height: 1, fontWeight: FontWeight.w800, color: t.text),
+                    style: TextStyle(fontSize: 46, height: 1, fontWeight: FontWeight.w900, color: t.text),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     session.statusLabel,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.mute),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.mute),
                   ),
                 ],
               ),
@@ -379,7 +379,7 @@ class _StatTile extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.text),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.text),
           ),
           Text(label, style: TextStyle(fontSize: 11, color: t.mute)),
         ],
@@ -421,7 +421,7 @@ class _ChargerCard extends StatelessWidget {
               children: [
                 Text(
                   '${session.stationName} · ${session.chargerName}',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                 ),
                 Text(
                   '${session.connector} plug · ${_kw(session.mode.powerKw)} kW · Connected',

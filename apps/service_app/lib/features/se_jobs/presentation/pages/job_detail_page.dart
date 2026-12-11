@@ -13,7 +13,7 @@ import '../../../../core/svc_icons.dart';
 import '../../../../core/tone.dart';
 import '../../../../core/ui_feedback.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../work_orders/presentation/pages/work_order_detail_page.dart' show callOrMessage;
+import '../../../work_orders/presentation/pages/work_order_detail_page.dart' show callOrMessage, copyDirections;
 import '../cubit/job_detail_cubit.dart';
 import '../widgets/se_progress.dart';
 import 'my_jobs_page.dart' show askDeclineReason;
@@ -115,7 +115,10 @@ class _JobView extends StatelessWidget {
                         SvcSoftButton(
                           label: 'Navigate',
                           icon: BmsIcons.nav,
-                          onPressed: () => showBmsToast(context, 'Open maps for ${wo.asset.stationName}'),
+                          onPressed: () => copyDirections(
+                            context,
+                            s.station == null ? wo.asset.stationName : '${s.station!.name}, ${s.station!.area}',
+                          ),
                         ),
                       ],
                     ),
@@ -161,7 +164,8 @@ class _JobView extends StatelessWidget {
                   ),
                   if (wo.description != null) SvcKvRow(label: 'Note', value: '“${wo.description}”'),
                   if (contact != null)
-                    InkWell(
+                    BmsPressable(
+                      pressedScale: 0.98,
                       onTap: () => callOrMessage(context, contact.$2),
                       child: Container(
                         padding: const EdgeInsets.only(top: 12),

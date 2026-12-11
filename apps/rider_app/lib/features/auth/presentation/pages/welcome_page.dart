@@ -49,7 +49,7 @@ class WelcomePage extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 112,
                         height: 1,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w900,
                         letterSpacing: 4.5,
                         color: r.ghost,
                       ),
@@ -116,7 +116,7 @@ class WelcomePage extends StatelessWidget {
                                         fontSize: 40,
                                         height: 1.04,
                                         fontStyle: FontStyle.italic,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w900,
                                         color: RiderColors.ink,
                                       ),
                                     ),
@@ -129,7 +129,7 @@ class WelcomePage extends StatelessWidget {
                               height: 1.04,
                               letterSpacing: -0.8,
                               fontStyle: FontStyle.italic,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w900,
                               color: t.text,
                             ),
                           ),
@@ -161,11 +161,11 @@ class WelcomePage extends StatelessWidget {
                                   baseline: TextBaseline.alphabetic,
                                   child: Semantics(
                                     button: true,
-                                    child: GestureDetector(
+                                    child: BmsPressable(
                                       onTap: () => context.go(Routes.signIn),
                                       child: Text(
                                         'Log in',
-                                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+                                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
                                       ),
                                     ),
                                   ),
@@ -208,7 +208,7 @@ class _GetStarted extends StatelessWidget {
             Expanded(
               child: Text(
                 'Get started',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: r.btnText),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: r.btnText),
               ),
             ),
             Container(

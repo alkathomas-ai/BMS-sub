@@ -45,44 +45,41 @@ class SvcCheckRow extends StatelessWidget {
       label: label,
       button: true,
       excludeSemantics: true,
-      child: Material(
-        color: t.surf,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: checked ? t.accText : t.line, width: 1.5),
+      child: BmsPressable(
+        onTap: onChanged == null ? null : () => onChanged!(!checked),
+        borderRadius: BorderRadius.circular(16),
+        decoration: BoxDecoration(
+          color: t.surf,
+          border: Border.fromBorderSide(BorderSide(color: checked ? t.accText : t.line, width: 1.5)),
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onChanged == null ? null : () => onChanged!(!checked),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: minHeight),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                children: [
-                  if (icon != null) ...[
-                    BmsIconTile(
-                      icon: icon!,
-                      size: 34,
-                      radius: 11,
-                      iconSize: 17,
-                      background: checked ? t.chip : t.surf2,
-                      foreground: checked ? t.accText : t.mute,
-                    ),
-                    const SizedBox(width: 12),
-                  ] else if (!trailingBox) ...[
-                    box,
-                    const SizedBox(width: 12),
-                  ],
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: SvcText.s(14, color: t.text, weight: FontWeight.w600),
-                    ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                if (icon != null) ...[
+                  BmsIconTile(
+                    icon: icon!,
+                    size: 34,
+                    radius: 11,
+                    iconSize: 17,
+                    background: checked ? t.chip : t.surf2,
+                    foreground: checked ? t.accText : t.mute,
                   ),
-                  if (icon != null || trailingBox) ...[const SizedBox(width: 12), box],
+                  const SizedBox(width: 12),
+                ] else if (!trailingBox) ...[
+                  box,
+                  const SizedBox(width: 12),
                 ],
-              ),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: SvcText.s(14, color: t.text, weight: FontWeight.w600),
+                  ),
+                ),
+                if (icon != null || trailingBox) ...[const SizedBox(width: 12), box],
+              ],
             ),
           ),
         ),
@@ -127,17 +124,14 @@ class SvcRadioCard extends StatelessWidget {
         enabled: enabled,
         label: semanticLabel,
         button: true,
-        child: Material(
-          color: selected && tintSelected ? t.chip : (background ?? t.surf),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radius),
-            side: BorderSide(color: selected ? t.accText : t.line, width: 1.5),
+        child: BmsPressable(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(radius),
+          decoration: BoxDecoration(
+            color: selected && tintSelected ? t.chip : (background ?? t.surf),
+            border: Border.fromBorderSide(BorderSide(color: selected ? t.accText : t.line, width: 1.5)),
           ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(radius),
-            onTap: enabled ? onTap : null,
-            child: Padding(padding: padding, child: child),
-          ),
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );
@@ -197,11 +191,12 @@ class SvcSegmented<T> extends StatelessWidget {
               child: Semantics(
                 selected: v == value,
                 button: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
+                child: BmsPressable(
+                  style: BmsPressStyle.filter, // filters keep their established press
+                  key: ValueKey(v),
                   onTap: () => onChanged(v),
-                  child: AnimatedContainer(
-                    duration: BmsMotion.fast,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
                     height: height,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
@@ -317,19 +312,16 @@ class SvcStepper extends StatelessWidget {
       button: true,
       label: aria,
       excludeSemantics: true,
-      child: Material(
-        color: t.surf2,
+      child: BmsPressable(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: SizedBox.square(
-            dimension: size,
-            child: Center(
-              child: Text(
-                glyph,
-                style: SvcText.s(20, color: onTap == null ? t.mute : t.text, weight: FontWeight.w600),
-              ),
+        decoration: BoxDecoration(color: t.surf2),
+        child: SizedBox.square(
+          dimension: size,
+          child: Center(
+            child: Text(
+              glyph,
+              style: SvcText.s(20, color: onTap == null ? t.mute : t.text, weight: FontWeight.w600),
             ),
           ),
         ),

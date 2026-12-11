@@ -13,7 +13,8 @@ enum BayState {
   charging('Charging'),
   reserved('Reserved'),
   faulted('Faulted'),
-  empty('Empty');
+  empty('Empty')
+  ;
 
   const BayState(this.label);
   final String label;
@@ -24,7 +25,8 @@ enum ChargerState {
   available('Available'),
   charging('Charging'),
   faulted('Faulted'),
-  offline('Offline');
+  offline('Offline')
+  ;
 
   const ChargerState(this.label);
   final String label;

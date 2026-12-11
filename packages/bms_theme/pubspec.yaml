@@ -30,6 +30,8 @@ flutter:
           weight: 700
         - asset: assets/fonts/Urbanist-ExtraBold.ttf
           weight: 800
+        - asset: assets/fonts/Urbanist-Black.ttf
+          weight: 900
         - asset: assets/fonts/Urbanist-BoldItalic.ttf
           weight: 700
           style: italic

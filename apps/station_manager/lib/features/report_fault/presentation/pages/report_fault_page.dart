@@ -259,7 +259,7 @@ class _Evidence extends StatelessWidget {
               button: true,
               label: photo ? 'Remove photo' : 'Add photo',
               excludeSemantics: true,
-              child: GestureDetector(
+              child: BmsPressable(
                 onTap: onPhoto,
                 child: photo
                     ? const SmPhotoThumb(width: 92, height: 92, radius: 16)

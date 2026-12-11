@@ -14,13 +14,16 @@ class ApiClient {
     AuthTokenProvider? tokens,
     BmsLogger? logger,
     Dio? dio,
-  }) : _dio = dio ??
-            Dio(BaseOptions(
-              baseUrl: config.baseUrl,
-              connectTimeout: config.connectTimeout,
-              receiveTimeout: config.receiveTimeout,
-              contentType: Headers.jsonContentType,
-            )) {
+  }) : _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: config.baseUrl,
+               connectTimeout: config.connectTimeout,
+               receiveTimeout: config.receiveTimeout,
+               contentType: Headers.jsonContentType,
+             ),
+           ) {
     _dio.interceptors.add(ClientHeadersInterceptor(config.appId));
     if (tokens != null) _dio.interceptors.add(AuthInterceptor(tokens, _dio));
     if (logger != null) _dio.interceptors.add(LoggingInterceptor(logger));

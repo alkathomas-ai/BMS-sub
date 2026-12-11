@@ -231,13 +231,13 @@ class _Stage extends StatelessWidget {
         if (showOld)
           Positioned(
             left: oldPackX,
-            top: 88,
+            top: _packTop(row: 1),
             child: _MiniPack(segments: [t.warn, null, null, null]),
           ),
         if (showNew)
           Positioned(
             left: newPackX,
-            top: 19,
+            top: _packTop(row: 0),
             child: _MiniPack(segments: List.filled(4, r.seg)),
           ),
       ],
@@ -245,6 +245,16 @@ class _Stage extends StatelessWidget {
   }
 
   static String _short(BayRef b) => '${b.cabinetId}·${b.bayNumber}';
+
+  /// Top of a bay's pack in stage coordinates, so a sliding pack lands
+  /// exactly where the bay draws it. Cabinet: 150 high, 8 padding, two rows
+  /// with a 6 gap; inside a bay the pack is centred above the label strip.
+  static double _packTop({required int row}) {
+    const cellH = (150 - 16 - 6) / 2;
+    const packH = 3 + 40.0; // _MiniPack: cap + body
+    const area = cellH - _Cell.padTop - _Cell.padBottom - _Cell.labelGap - _Cell.labelHeight;
+    return 8 + row * (cellH + 6) + _Cell.padTop + (area - packH) / 2;
+  }
 }
 
 class _FlowLine extends StatelessWidget {
@@ -305,6 +315,12 @@ class _Cell extends StatelessWidget {
   final bool empty;
   final bool charging;
 
+  // Layout inside a bay (shared with the flying packs in [_Stage]).
+  static const padTop = 4.0;
+  static const padBottom = 3.0;
+  static const labelGap = 2.0;
+  static const labelHeight = 9.0;
+
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
@@ -320,24 +336,41 @@ class _Cell extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          if (pack != null)
-            Center(child: _MiniPack(segments: pack!))
-          else if (fill > 0)
-            Center(
-              child: _MiniPack(
-                segments: [for (var i = 0; i < 4; i++) i < fill ? r.seg : null],
-                pulse: charging ? 1 : null,
-              ),
+          // Pack above, bay label in its own strip below, so they never overlap.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(3, _Cell.padTop, 3, _Cell.padBottom),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: pack != null
+                          ? _MiniPack(segments: pack!)
+                          : fill > 0
+                          ? _MiniPack(
+                              segments: [for (var i = 0; i < 4; i++) i < fill ? r.seg : null],
+                              pulse: charging ? 1 : null,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: _Cell.labelGap),
+                SizedBox(
+                  height: _Cell.labelHeight,
+                  child: label.isEmpty
+                      ? null
+                      : Text(
+                          label,
+                          maxLines: 1,
+                          textScaler: TextScaler.noScaling,
+                          style: TextStyle(fontSize: 9, height: 1, fontWeight: FontWeight.w900, color: t.mute),
+                        ),
+                ),
+              ],
             ),
-          if (label.isNotEmpty)
-            Positioned(
-              right: 5,
-              bottom: 3,
-              child: Text(
-                label,
-                style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: t.mute),
-              ),
-            ),
+          ),
           if (door < 1 && (empty || fill == 0 || pack != null))
             Positioned.fill(
               child: Align(

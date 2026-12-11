@@ -62,23 +62,15 @@ class _NotificationsView extends StatelessWidget {
                 ],
               ),
               trailing: [
-                OutlinedButton(
+                SvcSoftButton(
                   key: const Key('mark-all-read'),
+                  label: 'Mark all read',
                   onPressed: s.unread == 0 ? null : c.markAllRead,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 40),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    backgroundColor: t.surf,
-                    side: BorderSide(color: t.line),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    foregroundColor: t.text,
-                  ),
-                  child: Text(
-                    'Mark all read',
-                    style: SvcText.strong(12, s.unread == 0 ? t.mute : t.text),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  height: 40,
+                  radius: 12,
+                  fontSize: 12,
+                  background: t.surf,
+                  bordered: true,
                 ),
               ],
             ),

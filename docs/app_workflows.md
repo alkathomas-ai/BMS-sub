@@ -93,7 +93,7 @@ when every pack is received, and station stock updates.
 ## 5. Rider swap
 
 1. 07a How it works
-2. 07a2 Scan the cabinet QR (simulated)
+2. 07a2 Scan the cabinet QR with the phone camera (or tap a card, use NFC or enter the cabinet OTP). See [Cabinet QR scanning](#cabinet-qr-scanning).
 3. 07b Checking the rider. If there are unpaid dues, 07c **Locked**: pay ₹455, then continue.
 4. 07d Verified
 5. 07e Return PK-2041 into C1 · Bay 4
@@ -103,3 +103,30 @@ when every pack is received, and station stock updates.
 9. 07i Receipt
 
 The swap then shows in Activity and Wallet.
+
+### Cabinet QR scanning
+
+The QR tab on 07a2 opens the back camera (`mobile_scanner`, with the ML Kit
+model bundled in the APK, so it also works on phones without Google Play
+services) and unlocks as soon as it reads a cabinet code. There's no button to
+press.
+
+* **Code format:** `snapgo://cabinet/<stationId>/<cabinetId>`, for example
+  `snapgo://cabinet/kaloor-hub/C1`. Parsed by `CabinetQr`
+  (`apps/rider_app/lib/features/swap/domain/cabinet_qr.dart`).
+* **Where it's checked:** the app only checks the code's shape and sends the
+  raw text as `code` in `POST /rider/swaps/{id}/unlock` with `method: qr`. The
+  backend decides whether the cabinet belongs to the swap's station. The mock
+  backend refuses another station's cabinet, an unknown cabinet and non-SnapGo
+  text, and the message shows as a toast.
+* **Camera problems:** if permission is denied or the device has no camera,
+  the viewfinder says so and offers the cabinet OTP. "Can’t scan? Use the
+  cabinet OTP" is always shown under the camera.
+* **Widget tests** have no camera plugin. `CabinetScanner.useCamera` is off
+  under `flutter test`, and the page falls back to the simulated "Scan QR"
+  button.
+
+**Test codes:** open [`docs/qr/index.html`](qr/index.html) on a laptop or
+print it, start a swap at Kaloor Hub (the default on Home), and scan
+*Kaloor Hub · C1* or *C2*. The sheet also has an unknown cabinet and a
+non-SnapGo code for the error paths. The single SVGs are next to it.

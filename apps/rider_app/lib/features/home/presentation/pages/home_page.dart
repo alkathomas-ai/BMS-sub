@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bms_core/bms_core.dart';
 import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
@@ -14,7 +16,10 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/rider_widgets.dart';
 import '../../../../core/widgets/scooter_art.dart';
 import '../../../account/domain/profile_models.dart';
+import '../../../charging/presentation/widgets/charge_station_sheet.dart';
 import '../../../stations/domain/station_models.dart';
+import '../../../stations/presentation/widgets/navigate_to_station.dart';
+import '../../../trip/domain/trip_plan.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/battery_sheet.dart';
 import '../widgets/soc_ring.dart';
@@ -92,7 +97,10 @@ class _HomeContent extends StatelessWidget {
             child: _NearbySwaps(best: best, total: state.stations.where((s) => s.hasSwap).length),
           ),
           const SizedBox(height: 14),
-          FadeUp(step: 4, child: _QuickActions(stationId: stationId)),
+          FadeUp(
+            step: 4,
+            child: _QuickActions(stationId: stationId, stations: state.stations, pack: state.selectedPack),
+          ),
         ],
       ),
     );
@@ -754,7 +762,7 @@ class _BestCard extends StatelessWidget {
                         icon: RiderIcons.navigate,
                         background: t.surf2,
                         foreground: t.text,
-                        onTap: () => context.push(Routes.station(s.id)),
+                        onTap: () => navigateToStation(context, s),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -902,18 +910,31 @@ class _CardButton extends StatelessWidget {
   );
 }
 
+/// Route icon: two stops joined by an S-shaped path.
+const _tripIcon =
+    'M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17h8a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h8';
+
 class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.stationId});
+  const _QuickActions({required this.stationId, required this.stations, required this.pack});
   final String stationId;
+  final List<RiderStation> stations;
+  final BatteryPack? pack;
+
+  /// Charge asks where (location + station picker) instead of assuming the
+  /// best station.
+  Future<void> _charge(BuildContext context) async {
+    final id = await showChargeStationSheet(context, stations: stations, initialId: stationId);
+    if (id != null && context.mounted) unawaited(context.push(Routes.charging(id)));
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
     final actions = [
       ('Reserve', RiderIcons.bookmark, () => context.push(Routes.reserve(stationId))),
-      ('Charge', RiderIcons.plug, () => context.push(Routes.charging(stationId))),
+      ('Charge', RiderIcons.plug, () => _charge(context)),
       ('Scan', RiderIcons.scan, () => context.go(Routes.swapStart(stationId, from: Routes.home))),
-      ('Stations', RiderIcons.map, () => context.go(Routes.stations)),
+      ('Plan trip', _tripIcon, () => context.push(Routes.trip, extra: TripDraft.forPack(pack))),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),

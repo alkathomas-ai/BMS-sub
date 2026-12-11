@@ -131,6 +131,8 @@ class RiderStation extends Equatable {
     required this.chargersFree,
     required this.mapX,
     required this.mapY,
+    this.lat,
+    this.lng,
     this.isBest = false,
     this.kind = StationKind.swap,
     this.isOpen = true,
@@ -150,6 +152,8 @@ class RiderStation extends Equatable {
     chargersFree: j.integer('chargersFree'),
     mapX: j.dbl('mapX'),
     mapY: j.dbl('mapY'),
+    lat: (j['lat'] as num?)?.toDouble(),
+    lng: (j['lng'] as num?)?.toDouble(),
     isBest: j.flag('isBest'),
     kind: j.enumOf('kind', StationKind.values, StationKind.swap),
     isOpen: j.flag('isOpen', true),
@@ -170,6 +174,11 @@ class RiderStation extends Equatable {
   /// Position on the stylised Kochi map (390×476 design space).
   final double mapX;
   final double mapY;
+
+  /// Real-world position (WGS84) for the Google map. Null when the backend
+  /// has not sent one; such stations only show on the stylised map and list.
+  final double? lat;
+  final double? lng;
   final bool isBest;
   final StationKind kind;
   final bool isOpen;
@@ -178,6 +187,7 @@ class RiderStation extends Equatable {
 
   String get distanceLabel => '${distanceKm.toStringAsFixed(1)} km · $etaMin min';
   bool get hasSwap => kind == StationKind.swap;
+  bool get hasLocation => lat != null && lng != null;
   int get bayCount => cabinets.fold(0, (n, c) => n + c.bays.length);
 
   int countBays(BayState s) => cabinets.fold(0, (n, c) => n + c.bays.where((b) => b.state == s).length);

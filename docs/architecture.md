@@ -145,6 +145,9 @@ then, REST mode uses polling only.
   application id, name and launcher icon, so all nine variants can be
   installed side by side.
 * Release signing reads `android/key.properties`, which is git-ignored.
+* Google Maps keys come only from dart-defines (the git-ignored
+  `config/env/*.local.json` or CI secrets). Each app's Gradle build copies
+  them into the manifest; see [maps.md](maps.md).
 * No credentials, API keys or production endpoints exist in source. Demo OTP
   codes exist only in `MockAuthRepository`, which is used only in mock mode.
 

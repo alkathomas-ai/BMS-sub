@@ -12,8 +12,8 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/rider_widgets.dart';
 import '../../domain/station_models.dart';
 import '../cubit/stations_cubit.dart';
-import '../widgets/kochi_map.dart';
 import '../widgets/station_widgets.dart';
+import '../widgets/stations_map.dart';
 
 /// 04 Stations: map with route + pins on top, filterable station list below.
 class StationsPage extends StatefulWidget {
@@ -70,11 +70,12 @@ class _StationsPageState extends State<StationsPage> {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: KochiMap(
+                      child: StationsMap(
                         stations: s.stations,
                         selectedId: s.selectedId,
                         showTooltip: s.selectedId != null,
                         onPinTap: _open,
+                        mapPadding: EdgeInsets.only(top: top + 64),
                       ),
                     ),
                     Positioned(

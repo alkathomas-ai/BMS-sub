@@ -38,6 +38,12 @@ flutter run --flavor dev --dart-define-from-file=../../config/env/dev.json
 To use a real backend, set `BMS_USE_MOCKS=false` and `BMS_API_BASE_URL` in a
 local, uncommitted copy of the env file.
 
+**Google Maps (Rider).** Put `GOOGLE_MAPS_API_KEY` (or the Rider-only
+`RIDER_GOOGLE_MAPS_API_KEY`) in the git-ignored `config/env/dev.local.json`
+and run with `--dart-define-from-file=../../config/env/dev.local.json`.
+Without a key the Rider app shows its stylised Kochi map. See
+[maps.md](maps.md) for key restrictions and per-app Android setup.
+
 ## Demo accounts (mock mode)
 
 | App | Person | Role | Phone | Code |

@@ -22,6 +22,12 @@ abstract final class Routes {
   static String reserve(String stationId) => '/reserve/$stationId';
   static String charging(String stationId) => '/charging/$stationId';
 
+  // Trip planner (Trip 01 → 03). The draft travels as GoRouter `extra`.
+  static const trip = '/trip';
+  static const tripRoute = '/trip/route';
+  static const tripReady = '/trip/ready';
+  static const tripPick = '/trip/pick';
+
   // Swap flow (07a → 07i).
   static const swap = '/swap';
   static const swapScan = '/swap/scan';

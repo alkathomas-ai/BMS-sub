@@ -1,0 +1,19 @@
+name: bms_maps
+description: "Shared Google Maps building blocks (map widget, marker/route types, controller, marker icons, directions). Apps own their own map UI, styling and data."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_maps_flutter: ^2.18.1
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

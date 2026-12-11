@@ -13,6 +13,7 @@ import '../../../../core/rider_tokens.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/rider_widgets.dart';
 import '../../../stations/domain/station_models.dart';
+import '../../../stations/presentation/widgets/navigate_to_station.dart';
 import '../cubit/reservation_cubit.dart';
 
 /// 06 Reservation: 15-minute pack hold with countdown ring.
@@ -243,6 +244,14 @@ class _ActiveActions extends StatelessWidget {
   const _ActiveActions({required this.state});
   final ReservationState state;
 
+  /// Directions to the held station in Google Maps.
+  Future<void> _navigate(BuildContext context) async {
+    final station = await context.read<ReservationCubit>().station();
+    if (!context.mounted) return;
+    if (station == null) return showBmsToast(context, 'Couldn’t load the station');
+    await navigateToStation(context, station);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
@@ -264,7 +273,7 @@ class _ActiveActions extends StatelessWidget {
               child: SizedBox(
                 height: 50,
                 child: BmsTap(
-                  onTap: () => context.push(Routes.station(stationId)),
+                  onTap: () => _navigate(context),
                   radius: 18,
                   color: t.surf,
                   border: Border.all(color: t.line),

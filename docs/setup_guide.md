@@ -48,7 +48,7 @@ Without a key the Rider app shows its stylised Kochi map. See
 
 | App | Person | Role | Phone | Code |
 |---|---|---|---|---|
-| Station Manager | Sneha Pillai | Station Manager | 98470 66120 | 4821 |
+| Station Manager | Sneha Pillai | Station Manager | 98470 11111 | 4444 |
 | Service | Vikram Krishnan | Service Manager | 98470 00000 | 4821 |
 | Service | Riya Nair | Service Engineer | 98470 11234 | 4821 |
 | Rider | Arjun Kumar | Rider | 98470 12345 | 123456 |

@@ -47,7 +47,7 @@ void main() {
 
   testWidgets('a Station Manager number is refused with the role message', (tester) async {
     await pumpSignIn(tester);
-    await signIn(tester, '+91 98470 66120', '4821');
+    await signIn(tester, '+91 98470 11111', '4444');
     expect(find.text('This number belongs to a Station Manager account.'), findsOneWidget);
     expect(find.text('Use another number'), findsOneWidget);
     expect(find.byType(RoleShell), findsNothing);

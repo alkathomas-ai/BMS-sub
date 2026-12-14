@@ -20,15 +20,18 @@ class FaultType {
     FaultType('Comms loss', BmsIcons.signal, BmsTone.info),
     FaultType('Pack not detected', BmsIcons.battery, BmsTone.info),
     FaultType('Physical damage', BmsIcons.alert, BmsTone.bad),
-    FaultType('Other', BmsIcons.dots, BmsTone.mute),
+    FaultType(otherLabel, BmsIcons.dots, BmsTone.mute),
   ];
 
   static const charger = [
     FaultType('No output', BmsIcons.power, BmsTone.bad, title: 'Charger no output'),
     FaultType('Connector damaged', BmsIcons.plug, BmsTone.warn),
     FaultType('Payment error', BmsIcons.close, BmsTone.info),
-    FaultType('Other', BmsIcons.dots, BmsTone.mute),
+    FaultType(otherLabel, BmsIcons.dots, BmsTone.mute),
   ];
+
+  /// The free-text tile: picking it asks for a title.
+  static const otherLabel = 'Other';
 
   static List<FaultType> forKind(AssetKind k) => k == AssetKind.charger ? charger : bay;
 

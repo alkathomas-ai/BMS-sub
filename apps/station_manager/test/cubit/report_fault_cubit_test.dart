@@ -75,4 +75,24 @@ void main() {
     wait: const Duration(milliseconds: 20),
     verify: (c) => expect(c.state.assetLabel, 'C2 · Bay 3'),
   );
+
+  blocTest<ReportFaultCubit, ReportFaultState>(
+    '"Other" needs a title, which becomes the issue title',
+    build: build,
+    act: (c) async {
+      await flush();
+      c
+        ..selectFault('Other')
+        ..togglePhoto();
+      expect(c.state.valid, isFalse);
+      expect(c.state.hint, 'Add a title for the fault');
+      c.customTitleChanged('   ');
+      expect(c.state.valid, isFalse, reason: 'blank titles do not count');
+      c.customTitleChanged('  Cabinet fan noisy ');
+      expect(c.state.valid, isTrue);
+      await c.submit();
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (c) => expect(c.state.submitted!.faultType, 'Cabinet fan noisy'),
+  );
 }

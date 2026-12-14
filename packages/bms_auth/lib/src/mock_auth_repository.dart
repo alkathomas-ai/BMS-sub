@@ -19,11 +19,11 @@ abstract final class DemoAccounts {
     AppUser(
       id: 'u-sneha',
       name: 'Sneha Pillai',
-      phone: '+919847066120',
+      phone: '+919847011111',
       role: UserRole.stationManager,
       organisation: 'GreenMile Fleet',
     ),
-    '4821',
+    '4444',
   );
   static const vikram = DemoAccount(
     AppUser(

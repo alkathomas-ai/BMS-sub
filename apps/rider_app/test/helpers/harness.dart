@@ -16,8 +16,8 @@ const arjunPhone = '9847012345';
 const arjunCode = '123456';
 
 /// Station Manager demo number — must be refused by the rider app.
-const snehaPhone = '9847066120';
-const staffCode = '4821';
+const snehaPhone = '9847011111';
+const staffCode = '4444';
 
 /// Fresh GetIt with zero-latency mocks. [duesInr] defaults to 0 (happy path).
 Future<GetIt> makeDi({double duesInr = 0, Clock? clock, bool signedIn = true}) async {

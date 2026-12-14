@@ -5,7 +5,7 @@ abstract final class SmFormat {
   static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  /// `+919847066120` → `+91 98470 66120`.
+  /// `+919847011111` → `+91 98470 11111`.
   static String phone(String raw) {
     final d = raw.replaceAll(RegExp(r'\D'), '');
     if (d.length == 12 && d.startsWith('91')) return '+91 ${d.substring(2, 7)} ${d.substring(7)}';

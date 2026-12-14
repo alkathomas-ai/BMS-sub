@@ -10,12 +10,12 @@ void main() {
 
   group('MockAuthRepository', () {
     test('Station Manager signs in with the demo code', () async {
-      final r = await repo.verifyOtp(phone: '+91 98470 66120', code: '4821', allowedRoles: {UserRole.stationManager});
+      final r = await repo.verifyOtp(phone: '+91 98470 11111', code: '4444', allowedRoles: {UserRole.stationManager});
       expect(r.valueOrNull?.user.role, UserRole.stationManager);
     });
 
     test('wrong code is a validation failure', () async {
-      final r = await repo.verifyOtp(phone: '9847066120', code: '0000', allowedRoles: {UserRole.stationManager});
+      final r = await repo.verifyOtp(phone: '9847011111', code: '0000', allowedRoles: {UserRole.stationManager});
       expect(r.failureOrNull, isA<ValidationFailure>());
     });
 
@@ -53,10 +53,10 @@ void main() {
   group('OtpSignInCubit', () {
     blocTest<OtpSignInCubit, OtpSignInState>(
       'phone → code → done',
-      build: () => OtpSignInCubit(repo, allowedRoles: {UserRole.stationManager}, initialPhone: '+91 98470 66120'),
+      build: () => OtpSignInCubit(repo, allowedRoles: {UserRole.stationManager}, initialPhone: '+91 98470 11111'),
       act: (c) async {
         await c.sendOtp();
-        await c.verify('4821');
+        await c.verify('4444');
       },
       expect: () => [
         isA<OtpSignInState>().having((s) => s.step, 'step', OtpStep.sendingOtp),
@@ -89,8 +89,8 @@ void main() {
     test('restore keeps a valid session and signOut clears it', () async {
       final store = SessionStore(InMemorySecureStore());
       final s = (await repo.verifyOtp(
-        phone: '+919847066120',
-        code: '4821',
+        phone: '+919847011111',
+        code: '4444',
         allowedRoles: {UserRole.stationManager},
       )).valueOrNull!;
       await store.write(s);

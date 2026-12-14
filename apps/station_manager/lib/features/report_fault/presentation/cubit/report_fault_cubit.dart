@@ -19,6 +19,7 @@ class ReportFaultState extends Equatable {
     this.bayNumber = 1,
     this.chargerId,
     this.faultType,
+    this.customTitle = '',
     this.priority = Priority.high,
     this.photo = false,
     this.notes = '',
@@ -38,6 +39,9 @@ class ReportFaultState extends Equatable {
 
   /// Selected tile label (see [FaultType]).
   final String? faultType;
+
+  /// Title typed for an "Other" fault (becomes the work-order title).
+  final String customTitle;
   final Priority priority;
   final bool photo;
   final String notes;
@@ -49,10 +53,17 @@ class ReportFaultState extends Equatable {
 
   Station? get station => stations.where((s) => s.id == stationId).firstOrNull;
   bool get hasEvidence => photo || notes.trim().isNotEmpty;
-  bool get valid => faultType != null && hasEvidence && station != null && (kind == AssetKind.bay || chargerId != null);
+  bool get isOther => faultType == FaultType.otherLabel;
+  bool get hasTitle => !isOther || customTitle.trim().isNotEmpty;
+  bool get valid =>
+      faultType != null && hasTitle && hasEvidence && station != null && (kind == AssetKind.bay || chargerId != null);
 
   /// Disabled-button hint.
-  String get hint => faultType == null ? 'Pick what’s wrong' : 'Add a note or a photo';
+  String get hint => faultType == null
+      ? 'Pick what’s wrong'
+      : !hasTitle
+      ? 'Add a title for the fault'
+      : 'Add a note or a photo';
 
   /// `C1 · Bay 4` / `Charger 2`.
   String get assetLabel => kind == AssetKind.bay ? '$cabinetId · Bay $bayNumber' : (chargerId ?? 'Charger');
@@ -67,6 +78,7 @@ class ReportFaultState extends Equatable {
     int? bayNumber,
     String? Function()? chargerId,
     String? Function()? faultType,
+    String? customTitle,
     Priority? priority,
     bool? photo,
     String? notes,
@@ -83,6 +95,7 @@ class ReportFaultState extends Equatable {
     bayNumber: bayNumber ?? this.bayNumber,
     chargerId: chargerId == null ? this.chargerId : chargerId(),
     faultType: faultType == null ? this.faultType : faultType(),
+    customTitle: customTitle ?? this.customTitle,
     priority: priority ?? this.priority,
     photo: photo ?? this.photo,
     notes: notes ?? this.notes,
@@ -102,6 +115,7 @@ class ReportFaultState extends Equatable {
     bayNumber,
     chargerId,
     faultType,
+    customTitle,
     priority,
     photo,
     notes,
@@ -198,6 +212,7 @@ class ReportFaultCubit extends Cubit<ReportFaultState> {
   void selectBay(int n) => emit(state.copyWith(bayNumber: n));
   void selectCharger(String id) => emit(state.copyWith(chargerId: () => id));
   void selectFault(String label) => emit(state.copyWith(faultType: () => label));
+  void customTitleChanged(String v) => emit(state.copyWith(customTitle: v));
   void selectPriority(Priority p) => emit(state.copyWith(priority: p));
   void togglePhoto() => emit(state.copyWith(photo: !state.photo));
   void notesChanged(String v) => emit(state.copyWith(notes: v));
@@ -234,7 +249,7 @@ class ReportFaultCubit extends Cubit<ReportFaultState> {
     final r = await _issues.report(
       ReportIssueInput(
         asset: asset,
-        faultType: type.title,
+        faultType: s.isOther ? s.customTitle.trim() : type.title,
         priority: s.priority,
         note: s.notes.trim(),
         photos: s.photo ? [photoName] : const [],

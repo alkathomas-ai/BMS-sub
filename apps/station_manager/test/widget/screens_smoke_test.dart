@@ -93,6 +93,25 @@ void main() {
     expect(find.textContaining('Issue · Porter1'), findsWidgets);
   });
 
+  testWidgets('Report a fault: "Other" asks for a title', (tester) async {
+    await open(tester, Routes.reportFault());
+    final title = find.byKey(const Key('report-other-title'));
+    expect(title, findsNothing);
+    await tester.ensureVisible(find.bySemanticsLabel('Other'));
+    await tester.tap(find.bySemanticsLabel('Other'));
+    await settle(tester);
+    expect(title, findsOneWidget);
+    await tester.enterText(find.byKey(const Key('report-notes')), 'Rattling from the top');
+    await settle(tester);
+    expect(find.text('Add a title for the fault'), findsOneWidget);
+    await tester.enterText(title, 'Cabinet fan noisy');
+    await settle(tester);
+    expect(find.text('Submit and lock bay'), findsOneWidget);
+    await tester.tap(find.text('Submit and lock bay'));
+    await settle(tester);
+    expect(find.text('Track this issue'), findsOneWidget);
+  });
+
   testWidgets('Work order detail', (tester) async {
     await open(tester, Routes.workOrder('WO-1039'));
     expect(find.textContaining('WO-1039'), findsWidgets);

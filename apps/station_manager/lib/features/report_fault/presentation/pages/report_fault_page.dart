@@ -114,6 +114,7 @@ class ReportFaultPage extends StatelessWidget {
                 children: [
                   const SmSectionLabel('What’s wrong?'),
                   FaultTypeGrid(types: FaultType.forKind(s.kind), selected: s.faultType, onSelect: cubit.selectFault),
+                  if (s.isOther) _OtherTitle(value: s.customTitle, onChanged: cubit.customTitleChanged),
                 ],
               ),
             ),
@@ -128,6 +129,49 @@ class ReportFaultPage extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Title for an "Other" fault; it becomes the work-order title.
+class _OtherTitle extends StatefulWidget {
+  const _OtherTitle({required this.value, required this.onChanged});
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_OtherTitle> createState() => _OtherTitleState();
+}
+
+class _OtherTitleState extends State<_OtherTitle> {
+  late final _controller = TextEditingController(text: widget.value);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return TextField(
+      key: const Key('report-other-title'),
+      controller: _controller,
+      onChanged: widget.onChanged,
+      autofocus: true,
+      maxLength: 60,
+      textCapitalization: TextCapitalization.sentences,
+      textInputAction: TextInputAction.done,
+      style: BmsType.bodySm.copyWith(color: t.text, fontWeight: FontWeight.w600),
+      cursorColor: t.accText,
+      decoration: InputDecoration(
+        labelText: 'Fault title',
+        hintText: 'e.g. Cabinet fan noisy',
+        hintStyle: BmsType.bodySm.copyWith(color: t.mute),
+        counterText: '',
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      ),
     );
   }
 }

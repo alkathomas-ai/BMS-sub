@@ -117,6 +117,7 @@ class _MyJobsViewState extends State<_MyJobsView> {
                 ),
               ],
             ),
+            const _EngineerWorkflowGuide(),
             _StatusHero(state: s, onChanged: c.setAvailability),
             Row(
               children: [
@@ -219,6 +220,68 @@ class _MyJobsViewState extends State<_MyJobsView> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Shows the engineer's part in the handoff and keeps this home focused on
+/// execution rather than manager decisions.
+class _EngineerWorkflowGuide extends StatelessWidget {
+  const _EngineerWorkflowGuide();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    const stages = [
+      ('1', 'Accept job', 'Check the fault and assignment from Vikram'),
+      ('2', 'Travel and repair', 'Update arrival, follow the checklist, record parts'),
+      ('3', 'Submit evidence', 'Add photos and root cause for manager verification'),
+      ('4', 'Manager verifies', 'Your job is complete when the work is approved'),
+    ];
+    return BmsCard(
+      radius: 20,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'YOUR ROLE · SERVICE ENGINEER',
+            style: SvcText.s(11, color: t.accText, weight: FontWeight.w700),
+          ),
+          const SizedBox(height: 5),
+          Text('Carry out the repair and document the result', style: SvcText.strong(16, t.text)),
+          const SizedBox(height: 12),
+          for (final (i, stage) in stages.indexed) ...[
+            if (i > 0) const SizedBox(height: 9),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: t.chip, borderRadius: BorderRadius.circular(8)),
+                  child: Text(stage.$1, style: SvcText.strong(12, t.accText)),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: '${stage.$2} · ', style: SvcText.strong(13, t.text)),
+                        TextSpan(
+                          text: stage.$3,
+                          style: SvcText.s(12, color: t.mute),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -75,6 +75,7 @@ class _HomeView extends StatelessWidget {
             if (s.status != LoadStatus.ready)
               SvcAsync(status: s.status, error: s.error, onRetry: c.retry, builder: (_) => const SizedBox.shrink())
             else ...[
+              const _ManagerWorkflowGuide(),
               _OpenHero(state: s),
               _StationHealth(state: s),
               _NeedsYou(state: s, now: now),
@@ -84,6 +85,76 @@ class _HomeView extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Makes the Service Manager's decisions and handoffs visible before the
+/// operational dashboard, so the role is distinct from the engineer's work.
+class _ManagerWorkflowGuide extends StatelessWidget {
+  const _ManagerWorkflowGuide();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    const stages = [
+      ('1', 'Review report', 'Ask for details or create a work order'),
+      ('2', 'Assign engineer', 'Choose who will travel and repair'),
+      ('3', 'Verify repair', 'Check evidence, then close the work order'),
+      ('4', 'Station confirms', 'The station manager returns the bay to service'),
+    ];
+    return BmsCard(
+      radius: 20,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'YOUR ROLE · SERVICE MANAGER',
+            style: SvcText.s(11, color: t.accText, weight: FontWeight.w700),
+          ),
+          const SizedBox(height: 5),
+          Text('Coordinate the repair and verify the work', style: SvcText.strong(16, t.text)),
+          const SizedBox(height: 12),
+          for (final (i, stage) in stages.indexed) ...[
+            if (i > 0) const SizedBox(height: 9),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: t.chip, borderRadius: BorderRadius.circular(8)),
+                  child: Text(stage.$1, style: SvcText.strong(12, t.accText)),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: '${stage.$2} · ', style: SvcText.strong(13, t.text)),
+                        TextSpan(
+                          text: stage.$3,
+                          style: SvcText.s(12, color: t.mute),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+          BmsButton(
+            label: 'Open work queue',
+            icon: BmsIcons.wo,
+            height: 44,
+            radius: 14,
+            onPressed: () => context.go(Routes.smWorkOrders),
+          ),
+        ],
+      ),
     );
   }
 }

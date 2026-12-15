@@ -37,6 +37,7 @@ class StationsPage extends StatelessWidget {
           children: [
             FadeUp(child: _Greeting(now: now)),
             if (s.alerts.isNotEmpty) FadeUp(index: 1, child: _AlertBanner(state: s)),
+            const FadeUp(index: 2, child: _StationWorkflowGuide()),
             if (s.status == ViewStatus.ready) FadeUp(index: 2, child: _FleetKpis(kpis: FleetKpis.of(s.stations))),
             FadeUp(
               index: 3,
@@ -74,6 +75,95 @@ class StationsPage extends StatelessWidget {
   String _stationsNote(BuildContext context, int n) {
     final org = context.read<AuthCubit>().state.user?.organisation;
     return org == null ? '$n' : '$n · $org';
+  }
+}
+
+class _StationWorkflowGuide extends StatelessWidget {
+  const _StationWorkflowGuide();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return BmsCard(
+      radius: 20,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'YOUR ROLE · STATION MANAGER',
+            style: BmsType.meta.copyWith(color: t.accText, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            'Report the fault and confirm the station is safe',
+            style: BmsType.body.copyWith(color: t.text, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 11),
+          const _StationFlowStep(
+            number: '1',
+            title: 'Report fault',
+            detail: 'Add what happened; the affected bay locks',
+          ),
+          const SizedBox(height: 8),
+          const _StationFlowStep(
+            number: '2',
+            title: 'Support the repair',
+            detail: 'Reply to the manager and open the cabinet when asked',
+          ),
+          const SizedBox(height: 8),
+          const _StationFlowStep(
+            number: '3',
+            title: 'Confirm the fix',
+            detail: 'Check the repair before the bay returns to service',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StationFlowStep extends StatelessWidget {
+  const _StationFlowStep({required this.number, required this.title, required this.detail});
+  final String number;
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 22,
+          height: 22,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: t.chip, borderRadius: BorderRadius.circular(8)),
+          child: Text(
+            number,
+            style: BmsType.caption.copyWith(color: t.accText, fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '$title · ',
+                  style: BmsType.bodySm.copyWith(color: t.text, fontWeight: FontWeight.w700),
+                ),
+                TextSpan(
+                  text: detail,
+                  style: BmsType.caption.copyWith(color: t.mute),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 

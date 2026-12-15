@@ -82,7 +82,6 @@ class WorkOrderDetailPage extends StatelessWidget {
               CaseBannerView(
                 banner: b,
                 onReply: () => _push(context, _messagesLocation(v)),
-                onOpenDoor: () => _push(context, _assetLocation(v)!),
               ),
             if (v.engineer != null)
               FadeUp(
@@ -194,7 +193,6 @@ class _BottomBar extends StatelessWidget {
         () => push(messages),
       ),
       CaseAction.viewBay => secondary('View the bay', BmsIcons.cabinet, () => push(asset!)),
-      CaseAction.openDoor => secondary('Open the door', BmsIcons.latch, () => push(asset!)),
       CaseAction.viewBayAfterConfirm => SmPrimaryButton(
         label: 'View ${view.assetShort}',
         icon: BmsIcons.cabinet,
@@ -216,7 +214,7 @@ class _BottomBar extends StatelessWidget {
                         context,
                         asset: view.assetShort,
                         woId: view.wo!.id,
-                        to: view.serviceManager,
+                        to: view.sm,
                       );
                       if (reason != null) await cubit.reportNotFixed(reason);
                     },

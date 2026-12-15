@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:station_manager/app/routes.dart';
+
+import '../helpers/test_app.dart';
+
+/// Stations tab, Station detail (+ ⋯ sheet) and Swaps (brief §3.2, §3.3, §3.6).
+void main() {
+  setUp(setUpDi);
+  tearDown(tearDownDi);
+
+  Future<void> open(WidgetTester tester, String location) async {
+    await signInSneha();
+    await pumpApp(tester, initialLocation: location);
+  }
+
+  Finder card(String name) => find.bySemanticsLabel(RegExp('^$name, '));
+
+  testWidgets('Stations: segmented filter and search filter the cards', (tester) async {
+    await open(tester, Routes.stations);
+    expect(find.text('My stations'), findsOneWidget);
+    expect(card('Porter1'), findsOneWidget);
+    expect(card('Porter5'), findsOneWidget);
+    expect(find.text('Open door'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Offline, ')).last);
+    await settle(tester);
+    expect(card('Porter5'), findsOneWidget);
+    expect(card('Porter1'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Faults, ')).last);
+    await settle(tester);
+    expect(card('Porter1'), findsOneWidget);
+    expect(card('Porter5'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^All')).last);
+    await tester.tap(find.bySemanticsLabel('Search stations'));
+    await settle(tester);
+    await tester.enterText(
+      find.descendant(of: find.byKey(const Key('stations-search')), matching: find.byType(TextField)),
+      'porter2',
+    );
+    await settle(tester);
+    expect(card('Porter2'), findsOneWidget);
+    expect(card('Porter1'), findsNothing);
+  });
+
+  testWidgets('Station detail: bays, jobs and the ⋯ sheet', (tester) async {
+    await open(tester, Routes.station('porter1'));
+    expect(find.textContaining('need'), findsWidgets);
+    expect(find.text('Open jobs here'), findsOneWidget);
+    expect(find.text('Report fault'), findsOneWidget);
+    expect(find.text('Open door'), findsNothing);
+    expect(
+      find.textContaining('(Engineer)').evaluate().isNotEmpty ||
+          find.textContaining('(Service manager)').evaluate().isNotEmpty,
+      isTrue,
+    );
+
+    await tester.tap(find.bySemanticsLabel('More options'));
+    await settle(tester);
+    expect(find.text('Station info'), findsOneWidget);
+    for (final a in ['Call the site', 'Open in Maps', 'Station history', 'Lock all bays']) {
+      expect(find.bySemanticsLabel(RegExp('^$a')), findsOneWidget);
+    }
+    await tester.tap(find.bySemanticsLabel(RegExp('^Lock all bays')));
+    await settle(tester);
+    expect(find.text('Lock all bays?'), findsOneWidget);
+  });
+
+  testWidgets('Swaps: segmented filter keeps full status names in rows', (tester) async {
+    await open(tester, Routes.swaps('porter1'));
+    expect(find.text('Swaps today'), findsOneWidget);
+    expect(find.textContaining('(Rider)'), findsWidgets);
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Rejected, ')));
+    await settle(tester);
+    expect(find.text('Completed'), findsNothing);
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Done, ')));
+    await settle(tester);
+    expect(find.text('Rejected'), findsNothing);
+    expect(find.text('Interrupted'), findsNothing);
+  });
+}

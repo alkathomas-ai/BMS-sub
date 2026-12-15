@@ -17,6 +17,7 @@ class BayControlState extends Equatable {
     this.station,
     this.workOrders = const [],
     this.issues = const [],
+    this.swaps = const [],
     this.error,
   });
 
@@ -24,6 +25,9 @@ class BayControlState extends Equatable {
   final Station? station;
   final List<WorkOrder> workOrders;
   final List<Issue> issues;
+
+  /// Today's swaps at the station (filtered to the bay in [BayControlCubit.view]).
+  final List<SwapRecord> swaps;
   final String? error;
 
   BayControlState copyWith({
@@ -31,20 +35,23 @@ class BayControlState extends Equatable {
     Station? station,
     List<WorkOrder>? workOrders,
     List<Issue>? issues,
+    List<SwapRecord>? swaps,
     String? error,
   }) => BayControlState(
     status: status ?? this.status,
     station: station ?? this.station,
     workOrders: workOrders ?? this.workOrders,
     issues: issues ?? this.issues,
+    swaps: swaps ?? this.swaps,
     error: error,
   );
 
   @override
-  List<Object?> get props => [status, station, workOrders, issues, error];
+  List<Object?> get props => [status, station, workOrders, issues, swaps, error];
 }
 
-/// One bay: live bay + pack, linked issue / work order, remote commands.
+/// One bay: live bay + pack, linked issue / work order, today's swaps and
+/// remote commands. The Station Manager never opens the bay door (brief §4).
 class BayControlCubit extends Cubit<BayControlState> {
   BayControlCubit({
     required this.stationId,
@@ -89,7 +96,21 @@ class BayControlCubit extends Cubit<BayControlState> {
       state.issues.where((i) => mine(i.asset) && i.status != IssueStatus.returned),
       (i) => i.createdAt,
     );
-    return BayView(station: s, bay: b, workOrder: wo, issue: issue, serviceManager: serviceManager, now: _clock.now());
+    final label = b.label;
+    return BayView(
+      station: s,
+      bay: b,
+      workOrder: wo,
+      issue: issue,
+      serviceManager: serviceManager,
+      now: _clock.now(),
+      bayWorkOrders: state.workOrders.where((w) => mine(w.asset)).toList(),
+      // Swap records carry the bay as a label ("C1 · Bay 4") when known.
+      swaps: [
+        for (final w in state.swaps)
+          if (w.bayLabel == label) w,
+      ]..sort((a, b) => b.at.compareTo(a.at)),
+    );
   }
 
   static T? _latest<T>(Iterable<T> items, DateTime Function(T) at) {
@@ -118,7 +139,13 @@ class BayControlCubit extends Cubit<BayControlState> {
         }, onError: fail),
       )
       ..add(_workOrders.watchWorkOrders().listen((l) => emit(state.copyWith(workOrders: l)), onError: fail))
-      ..add(_issues.watchIssues().listen((l) => emit(state.copyWith(issues: l)), onError: fail));
+      ..add(_issues.watchIssues().listen((l) => emit(state.copyWith(issues: l)), onError: fail))
+      // Recent swaps are secondary: a failure leaves the list empty.
+      ..add(
+        _stations
+            .watchSwapsToday(stationId: stationId)
+            .listen((l) => emit(state.copyWith(swaps: l)), onError: (Object _) {}),
+      );
   }
 
   void retry() {
@@ -135,30 +162,6 @@ class BayControlCubit extends Cubit<BayControlState> {
       bayNumber: bayNumber,
     );
     if (r case Ok(:final value)) _log.add(value);
-    return r;
-  }
-
-  /// Opens the door for the engineer who asked (A10). Goes through the work
-  /// order so the engineer is notified and can start the repair.
-  Future<Result<Object?>> openDoorForEngineer() async {
-    final wo = view?.activeWorkOrder;
-    if (wo == null) return const Result.err(ConflictFailure('No engineer is waiting for this door.'));
-    final r = await _workOrders.openDoor(wo.id);
-    if (r.isOk) {
-      final now = _clock.now();
-      _log.add(
-        DeviceCommand(
-          id: 'door-${wo.id}',
-          type: CommandType.openDoor,
-          stationId: stationId,
-          cabinetId: cabinetId,
-          bayNumber: bayNumber,
-          status: CommandStatus.acknowledged,
-          issuedAt: now,
-          completedAt: now,
-        ),
-      );
-    }
     return r;
   }
 

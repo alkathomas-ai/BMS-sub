@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bms_core/bms_core.dart';
 import 'package:bms_models/bms_models.dart';
 import 'package:bms_shared/bms_shared.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:station_manager/app/di.dart';
 import 'package:station_manager/core/view_status.dart';
-import 'package:station_manager/features/bay_control/presentation/cubit/bay_control_cubit.dart';
 import 'package:station_manager/features/messages/presentation/cubit/thread_cubit.dart';
 import 'package:station_manager/features/report_fault/presentation/cubit/report_fault_cubit.dart';
 import 'package:station_manager/features/work_orders/presentation/cubit/case_cubit.dart';
@@ -40,6 +40,12 @@ void main() {
     workOrders = GetIt.I<WorkOrderRepository>();
   });
   tearDown(tearDownDi);
+
+  CaseCubit caseFor(String woId) {
+    final c = di<CaseCubit>(param1: (issueId: null, workOrderId: woId));
+    addTearDown(c.close);
+    return c;
+  }
 
   /// A1–A10: report → question → reply → WO → engineer → door → closed.
   Future<WorkOrder> runToClosed() async {
@@ -75,20 +81,23 @@ void main() {
     );
     final woId = converted!.workOrderId!;
     expect(woId, 'WO-1042');
-    final requested = await waitFor(
+    // A8/A9: Riya opens the bay door herself from the Service app once on
+    // site. Sneha never opens it; she only sees it logged and notified.
+    final opened = await waitFor(
       workOrders.watchWorkOrder(woId),
-      (w) => w?.doorRequested ?? false,
-      reason: 'door requested',
+      (w) => w?.events.any((e) => e.title == 'Door opened on site') ?? false,
+      reason: 'door opened by the engineer',
     );
-    expect(requested!.assigneeName, 'Riya Nair');
-
-    // A10: Sneha opens the bay door for the engineer from Bay control.
-    final bayControl = di<BayControlCubit>(param1: (stationId: 'porter1', cabinetId: 'C1', bayNumber: 4));
-    addTearDown(bayControl.close);
-    await waitState(bayControl, (s) => s.status == ViewStatus.ready, reason: 'bay ready');
-    expect(bayControl.view!.doorRequested, isTrue);
-    final opened = await bayControl.openDoorForEngineer();
-    expect(opened.isOk, isTrue);
+    expect(opened!.assigneeName, 'Riya Nair');
+    expect(opened.events.firstWhere((e) => e.title == 'Door opened on site').actorName, 'Riya Nair');
+    final notes = await GetIt.I<NotificationRepository>().watchNotifications().first;
+    expect(notes.map((n) => n.title), contains('C1 · Bay 4 door opened by Riya'));
+    final doorCase = caseFor(woId);
+    await waitState(doorCase, (s) => s.workOrder?.doorOpened ?? false, reason: 'case sees the door');
+    expect(
+      doorCase.view!.timeline.map((i) => i.title),
+      contains('Riya (Engineer) opened Bay 4 on site'),
+    );
 
     // A11/A12: repair, resolve, Service Manager approves and closes.
     final closed = await waitFor(
@@ -98,12 +107,6 @@ void main() {
     );
     expect((await bay('porter1', 'C1', 4)).lockedOut, isTrue, reason: 'closing alone keeps the bay locked');
     return closed!;
-  }
-
-  CaseCubit caseFor(String woId) {
-    final c = di<CaseCubit>(param1: (issueId: null, workOrderId: woId));
-    addTearDown(c.close);
-    return c;
   }
 
   test('A1–A13: report to confirmed fix, bay back in service', () async {
@@ -144,11 +147,12 @@ void main() {
     await waitFor(workOrders.watchWorkOrder(wo.id), (w) => w?.status == WorkOrderStatus.accepted, reason: 'accepted');
   });
 
-  test('the Station Manager cannot open the door before the engineer asks', () async {
-    final bayControl = di<BayControlCubit>(param1: (stationId: 'porter1', cabinetId: 'C1', bayNumber: 4));
-    addTearDown(bayControl.close);
-    await waitState(bayControl, (s) => s.status == ViewStatus.ready, reason: 'bay ready');
-    expect(bayControl.view!.doorRequested, isFalse);
-    expect(bayControl.view!.canReport, isTrue);
+  test('the Station Manager never opens a bay door', () async {
+    // WO-1035 (Porter1 · C2 · Bay 7) is being repaired by Anil.
+    await waitFor(workOrders.watchWorkOrder('WO-1035'), (w) => w != null, reason: 'session ready');
+    final r = await workOrders.openDoor('WO-1035');
+    expect(r.failureOrNull, isA<ForbiddenFailure>());
+    final wo = await workOrders.watchWorkOrder('WO-1035').first;
+    expect(wo!.events.any((e) => e.title.startsWith('Door opened')), isFalse);
   });
 }

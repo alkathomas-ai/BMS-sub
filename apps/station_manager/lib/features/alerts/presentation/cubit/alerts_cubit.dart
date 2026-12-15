@@ -6,6 +6,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/view_status.dart';
+import '../../domain/alert_display.dart';
+import '../../domain/wo_display.dart';
 
 enum AlertsView { alerts, workOrders }
 
@@ -13,6 +15,7 @@ class AlertsState extends Equatable {
   const AlertsState({
     this.status = ViewStatus.loading,
     this.view = AlertsView.alerts,
+    this.woFilter = WoFilter.all,
     this.alerts = const [],
     this.workOrders = const [],
     this.issues = const [],
@@ -22,6 +25,9 @@ class AlertsState extends Equatable {
 
   final ViewStatus status;
   final AlertsView view;
+
+  /// All · Open · Closed on the Work orders tab.
+  final WoFilter woFilter;
 
   /// Unresolved alerts, newest first.
   final List<Alert> alerts;
@@ -39,6 +45,16 @@ class AlertsState extends Equatable {
     ];
   }
 
+  /// [sortedWorkOrders] narrowed to [woFilter].
+  List<WorkOrder> get filteredWorkOrders => sortedWorkOrders.where(woFilter.matches).toList();
+
+  WoStats get woStats => WoStats.of(workOrders);
+
+  Issue? issueForWorkOrder(WorkOrder w) {
+    final byId = w.issueId == null ? null : issues.where((i) => i.id == w.issueId).firstOrNull;
+    return byId ?? issues.where((i) => i.workOrderId == w.id).firstOrNull;
+  }
+
   WorkOrder? workOrderFor(Alert a) {
     final issue = issueFor(a);
     final id = a.workOrderId ?? issue?.workOrderId;
@@ -54,6 +70,7 @@ class AlertsState extends Equatable {
   AlertsState copyWith({
     ViewStatus? status,
     AlertsView? view,
+    WoFilter? woFilter,
     List<Alert>? alerts,
     List<WorkOrder>? workOrders,
     List<Issue>? issues,
@@ -62,6 +79,7 @@ class AlertsState extends Equatable {
   }) => AlertsState(
     status: status ?? this.status,
     view: view ?? this.view,
+    woFilter: woFilter ?? this.woFilter,
     alerts: alerts ?? this.alerts,
     workOrders: workOrders ?? this.workOrders,
     issues: issues ?? this.issues,
@@ -70,7 +88,7 @@ class AlertsState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [status, view, alerts, workOrders, issues, stationCount, error];
+  List<Object?> get props => [status, view, woFilter, alerts, workOrders, issues, stationCount, error];
 }
 
 /// Live alerts plus the (read-only) work orders at the manager's stations.
@@ -109,7 +127,9 @@ class AlertsCubit extends Cubit<AlertsState> {
       ..add(
         _alerts.watchAlerts().listen((l) {
           _alertsLoaded = true;
-          final open = l.where((a) => !a.resolved).toList()..sort((a, b) => b.raisedAt.compareTo(a.raisedAt));
+          // Door requests are never shown to the Station Manager (brief §4).
+          final open = l.where((a) => !a.resolved && !isHiddenDoorAlert(a)).toList()
+            ..sort((a, b) => b.raisedAt.compareTo(a.raisedAt));
           emit(state.copyWith(alerts: open, status: ready()));
         }, onError: fail),
       )
@@ -123,7 +143,11 @@ class AlertsCubit extends Cubit<AlertsState> {
       ..add(_stations.watchStations().listen((l) => emit(state.copyWith(stationCount: l.length)), onError: fail));
   }
 
-  void setView(AlertsView v) => emit(state.copyWith(view: v));
+  void setView(AlertsView v) {
+    if (v != state.view) emit(state.copyWith(view: v));
+  }
+
+  void setWoFilter(WoFilter f) => emit(state.copyWith(woFilter: f));
 
   void retry() {
     emit(state.copyWith(status: ViewStatus.loading));

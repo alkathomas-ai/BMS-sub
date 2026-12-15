@@ -5,39 +5,36 @@ import 'package:bms_models/bms_models.dart';
 import 'package:bms_shared/bms_shared.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../../../core/view_status.dart';
 import '../../../bay_control/data/command_log.dart';
 import '../../../bay_control/domain/bay_command.dart';
-import '../../domain/station_activity.dart';
 
-enum StationView { bays, chargers, bookings, activity }
+/// Bays hotter than this are flagged on the bay cards (°C).
+const kBayHotC = 45.0;
 
 class StationDetailState extends Equatable {
   const StationDetailState({
     this.status = ViewStatus.loading,
     this.station,
-    this.swaps = const [],
     this.alerts = const [],
-    this.commands = const [],
-    this.view = StationView.bays,
+    this.workOrders = const [],
     this.cabinetId,
-    this.activityFilter,
     this.error,
   });
 
   final ViewStatus status;
   final Station? station;
-  final List<SwapRecord> swaps;
+
+  /// Alerts raised at this station.
   final List<Alert> alerts;
-  final List<DeviceCommand> commands;
-  final StationView view;
+
+  /// Open work orders at this station, newest first.
+  final List<WorkOrder> workOrders;
 
   /// Selected cabinet (defaults to the first).
   final String? cabinetId;
-
-  /// Activity filter; null = All.
-  final ActivityKind? activityFilter;
   final String? error;
 
   Cabinet? get cabinet {
@@ -45,53 +42,47 @@ class StationDetailState extends Equatable {
     return cabs.where((c) => c.id == cabinetId).firstOrNull ?? cabs.firstOrNull;
   }
 
-  /// Bays currently held for a rider.
-  List<Bay> get bookings => [
+  /// Bays that need attention: faulted, or holding a pack over [kBayHotC].
+  int get needAttention => [
     for (final b in station?.bays ?? const <Bay>[])
-      if (b.state == BayState.reserved || b.holdUntil != null) b,
-  ];
-
-  List<ActivityItem> get activity => [
-    for (final a in stationActivity(swaps: swaps, alerts: alerts, commands: commands))
-      if (activityFilter == null || a.kind == activityFilter) a,
-  ];
+      if (b.state == BayState.faulted || (b.pack?.tempC ?? 0) > kBayHotC) b,
+  ].length;
 
   StationDetailState copyWith({
     ViewStatus? status,
     Station? station,
-    List<SwapRecord>? swaps,
     List<Alert>? alerts,
-    List<DeviceCommand>? commands,
-    StationView? view,
+    List<WorkOrder>? workOrders,
     String? cabinetId,
-    ActivityKind? Function()? activityFilter,
     String? error,
   }) => StationDetailState(
     status: status ?? this.status,
     station: station ?? this.station,
-    swaps: swaps ?? this.swaps,
     alerts: alerts ?? this.alerts,
-    commands: commands ?? this.commands,
-    view: view ?? this.view,
+    workOrders: workOrders ?? this.workOrders,
     cabinetId: cabinetId ?? this.cabinetId,
-    activityFilter: activityFilter == null ? this.activityFilter : activityFilter(),
     error: error,
   );
 
   @override
-  List<Object?> get props => [status, station, swaps, alerts, commands, view, cabinetId, activityFilter, error];
+  List<Object?> get props => [status, station, alerts, workOrders, cabinetId, error];
 }
 
-/// One station: KPIs, bays by cabinet, chargers, bookings, activity, station commands.
+/// One station: bays by cabinet, packs, open jobs, chargers, station commands.
 class StationDetailCubit extends Cubit<StationDetailState> {
+  /// [workOrders] falls back to the registered [WorkOrderRepository] until
+  /// `di.dart` passes it explicitly.
   StationDetailCubit({
     required this.stationId,
     required StationRepository stations,
     required AlertRepository alerts,
     required CommandLog log,
+    WorkOrderRepository? workOrders,
   }) : _stations = stations,
        _alerts = alerts,
        _log = log,
+       _workOrders =
+           workOrders ?? (GetIt.I.isRegistered<WorkOrderRepository>() ? GetIt.I<WorkOrderRepository>() : null),
        super(const StationDetailState()) {
     _subscribe();
   }
@@ -100,6 +91,7 @@ class StationDetailCubit extends Cubit<StationDetailState> {
   final StationRepository _stations;
   final AlertRepository _alerts;
   final CommandLog _log;
+  final WorkOrderRepository? _workOrders;
   final _subs = <StreamSubscription<Object?>>[];
 
   void _subscribe() {
@@ -120,9 +112,6 @@ class StationDetailCubit extends Cubit<StationDetailState> {
         }, onError: fail),
       )
       ..add(
-        _stations.watchSwapsToday(stationId: stationId).listen((l) => emit(state.copyWith(swaps: l)), onError: fail),
-      )
-      ..add(
         _alerts.watchAlerts().listen(
           (l) => emit(
             state.copyWith(
@@ -134,19 +123,24 @@ class StationDetailCubit extends Cubit<StationDetailState> {
           ),
           onError: fail,
         ),
-      )
-      ..add(
-        _log.watch().listen(
+      );
+    final wo = _workOrders;
+    if (wo != null) {
+      _subs.add(
+        wo.watchWorkOrders().listen(
           (l) => emit(
             state.copyWith(
-              commands: [
-                for (final c in l)
-                  if (c.stationId == stationId) c,
-              ],
+              workOrders: [
+                for (final w in l)
+                  if (w.asset.stationId == stationId && w.status.isOpen) w,
+              ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
             ),
           ),
+          // Jobs are secondary on this screen: keep the station visible.
+          onError: (Object _) {},
         ),
       );
+    }
   }
 
   void retry() {
@@ -154,15 +148,9 @@ class StationDetailCubit extends Cubit<StationDetailState> {
     _subscribe();
   }
 
-  void setView(StationView v) => emit(state.copyWith(view: v));
   void setCabinet(String id) => emit(state.copyWith(cabinetId: id));
-  void setActivityFilter(ActivityKind? k) => emit(state.copyWith(activityFilter: () => k));
 
   Future<Result<Object?>> runStationCommand(StationCommand c) => _send(c.type);
-
-  /// Releases an expired hold on [bay].
-  Future<Result<Object?>> releaseHold(Bay bay) =>
-      _send(CommandType.releaseHold, cabinetId: bay.cabinetId, bayNumber: bay.number);
 
   Future<Result<Object?>> _send(CommandType type, {String? cabinetId, int? bayNumber}) async {
     final r = await _stations.sendCommand(type: type, stationId: stationId, cabinetId: cabinetId, bayNumber: bayNumber);

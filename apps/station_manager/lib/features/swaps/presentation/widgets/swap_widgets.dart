@@ -6,10 +6,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/format.dart';
 import '../../../../core/icons.dart';
-import '../../../../core/ui/batteries.dart';
 import '../../../../core/ui/motion.dart';
+import '../../../../core/ui/sm_battery.dart';
 import '../../../../core/ui/sm_controls.dart';
+import '../../../../core/ui/sm_people.dart';
 import '../../../../core/ui/sm_states.dart';
+import '../../../../core/ui/sm_tokens.dart';
 import '../../domain/swap_summary.dart';
 
 /// Summary hero: swaps + revenue, completion bar and legend.
@@ -20,12 +22,20 @@ class SwapSummaryHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
+    final sm = context.sm;
     final s = summary;
-    Widget metric(String icon, BmsTone tone, String value, String label) => Expanded(
+    Widget metric(String icon, Color color, String value, String label) => Expanded(
       child: Row(
         spacing: 10,
         children: [
-          SmIconTile(icon: icon, tone: tone, size: 44, radius: 14, iconSize: 22),
+          SmIconTile(
+            icon: icon,
+            size: 44,
+            radius: 14,
+            iconSize: 22,
+            background: context.smTint(color),
+            foreground: color,
+          ),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +80,9 @@ class SwapSummaryHero extends StatelessWidget {
       ],
     );
     final muted = BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500);
-    return SmHero(
+    return SmCard(
+      radius: 24,
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
@@ -78,8 +90,8 @@ class SwapSummaryHero extends StatelessWidget {
           Row(
             spacing: 10,
             children: [
-              metric(BmsIcons.cycle, BmsTone.ok, '${s.completed}', 'swaps'),
-              metric(SmIcons.rupee, BmsTone.warn, BmsFormat.inr(s.revenue), 'revenue'),
+              metric(BmsIcons.cycle, sm.linkText, '${s.completed}', 'swaps'),
+              metric(SmIcons.rupee, sm.reserved, BmsFormat.inr(s.revenue), 'revenue'),
             ],
           ),
           Row(
@@ -99,17 +111,17 @@ class SwapSummaryHero extends StatelessWidget {
                   if (s.completed > 0)
                     Expanded(
                       flex: s.completed,
-                      child: GrowX(child: _seg(t.hRing)),
+                      child: GrowX(child: _seg(sm.ready)),
                     ),
                   if (s.rejected > 0)
                     Flexible(
                       flex: s.rejected,
-                      child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 10), child: _seg(t.warn)),
+                      child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 10), child: _seg(sm.reserved)),
                     ),
                   if (s.interrupted > 0)
                     Flexible(
                       flex: s.interrupted,
-                      child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 8), child: _seg(t.bad)),
+                      child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 8), child: _seg(sm.fault)),
                     ),
                 ],
               ),
@@ -119,9 +131,9 @@ class SwapSummaryHero extends StatelessWidget {
             spacing: 14,
             runSpacing: 6,
             children: [
-              legend(t.hRing, s.completed, 'completed'),
-              legend(t.warn, s.rejected, 'rejected'),
-              legend(t.bad, s.interrupted, 'interrupted'),
+              legend(sm.ready, s.completed, 'completed'),
+              legend(sm.reserved, s.rejected, 'rejected'),
+              legend(sm.fault, s.interrupted, 'interrupted'),
             ],
           ),
         ],
@@ -143,12 +155,14 @@ class SwapRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
+    final sm = context.sm;
     final r = record;
-    final (tone, fg) = switch (r.status) {
-      SwapStatus.completed => (BmsTone.ok, t.accText),
-      SwapStatus.rejected => (BmsTone.warn, t.warn),
-      SwapStatus.interrupted => (BmsTone.bad, t.bad),
+    final (color, fg) = switch (r.status) {
+      SwapStatus.completed => (sm.ready, sm.linkText),
+      SwapStatus.rejected => (sm.reserved, sm.reserved),
+      SwapStatus.interrupted => (sm.fault, sm.fault),
     };
+    final rider = SmRoles.withRole(r.riderName, SmRoles.rider);
     final completed = r.status == SwapStatus.completed;
     final amount = completed ? (r.amount > 0 ? r.amount : kSwapTariff) : 0;
     return SmCard(
@@ -168,7 +182,7 @@ class SwapRow extends StatelessWidget {
                   spacing: 2,
                   children: [
                     Text(
-                      r.riderName,
+                      rider,
                       style: BmsType.bodySm.copyWith(color: t.text, fontWeight: FontWeight.w700),
                     ),
                     Text(
@@ -178,7 +192,13 @@ class SwapRow extends StatelessWidget {
                   ],
                 ),
               ),
-              SmTag(label: r.status.label, tone: tone, radius: 8),
+              SmTag(
+                label: r.status.label,
+                tone: BmsTone.mute,
+                radius: 8,
+                background: context.smTint(color),
+                foreground: fg,
+              ),
             ],
           ),
           Container(
@@ -221,11 +241,16 @@ class _Pack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
+    final soc = this.soc;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
       children: [
-        SmBatteryHorizontal(level: soc),
+        SmBattery.sideways(
+          status: soc == null ? SmPackStatus.empty : (soc >= 50 ? SmPackStatus.ready : SmPackStatus.reserved),
+          level: soc,
+          scale: 2,
+        ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

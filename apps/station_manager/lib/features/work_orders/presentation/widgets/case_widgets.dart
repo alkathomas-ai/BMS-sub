@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import '../../../../core/format.dart';
 import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_controls.dart';
+import '../../../../core/ui/sm_people.dart';
 import '../../../../core/ui/sm_states.dart';
 import '../../domain/case_view.dart';
 
-/// Status hero: tone tile, headline, subline, 9-segment progress.
+/// Status card: 5-step progress (with labels) on top, then tone tile,
+/// headline and subline. Light card, no dark hero (brief §1).
 class CaseHero extends StatelessWidget {
   const CaseHero({super.key, required this.view});
   final CaseView view;
@@ -21,12 +23,13 @@ class CaseHero extends StatelessWidget {
     final (icon, headline, sub, pulse) = view.hero;
     final (_, tone) = view.chip;
     final (_, fg) = t.tone(tone);
-    final mi = view.progressIndex;
-    return SmHero(
+    return SmCard(
+      radius: 22,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
+          SmWoProgressBar(progress: view.progress, labels: true),
           Row(
             spacing: 12,
             children: [
@@ -43,32 +46,16 @@ class CaseHero extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      Text(headline, style: BmsType.headline.copyWith(color: t.hText, letterSpacing: 0)),
+                      Text(headline, style: BmsType.headline.copyWith(color: t.text, letterSpacing: 0)),
                       if (sub.isNotEmpty)
                         Text(
                           sub,
-                          style: BmsType.meta.copyWith(color: t.hMute, fontWeight: FontWeight.w500),
+                          style: BmsType.meta.copyWith(color: t.mute, fontWeight: FontWeight.w500),
                         ),
                     ],
                   ),
                 ),
               ),
-            ],
-          ),
-          SmStepBar(
-            total: 9,
-            height: 6,
-            semanticLabel: 'Step ${mi + 1} of 9',
-            colorAt: (i) {
-              if (view.reopened) return i < 7 ? t.hRing : (i == 7 ? t.bad : t.hTint);
-              return i < mi ? t.hRing : (i == mi ? t.hAcc : t.hTint);
-            },
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (final l in const ['Reported', 'Confirmed'])
-                Text(l, style: BmsType.caption.copyWith(fontSize: 11, color: t.hMute)),
             ],
           ),
         ],
@@ -126,12 +113,12 @@ class AssetRow extends StatelessWidget {
   }
 }
 
-/// Question / door / reopened banners.
+/// Question / reopened banners. (No door banner: the engineer opens the
+/// bay door from the Service app; brief §4.)
 class CaseBannerView extends StatelessWidget {
-  const CaseBannerView({super.key, required this.banner, required this.onReply, required this.onOpenDoor});
+  const CaseBannerView({super.key, required this.banner, required this.onReply});
   final CaseBanner banner;
   final VoidCallback onReply;
-  final VoidCallback onOpenDoor;
 
   @override
   Widget build(BuildContext context) {
@@ -170,12 +157,13 @@ class CaseBannerView extends StatelessWidget {
     String at(DateTime? d) => d == null ? '' : ' · ${BmsFormat.hm(d)}';
     final content = switch (banner) {
       QuestionBanner(:final from, :final text, at: final time) => _box(t.warnBg, [
-        person(SmFormat.initials(from), false, t.surf, '$from asks${at(time)}', '“$text”'),
-        SmPrimaryButton.compact(label: 'Reply to $from', icon: BmsIcons.msg, height: 44, onPressed: onReply),
-      ]),
-      DoorBanner(:final engineer, :final asset, at: final time) => _box(t.chip, [
-        person(SmFormat.initials(engineer), true, null, '$engineer asks${at(time)}', '“Please open the $asset door.”'),
-        SmPrimaryButton.compact(label: 'Open the door', icon: BmsIcons.latch, height: 44, onPressed: onOpenDoor),
+        person(SmFormat.initials(SmRoles.firstName(from)), false, t.surf, '$from asks${at(time)}', '“$text”'),
+        SmPrimaryButton.compact(
+          label: 'Reply to ${SmRoles.firstName(from)}',
+          icon: BmsIcons.msg,
+          height: 44,
+          onPressed: onReply,
+        ),
       ]),
       ReopenedBanner(:final reason, :final to) => Container(
         padding: const EdgeInsets.all(14),
@@ -252,7 +240,7 @@ class EngineerCardView extends StatelessWidget {
                   spacing: 2,
                   children: [
                     Text(
-                      '${card.name} · Engineer',
+                      SmRoles.withRole(card.name, SmRoles.engineer),
                       style: BmsType.body.copyWith(color: t.text, fontWeight: FontWeight.w700),
                     ),
                     if (card.sub.isNotEmpty)

@@ -6,8 +6,12 @@ abstract final class Routes {
   static const signIn = '/sign-in';
   static const verify = '/sign-in/verify';
 
+  static const home = '/home';
   static const stations = '/stations';
   static const alerts = '/alerts';
+
+  /// Alerts opened on its Work orders tab (Home "View all ›", station history).
+  static const alertsWorkOrders = '/alerts?tab=work-orders';
   static const inventory = '/inventory';
   static const account = '/account';
 
@@ -34,5 +38,5 @@ abstract final class Routes {
     return Uri(path: report, queryParameters: q.isEmpty ? null : q).toString();
   }
 
-  static const tabRoots = [stations, alerts, inventory, account];
+  static const tabRoots = [home, stations, alerts, inventory, account];
 }

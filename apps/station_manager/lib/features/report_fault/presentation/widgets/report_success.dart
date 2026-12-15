@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_controls.dart';
+import '../../../../core/ui/sm_people.dart';
+import '../../../../core/ui/sm_tokens.dart';
 
-/// Full-screen "Fault reported" overlay.
+/// Full-screen "C1 · Bay 4 is locked" confirmation.
 class ReportSuccess extends StatelessWidget {
   const ReportSuccess({
     super.key,
@@ -19,6 +21,8 @@ class ReportSuccess extends StatelessWidget {
 
   final Issue issue;
   final String assetLabel;
+
+  /// Service Manager full name.
   final String serviceManager;
   final VoidCallback onTrack;
   final VoidCallback onBack;
@@ -26,10 +30,8 @@ class ReportSuccess extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    final a = issue.asset;
-    final where = a.kind == AssetKind.bay
-        ? '${a.stationName} · Cabinet ${a.cabinetId} · Bay ${a.bayNumber}'
-        : '${a.stationName} · ${a.chargerId}';
+    final sm = context.sm;
+    final first = SmRoles.firstName(serviceManager);
     return Positioned.fill(
       child: Semantics(
         scopesRoute: true,
@@ -39,62 +41,73 @@ class ReportSuccess extends StatelessWidget {
           color: t.bg,
           child: SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 20,
                 children: [
-                  _LockDrop(t: t),
+                  const Center(child: _LockDrop()),
                   Text(
                     '$assetLabel is locked',
                     textAlign: TextAlign.center,
                     style: BmsType.title.copyWith(color: t.text, fontSize: 26),
                   ),
                   Text(
-                    'Riders can’t use it. $serviceManager reviews your report, creates the work order and assigns an engineer.',
+                    'Riders can’t use it now. $first, your service manager, has your report and will assign an engineer.',
                     textAlign: TextAlign.center,
                     style: BmsType.body.copyWith(color: t.mute, fontWeight: FontWeight.w500, height: 1.5),
                   ),
                   Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: t.surf,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(22),
                       border: Border.all(color: t.line),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 12,
                       children: [
-                        const SmIconTile(icon: BmsIcons.wo, tone: BmsTone.info, size: 44, radius: 14, iconSize: 22),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 2,
-                            children: [
-                              Text(
-                                'Issue sent to $serviceManager · ${issue.faultType}',
-                                style: BmsType.body.copyWith(color: t.text, fontWeight: FontWeight.w700),
-                              ),
-                              Text(
-                                '$where · he’ll review it and create the work order',
-                                style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
-                              ),
-                            ],
-                          ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 2,
+                          children: [
+                            Text(
+                              issue.faultType,
+                              style: BmsType.body.copyWith(color: t.text, fontWeight: FontWeight.w700),
+                            ),
+                            Text(
+                              issue.asset.label,
+                              style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
+                            ),
+                          ],
                         ),
-                        const SmTag(
-                          label: 'Sent',
-                          tone: BmsTone.bad,
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          radius: 8,
+                        SmWoProgressBar(progress: WoProgress.of(issue: issue), labels: true),
+                        Row(
+                          spacing: 6,
+                          children: [
+                            BmsIcon(BmsIcons.clock, size: 14, color: sm.charging, strokeWidth: 2),
+                            Expanded(
+                              child: Text(
+                                'Waiting for ${SmRoles.withRole(serviceManager, SmRoles.serviceManager)} · '
+                                'fix within ${issue.priority.sla.inHours} h',
+                                style: BmsType.caption.copyWith(color: t.text, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  Column(
+                  Row(
                     spacing: 10,
                     children: [
-                      SmPrimaryButton(label: 'Track this issue', icon: BmsIcons.wo, onPressed: onTrack),
-                      SmSecondaryButton(label: 'Back to stations', onPressed: onBack),
+                      Expanded(
+                        child: SmSecondaryButton(label: 'Back to station', onPressed: onBack),
+                      ),
+                      Expanded(
+                        child: SmPrimaryButton(label: 'Track it', icon: BmsIcons.wo, onPressed: onTrack),
+                      ),
                     ],
                   ),
                 ],
@@ -108,17 +121,17 @@ class ReportSuccess extends StatelessWidget {
 }
 
 class _LockDrop extends StatelessWidget {
-  const _LockDrop({required this.t});
-  final BmsTokens t;
+  const _LockDrop();
 
   @override
   Widget build(BuildContext context) {
+    final sm = context.sm;
     final tile = Container(
       width: 88,
       height: 88,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: t.bad, borderRadius: BorderRadius.circular(26)),
-      child: BmsIcon(BmsIcons.lock, size: 42, color: t.onBad, strokeWidth: 2.2),
+      decoration: BoxDecoration(color: sm.fault, borderRadius: BorderRadius.circular(26)),
+      child: const BmsIcon(BmsIcons.lock, size: 42, color: Color(0xFFFFFFFF), strokeWidth: 2.2),
     );
     return Container(
       width: 132,
@@ -126,7 +139,7 @@ class _LockDrop extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [t.badBg, t.badBg.withValues(alpha: 0)]),
+        gradient: RadialGradient(colors: [context.smTint(sm.fault), context.smTint(sm.fault).withValues(alpha: 0)]),
       ),
       child: reduceMotion(context)
           ? tile

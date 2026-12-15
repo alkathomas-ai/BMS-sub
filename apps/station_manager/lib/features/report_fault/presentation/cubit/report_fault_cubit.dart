@@ -16,7 +16,7 @@ class ReportFaultState extends Equatable {
     this.stationId,
     this.kind = AssetKind.bay,
     this.cabinetId = 'C1',
-    this.bayNumber = 1,
+    this.bayNumber,
     this.chargerId,
     this.faultType,
     this.customTitle = '',
@@ -34,7 +34,9 @@ class ReportFaultState extends Equatable {
   final String? stationId;
   final AssetKind kind;
   final String cabinetId;
-  final int bayNumber;
+
+  /// Picked bay; null until the manager picks one (or it is pre-filled).
+  final int? bayNumber;
   final String? chargerId;
 
   /// Selected tile label (see [FaultType]).
@@ -42,6 +44,9 @@ class ReportFaultState extends Equatable {
 
   /// Title typed for an "Other" fault (becomes the work-order title).
   final String customTitle;
+
+  /// "How urgent?" — High (4 h) / Medium (8 h) / Low (24 h). The issue
+  /// repository takes it as the issue priority, which sets the SLA.
   final Priority priority;
   final bool photo;
   final String notes;
@@ -55,18 +60,38 @@ class ReportFaultState extends Equatable {
   bool get hasEvidence => photo || notes.trim().isNotEmpty;
   bool get isOther => faultType == FaultType.otherLabel;
   bool get hasTitle => !isOther || customTitle.trim().isNotEmpty;
-  bool get valid =>
-      faultType != null && hasTitle && hasEvidence && station != null && (kind == AssetKind.bay || chargerId != null);
 
-  /// Disabled-button hint.
-  String get hint => faultType == null
+  /// Step 1 "Where": a station plus a bay or charger.
+  bool get whereDone => station != null && (kind == AssetKind.bay ? bayNumber != null : chargerId != null);
+
+  /// Step 2 "What": a fault type (and a title for "Other").
+  bool get whatDone => faultType != null && hasTitle;
+
+  /// Step 3 "Photo or note".
+  bool get evidenceDone => hasEvidence;
+
+  int get stepsDone => [whereDone, whatDone, evidenceDone].where((d) => d).length;
+
+  bool get valid => whereDone && whatDone && evidenceDone;
+
+  /// Disabled-button hint: what is still missing.
+  String get hint => station == null
+      ? 'Pick a station'
+      : !whereDone
+      ? (kind == AssetKind.bay ? 'Pick a bay' : 'Pick a charger')
+      : faultType == null
       ? 'Pick what’s wrong'
       : !hasTitle
       ? 'Add a title for the fault'
       : 'Add a note or a photo';
 
+  /// The picked bay, when it exists at the station.
+  Bay? get bay => bayNumber == null ? null : station?.bay(cabinetId, bayNumber!);
+
   /// `C1 · Bay 4` / `Charger 2`.
-  String get assetLabel => kind == AssetKind.bay ? '$cabinetId · Bay $bayNumber' : (chargerId ?? 'Charger');
+  String get assetLabel => kind == AssetKind.bay
+      ? (bayNumber == null ? cabinetId : '$cabinetId · Bay $bayNumber')
+      : (station?.chargers.where((c) => c.id == chargerId).firstOrNull?.name ?? chargerId ?? 'Charger');
 
   ReportFaultState copyWith({
     ViewStatus? status,
@@ -75,7 +100,7 @@ class ReportFaultState extends Equatable {
     String? stationId,
     AssetKind? kind,
     String? cabinetId,
-    int? bayNumber,
+    int? Function()? bayNumber,
     String? Function()? chargerId,
     String? Function()? faultType,
     String? customTitle,
@@ -92,7 +117,7 @@ class ReportFaultState extends Equatable {
     stationId: stationId ?? this.stationId,
     kind: kind ?? this.kind,
     cabinetId: cabinetId ?? this.cabinetId,
-    bayNumber: bayNumber ?? this.bayNumber,
+    bayNumber: bayNumber == null ? this.bayNumber : bayNumber(),
     chargerId: chargerId == null ? this.chargerId : chargerId(),
     faultType: faultType == null ? this.faultType : faultType(),
     customTitle: customTitle ?? this.customTitle,
@@ -177,12 +202,12 @@ class ReportFaultCubit extends Cubit<ReportFaultState> {
       } else {
         final cab = station.cabinets.where((c) => c.id == initialCabinetId).firstOrNull ?? station.cabinets.firstOrNull;
         final faulted = cab?.bays.where((b) => b.state == BayState.faulted && !b.lockedOut).firstOrNull;
-        final bay = initialBay ?? faulted?.number ?? 1;
+        final bay = initialBay ?? faulted?.number;
         next = next.copyWith(
           cabinetId: cab?.id ?? 'C1',
-          bayNumber: bay,
+          bayNumber: () => bay,
           chargerId: () => station.chargers.lastOrNull?.id,
-          faultType: () => FaultType.labelForCode(station.bay(cab?.id ?? '', bay)?.faultCode),
+          faultType: () => bay == null ? null : FaultType.labelForCode(station.bay(cab?.id ?? '', bay)?.faultCode),
         );
       }
     }
@@ -196,7 +221,7 @@ class ReportFaultCubit extends Cubit<ReportFaultState> {
       state.copyWith(
         stationId: id,
         cabinetId: s.cabinets.firstOrNull?.id ?? 'C1',
-        bayNumber: 1,
+        bayNumber: () => null,
         chargerId: () => s.chargers.lastOrNull?.id,
       ),
     );
@@ -208,8 +233,13 @@ class ReportFaultCubit extends Cubit<ReportFaultState> {
     emit(state.copyWith(kind: k, faultType: () => null));
   }
 
-  void selectCabinet(String id) => emit(state.copyWith(cabinetId: id));
-  void selectBay(int n) => emit(state.copyWith(bayNumber: n));
+  /// A different cabinet means a different bay: the pick is cleared.
+  void selectCabinet(String id) {
+    if (id == state.cabinetId) return;
+    emit(state.copyWith(cabinetId: id, bayNumber: () => null));
+  }
+
+  void selectBay(int n) => emit(state.copyWith(bayNumber: () => n));
   void selectCharger(String id) => emit(state.copyWith(chargerId: () => id));
   void selectFault(String label) => emit(state.copyWith(faultType: () => label));
   void customTitleChanged(String v) => emit(state.copyWith(customTitle: v));

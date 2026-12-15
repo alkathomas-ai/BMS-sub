@@ -22,8 +22,9 @@ void main() {
     });
 
     test('signed in on an auth route goes home', () {
-      expect(stationRedirect(AuthStatus.signedIn, Routes.signIn), Routes.stations);
-      expect(stationRedirect(AuthStatus.signedIn, Routes.splash), Routes.stations);
+      expect(stationRedirect(AuthStatus.signedIn, Routes.signIn), Routes.home);
+      expect(stationRedirect(AuthStatus.signedIn, Routes.splash), Routes.home);
+      expect(stationRedirect(AuthStatus.signedIn, '/'), Routes.home);
       expect(stationRedirect(AuthStatus.signedIn, Routes.alerts), isNull);
     });
   });
@@ -38,23 +39,27 @@ void main() {
       expect(find.byType(BmsNavBar), findsNothing);
     });
 
-    testWidgets('tabs switch between the four roots', (tester) async {
+    testWidgets('tabs switch between the five roots', (tester) async {
       await signInSneha();
-      await pumpApp(tester);
+      await pumpApp(tester, initialLocation: Routes.home);
       expect(find.byType(BmsNavBar), findsOneWidget);
-      expect(find.text('MY STATIONS'), findsOneWidget);
+      expect(find.textContaining(', Sneha'), findsWidgets);
+
+      await tester.tap(find.bySemanticsLabel('Stations').last);
+      await settle(tester);
+      expect(find.text('My stations'), findsWidgets);
 
       await tester.tap(find.bySemanticsLabel('Alerts').last);
       await settle(tester);
-      expect(find.text('Open alerts'), findsOneWidget);
+      expect(find.textContaining('Open alerts'), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel('Inventory').last);
       await settle(tester);
-      expect(find.text('STOCK AT YOUR STATIONS'), findsOneWidget);
+      expect(find.text('Stock at your stations'), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel('Account').last);
       await settle(tester);
-      expect(find.text('NOTIFY ME ABOUT'), findsOneWidget);
+      expect(find.text('Notify me about'), findsOneWidget);
       expect(find.text('Sneha Pillai'), findsOneWidget);
     });
 

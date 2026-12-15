@@ -16,16 +16,13 @@ void main() {
 
   testWidgets('Stations', (tester) async {
     await open(tester, Routes.stations);
-    expect(find.text('Request packs'), findsOneWidget);
+    expect(find.text('My stations'), findsOneWidget);
   });
 
-  testWidgets('Station detail views', (tester) async {
+  testWidgets('Station detail', (tester) async {
     await open(tester, Routes.station('porter1'));
-    for (final view in ['Chargers', 'Bookings', 'Activity', 'Bays']) {
-      await tester.tap(find.text(view).first);
-      await settle(tester);
-    }
-    expect(find.text('Porter1'), findsWidgets);
+    expect(find.textContaining('Porter1'), findsWidgets);
+    expect(find.text('Open jobs here'), findsOneWidget);
   });
 
   testWidgets('Offline station', (tester) async {
@@ -42,7 +39,7 @@ void main() {
 
   testWidgets('Bay control (faulted, not reported)', (tester) async {
     await open(tester, Routes.bay('porter1', 'C1', 4));
-    expect(find.text('Report this fault'), findsOneWidget);
+    expect(find.text('Report fault'), findsOneWidget);
   });
 
   testWidgets('Bay control (escalated work order)', (tester) async {
@@ -53,14 +50,14 @@ void main() {
   testWidgets('Alerts and work orders', (tester) async {
     await open(tester, Routes.alerts);
     expect(find.text('Cell over-temperature'), findsWidgets);
-    await tester.tap(find.text('Work orders'));
+    await tester.tap(find.textContaining('Work orders'));
     await settle(tester);
     expect(find.text('Read only · your Service Manager runs these'), findsOneWidget);
   });
 
   testWidgets('Inventory with request sheet', (tester) async {
     await open(tester, Routes.inventory);
-    expect(find.text('MY REQUESTS'), findsOneWidget);
+    expect(find.text('My requests'), findsOneWidget);
     await tester.tap(find.text('Request packs').first);
     await settle(tester);
     expect(find.text('Send to Inventory Manager'), findsOneWidget);
@@ -82,13 +79,13 @@ void main() {
     expect(find.text('Add a note or a photo'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('report-notes')), 'Bay is hot to touch');
     await settle(tester);
-    expect(find.text('Submit and lock bay'), findsOneWidget);
+    expect(find.text('Send and lock bay'), findsOneWidget);
 
     // A2 through the UI: submit, then track the new issue.
-    await tester.tap(find.text('Submit and lock bay'));
+    await tester.tap(find.text('Send and lock bay'));
     await settle(tester);
-    expect(find.text('Track this issue'), findsOneWidget);
-    await tester.tap(find.text('Track this issue'));
+    expect(find.text('Track it'), findsOneWidget);
+    await tester.tap(find.text('Track it'));
     await settle(tester);
     expect(find.textContaining('Issue · Porter1'), findsWidgets);
   });
@@ -106,10 +103,10 @@ void main() {
     expect(find.text('Add a title for the fault'), findsOneWidget);
     await tester.enterText(title, 'Cabinet fan noisy');
     await settle(tester);
-    expect(find.text('Submit and lock bay'), findsOneWidget);
-    await tester.tap(find.text('Submit and lock bay'));
+    expect(find.text('Send and lock bay'), findsOneWidget);
+    await tester.tap(find.text('Send and lock bay'));
     await settle(tester);
-    expect(find.text('Track this issue'), findsOneWidget);
+    expect(find.text('Track it'), findsOneWidget);
   });
 
   testWidgets('Work order detail', (tester) async {

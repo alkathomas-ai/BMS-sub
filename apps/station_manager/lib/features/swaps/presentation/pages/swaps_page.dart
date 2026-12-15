@@ -1,6 +1,6 @@
 import 'package:bms_core/bms_core.dart';
 import 'package:bms_models/bms_models.dart';
-import 'package:bms_theme/bms_theme.dart';
+import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes.dart';
 import '../../../../core/format.dart';
+import '../../../../core/icons.dart';
 import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_scaffold.dart';
@@ -22,7 +23,6 @@ class SwapsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.bms;
     final now = GetIt.I<Clock>().now();
     return BlocBuilder<SwapsCubit, SwapsState>(
       builder: (context, s) {
@@ -45,15 +45,31 @@ class SwapsPage extends StatelessWidget {
               ViewStatus.ready => [
                 FadeUp(index: 1, child: SwapSummaryHero(summary: s.summary)),
                 FadeUp(
-                  index: 3,
-                  child: SmPillRow<SwapStatus?>(
+                  index: 2,
+                  child: SmSegmented<SwapStatus?>(
+                    semanticLabel: 'Filter swaps',
                     value: s.filter,
                     onChanged: cubit.setFilter,
-                    items: [
-                      (null, 'All', t.mute),
-                      (SwapStatus.completed, 'Completed', t.hRing),
-                      (SwapStatus.rejected, 'Rejected', t.warn),
-                      (SwapStatus.interrupted, 'Interrupted', t.bad),
+                    segments: [
+                      SmSegment(null, 'All', icon: BmsIcons.cycle, count: s.records.length),
+                      SmSegment(
+                        SwapStatus.completed,
+                        'Done',
+                        icon: BmsIcons.check,
+                        count: s.countOf(SwapStatus.completed),
+                      ),
+                      SmSegment(
+                        SwapStatus.rejected,
+                        'Rejected',
+                        icon: BmsIcons.close,
+                        count: s.countOf(SwapStatus.rejected),
+                      ),
+                      SmSegment(
+                        SwapStatus.interrupted,
+                        'Stopped',
+                        icon: SmIcons.pause,
+                        count: s.countOf(SwapStatus.interrupted),
+                      ),
                     ],
                   ),
                 ),

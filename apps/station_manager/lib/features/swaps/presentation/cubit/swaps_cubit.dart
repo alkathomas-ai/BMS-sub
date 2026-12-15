@@ -21,6 +21,8 @@ class SwapsState extends Equatable {
 
   SwapSummary get summary => SwapSummary.of(records, swapsToday: station?.swapsToday ?? 0);
 
+  int countOf(SwapStatus s) => records.where((r) => r.status == s).length;
+
   List<SwapRecord> get visible => [
     for (final r in records)
       if (filter == null || r.status == filter) r,

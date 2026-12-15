@@ -31,6 +31,11 @@ void main() {
       expect(s.stationId, 'porter1');
       expect(s.assetLabel, 'C1 · Bay 4');
       expect(s.faultType, 'Cell over-temp');
+      expect(s.whereDone, isTrue);
+      expect(s.whatDone, isTrue);
+      expect(s.evidenceDone, isFalse);
+      expect(s.stepsDone, 2);
+      expect(s.priority, Priority.high, reason: 'How urgent? defaults to High (4 h)');
       expect(s.valid, isFalse, reason: 'needs a note or a photo');
       expect(s.hint, 'Add a note or a photo');
     },
@@ -67,6 +72,36 @@ void main() {
       final bay = backend.stationsSnapshot.firstWhere((s) => s.id == 'porter1').bay('C1', 4)!;
       expect(bay.lockedOut, isTrue);
     },
+  );
+
+  test('switching cabinet clears the bay: the button asks to "Pick a bay"', () async {
+    final c = build();
+    addTearDown(c.close);
+    await flush();
+    c
+      ..togglePhoto()
+      ..selectCabinet('C2');
+    expect(c.state.bayNumber, isNull);
+    expect(c.state.whereDone, isFalse);
+    expect(c.state.valid, isFalse);
+    expect(c.state.hint, 'Pick a bay');
+    c.selectBay(2);
+    expect(c.state.assetLabel, 'C2 · Bay 2');
+    expect(c.state.valid, isTrue);
+  });
+
+  blocTest<ReportFaultCubit, ReportFaultState>(
+    'urgency is sent as the issue priority',
+    build: build,
+    act: (c) async {
+      await flush();
+      c
+        ..selectPriority(Priority.low)
+        ..notesChanged('Rattling');
+      await c.submit();
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (c) => expect(c.state.submitted!.priority, Priority.low),
   );
 
   blocTest<ReportFaultCubit, ReportFaultState>(

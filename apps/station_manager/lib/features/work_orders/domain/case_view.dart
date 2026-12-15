@@ -4,6 +4,7 @@ import 'package:bms_shared/bms_shared.dart';
 import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
 
+import '../../../core/ui/sm_people.dart';
 import '../../../core/ui/sm_timeline.dart';
 
 /// What the sticky bottom bar of Work order detail offers.
@@ -12,7 +13,6 @@ enum CaseAction {
   openMessages,
   messageEngineer,
   viewBay,
-  openDoor,
   confirmOrNotFixed,
   viewBayAfterConfirm,
 }
@@ -27,14 +27,6 @@ class QuestionBanner extends CaseBanner {
   const QuestionBanner({required this.from, required this.text, required this.at});
   final String from;
   final String text;
-  final DateTime? at;
-}
-
-/// A10: the engineer needs the bay door open.
-class DoorBanner extends CaseBanner {
-  const DoorBanner({required this.engineer, required this.asset, required this.at});
-  final String engineer;
-  final String asset;
   final DateTime? at;
 }
 
@@ -83,15 +75,20 @@ class CaseView {
   AssetRef get asset => wo?.asset ?? issue!.asset;
   String get title => wo?.title ?? issue!.faultType;
   String? get engineerFirst => wo?.assigneeName?.split(' ').first;
-  String get eng => engineerFirst ?? 'The engineer';
+
+  /// "Riya (Engineer)" — people always carry their role (brief §1).
+  String get eng => engineerFirst == null ? 'The engineer' : SmRoles.withRole(engineerFirst!, SmRoles.engineer);
+
+  /// "Vikram (Service manager)".
+  String get sm => SmRoles.withRole(serviceManager, SmRoles.serviceManager);
+
+  /// Reported → Assigned → Repairing → Verify → Confirm.
+  WoProgress get progress => WoProgress.of(workOrder: wo, issue: issue);
   String? get threadId => wo?.threadId ?? issue?.threadId;
   int get messageCount => messages.length;
 
   /// `Bay 4` / `Charger 1` (used in copy like "Return Bay 4 to service").
   String get assetShort => asset.kind == AssetKind.bay ? 'Bay ${asset.bayNumber}' : asset.shortLabel;
-
-  bool get _doorPending =>
-      wo != null && wo!.doorRequested && !wo!.doorOpened && WorkOrderWorkflow.keepsBayLocked(wo!.status);
 
   bool get _reopenedByMe =>
       wo?.status == WorkOrderStatus.reopened && wo!.events.any((e) => e.title.startsWith('Not fixed'));
@@ -113,7 +110,6 @@ class CaseView {
         IssueStatus.returned => ('Returned', BmsTone.mute),
       };
     }
-    if (_doorPending) return ('Repairing', BmsTone.warn);
     return switch (w.status) {
       WorkOrderStatus.unassigned => ('New', BmsTone.info),
       WorkOrderStatus.repairing || WorkOrderStatus.onHold => (w.status.label, BmsTone.warn),
@@ -133,26 +129,25 @@ class CaseView {
         IssueStatus.open => (
           BmsIcons.wo,
           'Issue sent',
-          'Waiting for $serviceManager to review · ${BmsFormat.hm(i.createdAt)}',
+          'Waiting for $sm to review · ${BmsFormat.hm(i.createdAt)}',
           false,
         ),
         IssueStatus.asked => (
           BmsIcons.msg,
-          'Question from $serviceManager',
+          'Question from $sm',
           'Reply so he can create the work order',
           true,
         ),
-        IssueStatus.ready => (BmsIcons.msg, 'Reply sent', '$serviceManager is creating the work order', false),
+        IssueStatus.ready => (BmsIcons.msg, 'Reply sent', '$sm is creating the work order', false),
         IssueStatus.converted => (BmsIcons.wo, 'Work order created', 'Opening it…', false),
         IssueStatus.returned => (
           BmsIcons.cycle,
-          'Returned by $serviceManager',
+          'Returned by $sm',
           i.returnReason ?? 'No work order needed · the bay is unlocked',
           false,
         ),
       };
     }
-    if (_doorPending) return (BmsIcons.wrench, '$eng is repairing', 'Needs the bay door open', true);
     final at = asset.stationName;
     return switch (w.status) {
       WorkOrderStatus.unassigned => (
@@ -161,7 +156,12 @@ class CaseView {
         '${w.priority.label} · due ${BmsFormat.hm(w.dueAt)} · finding an engineer',
         false,
       ),
-      WorkOrderStatus.assigned => (BmsIcons.user, '${w.assigneeName} assigned', 'Waiting for $eng to accept', false),
+      WorkOrderStatus.assigned => (
+        BmsIcons.user,
+        '$eng assigned',
+        'Waiting for ${engineerFirst ?? 'the engineer'} to accept',
+        false,
+      ),
       WorkOrderStatus.accepted => (
         BmsIcons.check,
         '$eng accepted',
@@ -186,32 +186,32 @@ class CaseView {
       WorkOrderStatus.repairing => (
         BmsIcons.wrench,
         '$eng is repairing',
-        w.doorOpened ? 'Door opened · working on $assetShort' : 'Working on $assetShort',
+        w.doorOpened ? 'Door opened on site · working on $assetShort' : 'Working on $assetShort',
         false,
       ),
       WorkOrderStatus.onHold => (BmsIcons.clock, '$eng paused the repair', w.holdReason ?? 'On hold', false),
       WorkOrderStatus.resolved => (
         BmsIcons.check,
         'Resolved by $eng',
-        '${w.resolution?.summary ?? 'Repaired'} · $serviceManager is checking it',
+        '${w.resolution?.summary ?? 'Repaired'} · $sm is checking it',
         false,
       ),
       WorkOrderStatus.closed => (
         BmsIcons.shield,
-        'Closed by $serviceManager',
+        'Closed by $sm',
         'Please confirm $assetShort works',
         false,
       ),
       WorkOrderStatus.confirmed => (BmsIcons.check, 'Resolution confirmed', '$assetShort is back in service', false),
       WorkOrderStatus.reopened when _reopenedByMe => (
         BmsIcons.cycle,
-        'Sent back to $serviceManager',
+        'Sent back to $sm',
         'You said it’s not fixed · bay stays locked',
         false,
       ),
       WorkOrderStatus.reopened => (
         BmsIcons.cycle,
-        'Reopened by $serviceManager',
+        'Reopened by $sm',
         w.reopenReason ?? 'Needs another visit',
         false,
       ),
@@ -225,34 +225,12 @@ class CaseView {
     };
   }
 
-  /// 9-segment progress index (Reported … Confirmed).
-  int get progressIndex {
-    final w = wo;
-    if (w == null) {
-      return switch (issue!.status) {
-        IssueStatus.open || IssueStatus.returned => 0,
-        IssueStatus.asked || IssueStatus.ready => 1,
-        IssueStatus.converted => 2,
-      };
-    }
-    return switch (w.status) {
-      WorkOrderStatus.unassigned || WorkOrderStatus.cancelled => 2,
-      WorkOrderStatus.assigned || WorkOrderStatus.accepted => 3,
-      WorkOrderStatus.enRoute => 4,
-      WorkOrderStatus.onSite || WorkOrderStatus.repairing || WorkOrderStatus.onHold || WorkOrderStatus.escalated => 5,
-      WorkOrderStatus.resolved => 6,
-      WorkOrderStatus.closed || WorkOrderStatus.reopened => 7,
-      WorkOrderStatus.confirmed => 8,
-    };
-  }
-
   bool get reopened => wo?.status == WorkOrderStatus.reopened;
 
   List<CaseBanner> get banners => [
     if (wo == null && issue!.status == IssueStatus.asked && _lastQuestion != null)
-      QuestionBanner(from: serviceManager, text: _lastQuestion!.text, at: _lastQuestion!.sentAt),
-    if (_doorPending) DoorBanner(engineer: eng, asset: asset.shortLabel, at: _eventAt('Asked the station')),
-    if (reopened && wo!.reopenReason != null) ReopenedBanner(reason: wo!.reopenReason!, to: serviceManager),
+      QuestionBanner(from: sm, text: _lastQuestion!.text, at: _lastQuestion!.sentAt),
+    if (reopened && wo!.reopenReason != null) ReopenedBanner(reason: wo!.reopenReason!, to: sm),
   ];
 
   ChatMessage? get _lastQuestion {
@@ -267,36 +245,34 @@ class CaseView {
     final w = wo;
     if (w == null || w.assigneeName == null || w.status == WorkOrderStatus.unassigned) return null;
     final fixed = w.resolution == null ? null : 'Fixed in ${w.resolution!.minutes} min';
-    final (sub, tag, tone) = _doorPending
-        ? ('Working on $assetShort', 'Repairing', BmsTone.warn)
-        : switch (w.status) {
-            WorkOrderStatus.assigned => (
-              'Assigned ${_eventTime('Assigned') ?? ''} · not accepted yet',
-              'Assigned',
-              BmsTone.info,
-            ),
-            WorkOrderStatus.accepted => ('Accepted ${_eventTime('Accepted') ?? ''}'.trim(), 'Accepted', BmsTone.info),
-            WorkOrderStatus.enRoute => (
-              [
-                if (w.distanceKm != null) '${BmsFormat.km(w.distanceKm!)} away',
-                if (w.etaMinutes != null) 'ETA ${w.etaMinutes} min',
-              ].join(' · '),
-              'En route',
-              BmsTone.info,
-            ),
-            WorkOrderStatus.onSite => (
-              'At ${asset.stationName} since ${_eventTime('Arrived on site') ?? ''}'.trim(),
-              'On site',
-              BmsTone.info,
-            ),
-            WorkOrderStatus.repairing => ('Working on $assetShort', 'Repairing', BmsTone.warn),
-            WorkOrderStatus.onHold => ('On hold · ${w.holdReason ?? ''}', 'On hold', BmsTone.warn),
-            WorkOrderStatus.resolved => (fixed ?? 'Resolved', 'Resolved', BmsTone.ok),
-            WorkOrderStatus.closed || WorkOrderStatus.confirmed => (fixed ?? 'Done', 'Done', BmsTone.ok),
-            WorkOrderStatus.reopened => (fixed ?? 'Reopened', 'Reopened', BmsTone.warn),
-            WorkOrderStatus.escalated => ('Escalated', 'Escalated', BmsTone.bad),
-            WorkOrderStatus.unassigned || WorkOrderStatus.cancelled => ('', w.status.label, BmsTone.mute),
-          };
+    final (sub, tag, tone) = switch (w.status) {
+      WorkOrderStatus.assigned => (
+        'Assigned ${_eventTime('Assigned') ?? ''} · not accepted yet',
+        'Assigned',
+        BmsTone.info,
+      ),
+      WorkOrderStatus.accepted => ('Accepted ${_eventTime('Accepted') ?? ''}'.trim(), 'Accepted', BmsTone.info),
+      WorkOrderStatus.enRoute => (
+        [
+          if (w.distanceKm != null) '${BmsFormat.km(w.distanceKm!)} away',
+          if (w.etaMinutes != null) 'ETA ${w.etaMinutes} min',
+        ].join(' · '),
+        'En route',
+        BmsTone.info,
+      ),
+      WorkOrderStatus.onSite => (
+        'At ${asset.stationName} since ${_eventTime('Arrived on site') ?? ''}'.trim(),
+        'On site',
+        BmsTone.info,
+      ),
+      WorkOrderStatus.repairing => ('Working on $assetShort', 'Repairing', BmsTone.warn),
+      WorkOrderStatus.onHold => ('On hold · ${w.holdReason ?? ''}', 'On hold', BmsTone.warn),
+      WorkOrderStatus.resolved => (fixed ?? 'Resolved', 'Resolved', BmsTone.ok),
+      WorkOrderStatus.closed || WorkOrderStatus.confirmed => (fixed ?? 'Done', 'Done', BmsTone.ok),
+      WorkOrderStatus.reopened => (fixed ?? 'Reopened', 'Reopened', BmsTone.warn),
+      WorkOrderStatus.escalated => ('Escalated', 'Escalated', BmsTone.bad),
+      WorkOrderStatus.unassigned || WorkOrderStatus.cancelled => ('', w.status.label, BmsTone.mute),
+    };
     return EngineerCard(name: w.assigneeName!, id: w.assigneeId, sub: sub, tag: tag, tone: tone);
   }
 
@@ -319,7 +295,6 @@ class CaseView {
     if (w == null) {
       return issue!.status == IssueStatus.ready ? CaseAction.openMessages : CaseAction.backToAlerts;
     }
-    if (_doorPending) return CaseAction.openDoor;
     return switch (w.status) {
       WorkOrderStatus.unassigned ||
       WorkOrderStatus.resolved ||
@@ -357,7 +332,8 @@ class CaseView {
     void add(DateTime at, String title, String sub, String icon, BmsTone tone) =>
         rows.add((at, SmTimelineItem(title: title, subtitle: sub, icon: icon, tone: tone)));
     String hm(DateTime t) => BmsFormat.hm(t);
-    String first(String? name) => (name ?? '').split(' ').first;
+    // "Riya (Engineer)": the role comes from who did the step.
+    String who(String? name, String role) => SmRoles.withRole(name ?? '', role);
 
     final a = alert;
     if (a != null) {
@@ -394,7 +370,7 @@ class CaseView {
         } else {
           add(
             m.sentAt,
-            '${m.senderName ?? serviceManager} asked: “${_short(m.text)}”',
+            '${m.senderName == null ? sm : SmRoles.withRole(m.senderName!, SmRoles.serviceManager)} asked: “${_short(m.text)}”',
             hm(m.sentAt),
             BmsIcons.msg,
             BmsTone.info,
@@ -402,15 +378,16 @@ class CaseView {
         }
       }
       if (i.status == IssueStatus.returned) {
-        add(now, 'Returned by $serviceManager', i.returnReason ?? '', BmsIcons.cycle, BmsTone.mute);
+        add(now, 'Returned by $sm', i.returnReason ?? '', BmsIcons.cycle, BmsTone.mute);
       }
     }
     final w = wo;
     if (w != null) {
       for (final e in w.events) {
         final t = e.title;
-        final by = first(e.actorName);
-        if (t.startsWith('Reported by') || t.startsWith('Door opened by')) {
+        final by = who(e.actorName, SmRoles.serviceManager);
+        final engBy = who(e.actorName, SmRoles.engineer);
+        if (t.startsWith('Reported by')) {
           if (i == null && t.startsWith('Reported by')) add(e.at, t, hm(e.at), BmsIcons.lock, BmsTone.warn);
         } else if (t.startsWith('Work order created') || t.startsWith('Created')) {
           add(
@@ -423,23 +400,20 @@ class CaseView {
         } else if (t.startsWith('Assigned to') || t.startsWith('Reassigned to')) {
           add(e.at, t, '${hm(e.at)} · $by', BmsIcons.user, BmsTone.info);
         } else if (t == 'Accepted') {
-          add(e.at, '$by accepted', hm(e.at), BmsIcons.check, BmsTone.info);
+          add(e.at, '$engBy accepted', hm(e.at), BmsIcons.check, BmsTone.info);
         } else if (t == 'On the way') {
           final eta = e.detail?.split(' · ').first;
-          add(e.at, '$by on the way${eta == null ? '' : ' · $eta'}', hm(e.at), BmsIcons.nav, BmsTone.info);
+          add(e.at, '$engBy on the way${eta == null ? '' : ' · $eta'}', hm(e.at), BmsIcons.nav, BmsTone.info);
         } else if (t == 'Arrived on site') {
-          add(e.at, '$by arrived at ${asset.stationName}', hm(e.at), BmsIcons.pin, BmsTone.info);
-        } else if (t.startsWith('Asked the station')) {
-          final opened = w.doorOpened;
-          add(
-            e.at,
-            '$by asked you to open the door${opened ? ' · opened' : ''}',
-            opened ? '${hm(e.at)} · command acknowledged' : hm(e.at),
-            BmsIcons.latch,
-            opened ? BmsTone.ok : BmsTone.warn,
-          );
+          add(e.at, '$engBy arrived at ${asset.stationName}', hm(e.at), BmsIcons.pin, BmsTone.info);
+        } else if (t == 'Door opened on site') {
+          // Brief §4: the engineer opens the door from the Service app; the
+          // Station Manager only sees it here.
+          add(e.at, '$engBy opened $assetShort on site', '${hm(e.at)} · logged', BmsIcons.latch, BmsTone.ok);
+        } else if (t == 'Door opened remotely') {
+          add(e.at, '$by opened $assetShort remotely', '${hm(e.at)} · backup unlock', BmsIcons.latch, BmsTone.warn);
         } else if (t == 'Repair started' || t == 'Repair resumed') {
-          add(e.at, t, '${hm(e.at)} · $by', BmsIcons.wrench, BmsTone.info);
+          add(e.at, '$engBy · ${t.toLowerCase()}', hm(e.at), BmsIcons.wrench, BmsTone.info);
         } else if (t == 'Marked resolved') {
           final r = w.resolution;
           add(

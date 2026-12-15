@@ -91,6 +91,7 @@ class SmDetailHeader extends StatelessWidget {
     this.overline,
     this.trailing,
     this.titleSize = 22,
+    this.onMore,
   });
 
   final String title;
@@ -103,6 +104,9 @@ class SmDetailHeader extends StatelessWidget {
   final String backLabel;
   final Widget? trailing;
   final double titleSize;
+
+  /// Shows the ⋯ "More options" button (brief §2.6), which opens a sheet.
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -141,9 +145,20 @@ class SmDetailHeader extends StatelessWidget {
           ),
         ),
         if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+        if (onMore != null) ...[const SizedBox(width: 12), SmMoreButton(onTap: onMore!)],
       ],
     );
   }
+}
+
+/// 44×44 ⋯ "More options" button (white rounded square, hairline border).
+class SmMoreButton extends StatelessWidget {
+  const SmMoreButton({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) =>
+      BmsIconButton(icon: BmsIcons.dots, semanticLabel: 'More options', onPressed: onTap);
 }
 
 /// Tab-root title: 13px muted overline + 26px headline.

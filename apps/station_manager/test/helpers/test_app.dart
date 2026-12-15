@@ -11,9 +11,12 @@ import 'package:station_manager/app/di.dart';
 /// Mock environment (no API URL → mocks).
 const testEnv = AppEnvironment(stage: BmsStage.dev, apiBaseUrl: '', realtimeUrl: '', useMocks: true, logLevel: 'error');
 
-const snehaPhone = '+919847066120';
-const riyaPhone = '+919847011234';
-const demoCode = '4821';
+const snehaPhone = '+919847010000';
+const riyaPhone = '+919847020002';
+const demoCode = '1234';
+
+/// Service accounts keep their own code.
+const riyaCode = '4821';
 
 /// Fresh GetIt + zero-latency mock backend with the scenario director paused
 /// at pace 0 (steps fire immediately as time advances).

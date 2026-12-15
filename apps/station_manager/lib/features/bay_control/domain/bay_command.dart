@@ -2,14 +2,13 @@ import 'package:bms_models/bms_models.dart';
 import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
 
-/// Bay command catalogue (spec §3.5 "Controls").
+/// Bay command catalogue (spec §3.5 "Controls"). The Station Manager never
+/// opens a bay door (brief §4): the engineer does that from the Service app.
 enum BayCommand {
-  lock('Lock out', 'Riders can’t use it', BmsIcons.lock, BmsTone.warn, CommandType.lockOut),
+  lock('Lock bay', 'Stop riders taking this pack', BmsIcons.lock, BmsTone.warn, CommandType.lockOut),
   hold('Hold', 'Keep for a rider', BmsIcons.clock, BmsTone.info, CommandType.hold),
   faulty('Faulty battery', 'Flag this pack', BmsIcons.battery, BmsTone.bad, CommandType.markFaultyBattery),
   pod('Pod maintenance', 'Service this pod', BmsIcons.wrench, BmsTone.warn, CommandType.podMaintenance),
-  door('Open door', 'Within 200 m', BmsIcons.latch, BmsTone.ok, CommandType.openDoor),
-  remote('Remote release door', 'Always available', BmsIcons.arrowUp, BmsTone.info, CommandType.remoteReleaseDoor),
   release('Release hold', 'Free it for anyone', BmsIcons.close, BmsTone.warn, CommandType.releaseHold),
   back('Return to service', '', BmsIcons.check, BmsTone.ok, CommandType.returnToService)
   ;
@@ -20,32 +19,6 @@ enum BayCommand {
   final String icon;
   final BmsTone tone;
   final CommandType type;
-}
-
-/// Bay control mode, which decides the set of controls.
-enum BayMode { ready, reserved, faulted }
-
-extension BayModeX on BayMode {
-  List<BayCommand> get controls => switch (this) {
-    BayMode.ready => const [
-      BayCommand.lock,
-      BayCommand.hold,
-      BayCommand.faulty,
-      BayCommand.pod,
-      BayCommand.door,
-      BayCommand.remote,
-    ],
-    BayMode.reserved => const [
-      BayCommand.release,
-      BayCommand.lock,
-      BayCommand.hold,
-      BayCommand.faulty,
-      BayCommand.pod,
-      BayCommand.door,
-      BayCommand.remote,
-    ],
-    BayMode.faulted => const [BayCommand.back, BayCommand.door, BayCommand.remote],
-  };
 }
 
 /// Station-level commands (Station controls sheet).

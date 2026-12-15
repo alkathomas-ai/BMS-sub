@@ -8,15 +8,15 @@ class StaticTeamDirectory implements TeamDirectory {
   static const _vikram = TeamContact(
     id: 'u-vikram',
     name: 'Vikram Krishnan',
-    phone: '+919847000000',
+    phone: '+919847020001',
     role: 'Service Manager',
     region: 'Kochi region',
   );
 
   static const _people = [
     _vikram,
-    TeamContact(id: 'u-riya', name: 'Riya Nair', phone: '+919847010001', role: 'Engineer'),
-    TeamContact(id: 'u-anil', name: 'Anil Kumar', phone: '+919847020002', role: 'Engineer'),
+    TeamContact(id: 'u-riya', name: 'Riya Nair', phone: '+919847020002', role: 'Engineer'),
+    TeamContact(id: 'u-anil', name: 'Anil Kumar', phone: '+919847020003', role: 'Engineer'),
     TeamContact(id: 'u-joseph', name: 'Joseph Mathew', phone: '+919847030003', role: 'Engineer'),
     TeamContact(id: 'u-sanjay', name: 'Sanjay P', phone: '+919847040004', role: 'Engineer'),
   ];

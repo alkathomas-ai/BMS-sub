@@ -201,16 +201,22 @@ class SmSegment<T> {
   final int? count;
 }
 
-/// Artifact segmented control: `t.surf` track with hairline, selected
-/// segment in lime with a soft shadow. [vertical] stacks icon over label.
+/// Segmented filter (brief §2.1, copied from the Rider Stations filter): a
+/// grey track (`#E3E6E0`, radius 14, 3px padding) split into equal parts,
+/// each with a 14px icon and a label (" · count" when [SmSegment.count] is
+/// set). The selected part is a white pill with a soft shadow. Use it for
+/// every filter or tab group. [vertical] stacks the icon over the label.
+/// [badgeAt] draws a red count badge on a segment (e.g. faults per cabinet).
 class SmSegmented<T> extends StatelessWidget {
   const SmSegmented({
     super.key,
     required this.segments,
     required this.value,
     required this.onChanged,
-    this.height = 50,
+    this.height = 38,
     this.vertical = false,
+    this.semanticLabel,
+    this.badgeAt,
   });
 
   final List<SmSegment<T>> segments;
@@ -218,20 +224,22 @@ class SmSegmented<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final double height;
   final bool vertical;
+  final String? semanticLabel;
+  final int Function(T value)? badgeAt;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: t.surf,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: t.line),
-      ),
-      child: Row(
-        spacing: 4,
-        children: [for (final s in segments) Expanded(child: _segment(context, s))],
+    return Semantics(
+      label: semanticLabel,
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: t.surf2, borderRadius: BorderRadius.circular(14)),
+        child: Row(
+          spacing: 2,
+          children: [for (final s in segments) Expanded(child: _segment(context, s))],
+        ),
       ),
     );
   }
@@ -239,63 +247,81 @@ class SmSegmented<T> extends StatelessWidget {
   Widget _segment(BuildContext context, SmSegment<T> s) {
     final t = context.bms;
     final selected = s.value == value;
-    final fg = selected ? t.onAcc : t.mute;
+    final fg = selected ? t.text : t.mute;
+    final text = s.count == null ? s.label : '${s.label} · ${s.count}';
     final label = Text(
-      s.label,
+      text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: BmsType.caption.copyWith(color: fg, fontSize: vertical ? 11 : 14, fontWeight: FontWeight.w700),
+      style: BmsType.caption.copyWith(
+        color: fg,
+        fontSize: vertical ? 11 : 13,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+      ),
     );
-    final icon = s.icon == null
-        ? null
-        : BmsIcon(s.icon!, size: vertical ? 16 : 17, color: fg, strokeWidth: vertical ? 2 : 1.9);
-    final count = s.count == null
-        ? null
-        : Container(
-            constraints: const BoxConstraints(minWidth: 22),
-            height: 22,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? const Color(0x1F0A0C0F) : t.surf2,
-              borderRadius: BorderRadius.circular(11),
+    final icon = s.icon == null ? null : BmsIcon(s.icon!, size: 14, color: fg, strokeWidth: 2);
+    final badge = badgeAt?.call(s.value) ?? 0;
+    final pill = AnimatedContainer(
+      duration: BmsMotion.fast,
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: selected ? (t.isDark ? t.surf : const Color(0xFFFFFFFF)) : Colors.transparent,
+        borderRadius: BorderRadius.circular(11),
+        boxShadow: selected
+            ? const [
+                BoxShadow(color: Color(0x140A0C0F), offset: Offset(0, 1), blurRadius: 2),
+                BoxShadow(color: Color(0x0F0A0C0F), offset: Offset(0, 2), blurRadius: 8),
+              ]
+            : null,
+      ),
+      alignment: Alignment.center,
+      child: vertical
+          ? Column(mainAxisSize: MainAxisSize.min, spacing: 2, children: [?icon, label])
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[icon, const SizedBox(width: 5)],
+                Flexible(child: label),
+                if (badge > 0) ...[const SizedBox(width: 6), _Badge(badge)],
+              ],
             ),
-            child: Text(
-              '${s.count}',
-              style: BmsType.caption.copyWith(color: fg, fontWeight: FontWeight.w700),
-            ),
-          );
+    );
     return Semantics(
       selected: selected,
+      inMutuallyExclusiveGroup: true,
       button: true,
-      label: s.count == null ? s.label : '${s.label}, ${s.count}',
+      label: [
+        s.label,
+        if (s.count != null) '${s.count}',
+        if (badge > 0) '$badge need attention',
+      ].join(', '),
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: BmsTap(
         onTap: () => onChanged(s.value),
-        child: AnimatedContainer(
-          duration: BmsMotion.fast,
-          height: height,
-          decoration: BoxDecoration(
-            color: selected ? t.acc : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: selected
-                ? const [BoxShadow(color: Color(0x404A6A00), offset: Offset(0, 2), blurRadius: 8)]
-                : null,
-          ),
-          alignment: Alignment.center,
-          child: vertical
-              ? Column(mainAxisSize: MainAxisSize.min, spacing: 2, children: [?icon, label])
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null) ...[icon, const SizedBox(width: 8)],
-                    Flexible(child: label),
-                    if (count != null) ...[const SizedBox(width: 8), count],
-                  ],
-                ),
-        ),
+        radius: 11,
+        child: pill,
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge(this.count);
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 18),
+      height: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: t.bad, borderRadius: BorderRadius.circular(9)),
+      child: Text(
+        '$count',
+        style: BmsType.caption.copyWith(color: t.onBad, fontSize: 10, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -402,12 +428,16 @@ class SmIconTile extends StatelessWidget {
   }
 }
 
-/// Section label row: uppercase accent label + optional muted note / action.
+/// Section heading (brief §1): 16px bold title, with an optional muted
+/// [note], a [trailing] widget, or a green "View all ›" style link
+/// ([actionLabel] + [onAction]). Replaces the old uppercase labels.
 class SmSectionLabel extends StatelessWidget {
-  const SmSectionLabel(this.label, {super.key, this.note, this.trailing});
+  const SmSectionLabel(this.label, {super.key, this.note, this.trailing, this.actionLabel, this.onAction});
   final String label;
   final String? note;
   final Widget? trailing;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -418,8 +448,8 @@ class SmSectionLabel extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Text(
-              label.toUpperCase(),
-              style: BmsType.overline.copyWith(color: t.accText, fontWeight: FontWeight.w600),
+              label,
+              style: BmsType.body.copyWith(color: t.text, fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ),
         ),
@@ -428,8 +458,48 @@ class SmSectionLabel extends StatelessWidget {
             note!,
             style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
           ),
+        if (actionLabel != null) SmLink(actionLabel!, onTap: onAction),
         ?trailing,
       ],
+    );
+  }
+}
+
+/// Green text link with a chevron ("View all ›", "View details ›").
+class SmLink extends StatelessWidget {
+  const SmLink(this.label, {super.key, this.onTap, this.chevron = true});
+  final String label;
+  final VoidCallback? onTap;
+  final bool chevron;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.bms.accText;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: BmsTap(
+        onTap: onTap,
+        radius: 10,
+        child: SizedBox(
+          height: 32,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                Text(
+                  label,
+                  style: BmsType.caption.copyWith(color: c, fontSize: 13, fontWeight: FontWeight.w700),
+                ),
+                if (chevron) BmsIcon(BmsIcons.chevron, size: 14, color: c, strokeWidth: 2.4),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

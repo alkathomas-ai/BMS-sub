@@ -14,6 +14,7 @@ import '../features/account/presentation/cubit/notification_prefs_cubit.dart';
 import '../features/alerts/presentation/cubit/alerts_cubit.dart';
 import '../features/bay_control/data/command_log.dart';
 import '../features/bay_control/presentation/cubit/bay_control_cubit.dart';
+import '../features/home/presentation/cubit/home_cubit.dart';
 import '../features/inventory/presentation/cubit/inventory_cubit.dart';
 import '../features/messages/presentation/cubit/thread_cubit.dart';
 import '../features/notifications/presentation/cubit/notifications_cubit.dart';
@@ -80,6 +81,7 @@ Future<void> configureDependencies(
 
   // Cubit factories (one instance per screen).
   g
+    ..registerFactory<HomeCubit>(() => HomeCubit(stations: g(), workOrders: g(), issues: g(), notifications: g()))
     ..registerFactory<StationsCubit>(() => StationsCubit(g(), g()))
     ..registerFactory<NotificationsCubit>(() => NotificationsCubit(g()))
     ..registerFactory<AlertsCubit>(
@@ -89,7 +91,7 @@ Future<void> configureDependencies(
     ..registerFactory<ConnectionCubit>(() => ConnectionCubit(g<RealtimeClient>()))
     ..registerFactory<NotificationPrefsCubit>(() => NotificationPrefsCubit(g()))
     ..registerFactoryParam<StationDetailCubit, String, void>(
-      (id, _) => StationDetailCubit(stationId: id, stations: g(), alerts: g(), log: g()),
+      (id, _) => StationDetailCubit(stationId: id, stations: g(), alerts: g(), workOrders: g(), log: g()),
     )
     ..registerFactoryParam<SwapsCubit, String, void>((id, _) => SwapsCubit(stationId: id, stations: g()))
     ..registerFactoryParam<BayControlCubit, BayAddress, void>(
@@ -101,7 +103,8 @@ Future<void> configureDependencies(
         workOrders: g(),
         issues: g(),
         log: g(),
-        serviceManager: serviceManager(),
+        // Full name so the tracker shows "VK"; labels use the first name.
+        serviceManager: g<TeamDirectory>().serviceManager.name,
         clock: g(),
       ),
     )

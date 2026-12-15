@@ -43,6 +43,45 @@ void main() {
     expect(StationHealth.of(c.state.stations.firstWhere((s) => s.id == 'porter1')), StationHealth.faults);
   });
 
+  test('filters really filter, and search matches name or area', () async {
+    final c = StationsCubit(backend, backend);
+    addTearDown(c.close);
+    await flush();
+    final all = c.state.stations;
+    expect(c.state.visible, all);
+
+    c.setFilter(StationFilter.offline);
+    expect(c.state.visible.map((s) => s.id), ['porter5']);
+    expect(c.state.countFor(StationFilter.offline), 1);
+
+    c.setFilter(StationFilter.faults);
+    expect(c.state.visible, isNotEmpty);
+    expect(c.state.visible.every((s) => s.isOnline && s.faulted > 0), isTrue);
+    expect(c.state.visible.map((s) => s.id), contains('porter1'));
+
+    // Low = online with fewer than a quarter of the bays ready.
+    c.setFilter(StationFilter.low);
+    expect(c.state.visible.every((s) => s.isOnline && s.ready * 4 < s.bays.length), isTrue);
+    expect(c.state.visible.length, all.where(StationHealth.isLowStock).length);
+
+    c
+      ..setFilter(StationFilter.all)
+      ..setQuery('porter1');
+    expect(c.state.visible.map((s) => s.id), ['porter1']);
+    final area = all.first.area.split(' · ').first.toUpperCase();
+    c.setQuery(area);
+    expect(c.state.visible, contains(all.first));
+    c.setQuery('no such station');
+    expect(c.state.visible, isEmpty);
+  });
+
+  test('fleet KPIs count offline stations', () async {
+    final c = StationsCubit(backend, backend);
+    addTearDown(c.close);
+    await flush();
+    expect(FleetKpis.of(c.state.stations).offline, c.state.stations.where((s) => !s.isOnline).length);
+  });
+
   group('errors', () {
     late _MockStations stations;
     late _MockAlerts alerts;

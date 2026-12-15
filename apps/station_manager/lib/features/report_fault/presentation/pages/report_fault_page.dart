@@ -12,8 +12,10 @@ import '../../../../app/routes.dart';
 import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/photo_thumb.dart';
 import '../../../../core/ui/sm_controls.dart';
+import '../../../../core/ui/sm_people.dart';
 import '../../../../core/ui/sm_scaffold.dart';
 import '../../../../core/ui/sm_states.dart';
+import '../../../../core/ui/sm_tokens.dart';
 import '../../../../core/view_status.dart';
 import '../../../account/domain/team_directory.dart';
 import '../../domain/fault_types.dart';
@@ -21,24 +23,25 @@ import '../cubit/report_fault_cubit.dart';
 import '../widgets/report_pickers.dart';
 import '../widgets/report_success.dart';
 
-/// 06 New work order — report a fault; the asset locks straight away.
+/// 06 Report a fault — the bay (or charger) locks as soon as it is sent.
 class ReportFaultPage extends StatelessWidget {
   const ReportFaultPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final sm = GetIt.I<TeamDirectory>().serviceManager.firstName;
+    final serviceManager = GetIt.I<TeamDirectory>().serviceManager;
     return BlocConsumer<ReportFaultCubit, ReportFaultState>(
       listenWhen: (a, b) => b.error != null && a.error != b.error,
       listener: (context, s) => showBmsToast(context, s.error!),
       builder: (context, s) {
         final cubit = context.read<ReportFaultCubit>();
         final station = s.station;
+        final isBay = s.kind == AssetKind.bay;
         final header = FadeUp(
           child: SmDetailHeader(
-            title: 'New work order',
-            subtitle: 'Report a fault · it locks straight away',
-            backLabel: 'Back to stations',
+            title: 'Report a fault',
+            subtitle: isBay ? 'The bay locks as soon as you send' : 'The charger locks as soon as you send',
+            backLabel: 'Back',
             onBack: () => context.canPop() ? context.pop() : context.go(Routes.stations),
           ),
         );
@@ -53,78 +56,102 @@ class ReportFaultPage extends StatelessWidget {
             ],
           );
         }
+        final submitted = s.submitted;
         return SmScrollPage(
           bottomBar: s.valid
               ? SmPrimaryButton(
-                  label: s.kind == AssetKind.bay ? 'Submit and lock bay' : 'Submit and lock charger',
+                  label: isBay ? 'Send and lock bay' : 'Send and lock charger',
                   icon: BmsIcons.lock,
                   loading: s.submitting,
                   onPressed: s.submitting ? null : () => unawaited(cubit.submit()),
                 )
               : SmDisabledButton(label: s.hint),
-          overlay: s.submitted == null
+          overlay: submitted == null
               ? null
               : ReportSuccess(
-                  issue: s.submitted!,
+                  issue: submitted,
                   assetLabel: s.assetLabel,
-                  serviceManager: sm,
-                  onTrack: () => context.pushReplacement(Routes.issue(s.submitted!.id)),
-                  onBack: () => context.go(Routes.stations),
+                  serviceManager: serviceManager.name,
+                  onTrack: () => context.pushReplacement(Routes.issue(submitted.id)),
+                  onBack: () => context.go(Routes.station(submitted.asset.stationId)),
                 ),
           children: [
             header,
             FadeUp(
               index: 1,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 10,
-                children: [
-                  const SmSectionLabel('Station'),
-                  StationPicker(stations: s.stations, selected: s.stationId, onSelect: cubit.selectStation),
-                ],
+              child: ReportProgress(
+                steps: [('Where', s.whereDone), ('What', s.whatDone), ('Photo or note', s.evidenceDone)],
               ),
             ),
             FadeUp(
               index: 1,
-              child: SmSegmented<AssetKind>(
-                height: 46,
-                value: s.kind,
-                onChanged: cubit.selectKind,
-                segments: const [
-                  SmSegment(AssetKind.bay, 'Bay', icon: BmsIcons.cabinet),
-                  SmSegment(AssetKind.charger, 'Charger', icon: BmsIcons.plug),
-                ],
+              child: ReportStepCard(
+                number: 1,
+                title: 'Where is it?',
+                done: s.whereDone,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    StationPicker(stations: s.stations, selected: s.stationId, onSelect: cubit.selectStation),
+                    SmSegmented<AssetKind>(
+                      semanticLabel: 'Asset',
+                      value: s.kind,
+                      onChanged: cubit.selectKind,
+                      segments: const [
+                        SmSegment(AssetKind.bay, 'Bay', icon: BmsIcons.cabinet),
+                        SmSegment(AssetKind.charger, 'Charger', icon: BmsIcons.plug),
+                      ],
+                    ),
+                    if (isBay)
+                      BayPicker(
+                        station: station,
+                        cabinetId: s.cabinetId,
+                        bay: s.bayNumber,
+                        onCabinet: cubit.selectCabinet,
+                        onBay: cubit.selectBay,
+                      )
+                    else if (station.chargers.isEmpty)
+                      const SmEmpty(message: 'This station has no chargers.', icon: BmsIcons.plug)
+                    else
+                      ChargerPicker(chargers: station.chargers, selected: s.chargerId, onSelect: cubit.selectCharger),
+                  ],
+                ),
               ),
             ),
-            if (s.kind == AssetKind.bay)
-              BayPicker(
-                station: station,
-                cabinetId: s.cabinetId,
-                bay: s.bayNumber,
-                onCabinet: cubit.selectCabinet,
-                onBay: cubit.selectBay,
-              )
-            else
-              _ChargerPicker(state: s, onSelect: cubit.selectCharger),
             FadeUp(
               index: 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 10,
-                children: [
-                  const SmSectionLabel('What’s wrong?'),
-                  FaultTypeGrid(types: FaultType.forKind(s.kind), selected: s.faultType, onSelect: cubit.selectFault),
-                  if (s.isOther) _OtherTitle(value: s.customTitle, onChanged: cubit.customTitleChanged),
-                ],
+              child: ReportStepCard(
+                number: 2,
+                title: 'What’s wrong?',
+                done: s.whatDone,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    FaultTypeGrid(types: FaultType.forKind(s.kind), selected: s.faultType, onSelect: cubit.selectFault),
+                    if (s.isOther) _OtherTitle(value: s.customTitle, onChanged: cubit.customTitleChanged),
+                    _Urgency(value: s.priority, onSelect: cubit.selectPriority),
+                  ],
+                ),
               ),
             ),
             FadeUp(
               index: 3,
-              child: _PriorityPicker(value: s.priority, onSelect: cubit.selectPriority),
+              child: ReportStepCard(
+                number: 3,
+                title: 'Show what you see',
+                done: s.evidenceDone,
+                trailing: SmTag(
+                  label: 'Photo or note',
+                  tone: s.evidenceDone ? BmsTone.ok : BmsTone.mute,
+                ),
+                child: _Evidence(photo: s.photo, onPhoto: cubit.togglePhoto, onNotes: cubit.notesChanged),
+              ),
             ),
             FadeUp(
               index: 4,
-              child: _Evidence(photo: s.photo, onPhoto: cubit.togglePhoto, onNotes: cubit.notesChanged),
+              child: _WhatNext(serviceManager: serviceManager.name, asset: isBay ? 'Bay' : 'Charger'),
             ),
           ],
         );
@@ -176,103 +203,62 @@ class _OtherTitleState extends State<_OtherTitle> {
   }
 }
 
-class _ChargerPicker extends StatelessWidget {
-  const _ChargerPicker({required this.state, required this.onSelect});
-  final ReportFaultState state;
-  final ValueChanged<String> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    final chargers = state.station?.chargers ?? const <Charger>[];
-    if (chargers.isEmpty) return const SmEmpty(message: 'This station has no chargers.', icon: BmsIcons.plug);
-    return Row(
-      spacing: 8,
-      children: [
-        for (final c in chargers)
-          Expanded(
-            child: SoftChoice(
-              selected: c.id == state.chargerId,
-              label: c.name,
-              onTap: () => onSelect(c.id),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  BmsIcon(BmsIcons.plug, size: 18, color: t.text, strokeWidth: 1.9),
-                  Text(
-                    c.name,
-                    style: BmsType.bodySm.copyWith(color: t.text, fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _PriorityPicker extends StatelessWidget {
-  const _PriorityPicker({required this.value, required this.onSelect});
+/// "How urgent?" — sent as the issue priority (sets the fix-within SLA).
+class _Urgency extends StatelessWidget {
+  const _Urgency({required this.value, required this.onSelect});
   final Priority value;
   final ValueChanged<Priority> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
+    final sm = context.sm;
+    Color dot(Priority p) => switch (p) {
+      Priority.high => sm.fault,
+      Priority.medium => sm.reserved,
+      Priority.low => t.mute,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: 8,
       children: [
-        const SmSectionLabel('Priority'),
+        Text(
+          'How urgent?',
+          style: BmsType.caption.copyWith(color: t.text, fontSize: 13, fontWeight: FontWeight.w700),
+        ),
+        SmSegmented<Priority>(
+          semanticLabel: 'Priority',
+          value: value,
+          onChanged: onSelect,
+          segments: [for (final p in Priority.values) SmSegment(p, '${p.label} (${p.sla.inHours} h)')],
+        ),
+        // Coloured key for the three levels; the picked one is bold.
         Row(
-          spacing: 8,
           children: [
             for (final p in Priority.values)
               Expanded(
-                child: SoftChoice(
-                  selected: p == value,
-                  height: 70,
-                  label: '${p.label} priority, ${dueLabel(p)}',
-                  onTap: () => onSelect(p),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 4,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 6,
-                        children: [
-                          BmsIcon(
-                            BmsIcons.flag,
-                            size: 15,
-                            strokeWidth: 2.2,
-                            color: switch (p) {
-                              Priority.high => t.bad,
-                              Priority.medium => t.warn,
-                              Priority.low => t.mute,
-                            },
-                          ),
-                          Text(
-                            p.label,
-                            style: BmsType.bodySm.copyWith(color: t.text, fontWeight: FontWeight.w700),
-                          ),
-                        ],
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 5,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(color: dot(p), shape: BoxShape.circle),
+                    ),
+                    Flexible(
+                      child: Text(
+                        'Fix within ${p.sla.inHours} h',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: BmsType.caption.copyWith(
+                          fontSize: 11,
+                          color: p == value ? t.text : t.mute,
+                          fontWeight: p == value ? FontWeight.w700 : FontWeight.w500,
+                        ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 4,
-                        children: [
-                          BmsIcon(BmsIcons.clock, size: 12, color: t.mute),
-                          Text(
-                            dueLabel(p),
-                            style: BmsType.caption.copyWith(fontSize: 11, color: t.mute, fontWeight: FontWeight.w500),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
           ],
@@ -291,57 +277,167 @@ class _Evidence extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final sm = context.sm;
+    return Row(
       spacing: 10,
       children: [
-        const SmSectionLabel('Notes or photo', note: 'At least one'),
-        Row(
-          spacing: 10,
-          children: [
-            Semantics(
-              button: true,
-              label: photo ? 'Remove photo' : 'Add photo',
-              excludeSemantics: true,
-              child: GestureDetector(
-                onTap: onPhoto,
-                child: photo
-                    ? const SmPhotoThumb(width: 92, height: 92, radius: 16)
-                    : Container(
-                        width: 92,
-                        height: 92,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: t.surf,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: t.line2, width: 1.5),
+        Semantics(
+          button: true,
+          label: photo ? 'Remove photo' : 'Add photo',
+          excludeSemantics: true,
+          child: BmsTap(
+            onTap: onPhoto,
+            radius: 16,
+            child: photo
+                ? const SmPhotoThumb(width: 92, height: 92, radius: 16)
+                : Container(
+                    width: 92,
+                    height: 92,
+                    decoration: BoxDecoration(
+                      color: sm.soft,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: t.line2, width: 1.5),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 6,
+                      children: [
+                        BmsIcon(BmsIcons.camera, size: 24, color: sm.linkText, strokeWidth: 1.9),
+                        Text(
+                          'Add photo',
+                          style: BmsType.caption.copyWith(color: t.text, fontSize: 12, fontWeight: FontWeight.w700),
                         ),
-                        child: BmsIcon(BmsIcons.camera, size: 26, color: t.accText, strokeWidth: 1.9),
-                      ),
-              ),
-            ),
-            Expanded(
-              child: SizedBox(
-                height: 92,
-                child: TextField(
-                  key: const Key('report-notes'),
-                  onChanged: onNotes,
-                  maxLines: null,
-                  expands: true,
-                  textAlignVertical: TextAlignVertical.top,
-                  style: BmsType.bodySm.copyWith(color: t.text),
-                  cursorColor: t.accText,
-                  decoration: InputDecoration(
-                    hintText: 'What did you see? e.g. door won’t latch, burning smell',
-                    hintStyle: BmsType.bodySm.copyWith(color: t.mute),
-                    contentPadding: const EdgeInsets.all(12),
+                      ],
+                    ),
                   ),
-                ),
+          ),
+        ),
+        Expanded(
+          child: SizedBox(
+            height: 92,
+            child: TextField(
+              key: const Key('report-notes'),
+              onChanged: onNotes,
+              maxLines: null,
+              expands: true,
+              textAlignVertical: TextAlignVertical.top,
+              style: BmsType.bodySm.copyWith(color: t.text),
+              cursorColor: t.accText,
+              decoration: InputDecoration(
+                hintText: 'Notes · e.g. door won’t latch, burning smell',
+                hintStyle: BmsType.bodySm.copyWith(color: t.mute),
+                contentPadding: const EdgeInsets.all(12),
               ),
             ),
-          ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// You send → Bay locks → Vikram (Service manager) assigns → Engineer fixes.
+class _WhatNext extends StatelessWidget {
+  const _WhatNext({required this.serviceManager, required this.asset});
+  final String serviceManager;
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    final sm = context.sm;
+    final smName = SmRoles.firstName(serviceManager);
+    final smInitials = SmRoles.initials(serviceManager);
+    Widget node(Widget avatar, String label) => Expanded(
+      child: Column(
+        spacing: 6,
+        children: [
+          avatar,
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: BmsType.caption.copyWith(color: t.text, fontSize: 11, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+    Widget circle(Color bg, Widget child) => Container(
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+      child: child,
+    );
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: sm.soft, borderRadius: BorderRadius.circular(22)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(
+            'What happens next',
+            style: BmsType.body.copyWith(color: t.text, fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          Semantics(
+            label:
+                'You send, the ${asset.toLowerCase()} locks, '
+                '${SmRoles.withRole(serviceManager, SmRoles.serviceManager)} assigns an engineer, '
+                'the engineer fixes it',
+            excludeSemantics: true,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 30,
+                  right: 30,
+                  top: 17,
+                  child: Container(height: 2, color: t.line2),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    node(
+                      circle(
+                        t.acc,
+                        Text(
+                          'You',
+                          style: BmsType.caption.copyWith(color: t.onAcc, fontSize: 11, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      'Send',
+                    ),
+                    node(
+                      circle(
+                        sm.fault,
+                        const BmsIcon(BmsIcons.lock, size: 16, color: Color(0xFFFFFFFF), strokeWidth: 2.2),
+                      ),
+                      '$asset locks',
+                    ),
+                    node(
+                      circle(
+                        sm.track,
+                        Text(
+                          smInitials,
+                          style: BmsType.caption.copyWith(color: t.text, fontSize: 11, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      '$smName assigns',
+                    ),
+                    node(
+                      circle(sm.track, BmsIcon(BmsIcons.wrench, size: 16, color: t.text, strokeWidth: 2)),
+                      'Engineer fixes',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          SmPeopleKey(
+            people: [SmPerson(initials: smInitials, name: serviceManager, role: SmRoles.serviceManager)],
+          ),
+        ],
+      ),
     );
   }
 }

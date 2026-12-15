@@ -16,6 +16,8 @@ import '../features/auth/presentation/pages/splash_page.dart';
 import '../features/auth/presentation/pages/verify_otp_page.dart';
 import '../features/bay_control/presentation/cubit/bay_control_cubit.dart';
 import '../features/bay_control/presentation/pages/bay_control_page.dart';
+import '../features/home/presentation/cubit/home_cubit.dart';
+import '../features/home/presentation/pages/home_page.dart';
 import '../features/inventory/presentation/cubit/inventory_cubit.dart';
 import '../features/inventory/presentation/pages/inventory_page.dart';
 import '../features/messages/presentation/cubit/thread_cubit.dart';
@@ -42,7 +44,7 @@ String? stationRedirect(AuthStatus status, String location) {
   return switch (status) {
     AuthStatus.unknown => location == Routes.splash ? null : Routes.splash,
     AuthStatus.signedOut => onAuth ? null : Routes.signIn,
-    AuthStatus.signedIn when onAuth || location == Routes.splash || location == '/' => Routes.stations,
+    AuthStatus.signedIn when onAuth || location == Routes.splash || location == '/' => Routes.home,
     AuthStatus.signedIn => null,
   };
 }
@@ -62,8 +64,9 @@ class AuthRefresh extends ChangeNotifier {
   }
 }
 
-/// Bottom tabs: Stations / Alerts / Inventory / Account.
+/// Bottom tabs: Home / Stations / Alerts / Inventory / Account.
 const stationTabs = [
+  BmsNavItem(label: 'Home', icon: BmsIcons.home),
   BmsNavItem(label: 'Stations', icon: BmsIcons.cabinet),
   BmsNavItem(label: 'Alerts', icon: BmsIcons.bell),
   BmsNavItem(label: 'Inventory', icon: BmsIcons.battery),
@@ -72,7 +75,7 @@ const stationTabs = [
 
 /// Builds the app router. Tab roots live in a [StatefulShellRoute]; every
 /// other screen is pushed full-screen on the root navigator (no nav bar).
-GoRouter buildRouter({required AuthCubit auth, String initialLocation = Routes.stations}) {
+GoRouter buildRouter({required AuthCubit auth, String initialLocation = Routes.home}) {
   final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   final refresh = AuthRefresh(auth.stream);
 
@@ -95,7 +98,7 @@ GoRouter buildRouter({required AuthCubit auth, String initialLocation = Routes.s
     refreshListenable: refresh,
     redirect: (_, s) => stationRedirect(auth.state.status, s.matchedLocation),
     routes: [
-      GoRoute(path: '/', redirect: (_, _) => Routes.stations),
+      GoRoute(path: '/', redirect: (_, _) => Routes.home),
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashPage()),
 
       // Sign-in and verify share one OTP flow.
@@ -119,6 +122,14 @@ GoRouter buildRouter({required AuthCubit auth, String initialLocation = Routes.s
           child: StationShell(shell: shell),
         ),
         branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.home,
+                builder: (_, _) => withCubit<HomeCubit>(() => di<HomeCubit>(), const HomePage()),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -165,7 +176,10 @@ GoRouter buildRouter({required AuthCubit auth, String initialLocation = Routes.s
             routes: [
               GoRoute(
                 path: Routes.alerts,
-                builder: (_, _) => withCubit<AlertsCubit>(() => di<AlertsCubit>(), const AlertsPage()),
+                builder: (_, s) => withCubit<AlertsCubit>(
+                  () => di<AlertsCubit>(),
+                  AlertsPage(initialTab: s.uri.queryParameters['tab']),
+                ),
               ),
             ],
           ),

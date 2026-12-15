@@ -25,14 +25,14 @@ void main() {
 
   testWidgets('Station Manager signs in with the right code', (tester) async {
     await requestCode(tester, snehaPhone);
-    expect(find.textContaining('98470 66120'), findsWidgets);
+    expect(find.textContaining('98470 10000'), findsWidgets);
     await enterCode(tester, demoCode);
     expect(find.textContaining('Station Manager · Sneha Pillai'), findsOneWidget);
 
     await tester.tap(find.text('Continue'));
     await settle(tester);
     expect(GetIt.I<AuthCubit>().state.status, AuthStatus.signedIn);
-    expect(find.text('MY STATIONS'), findsOneWidget);
+    expect(find.textContaining(', Sneha'), findsWidgets); // Home greeting
   });
 
   testWidgets('a wrong code shows an error and stays on Verify', (tester) async {
@@ -45,7 +45,7 @@ void main() {
 
   testWidgets('a Service Engineer number is refused', (tester) async {
     await requestCode(tester, riyaPhone);
-    await enterCode(tester, demoCode);
+    await enterCode(tester, riyaCode);
     expect(find.text('This app is for Station Managers only'), findsOneWidget);
     expect(find.text('This number belongs to a Service Engineer account.'), findsOneWidget);
     expect(find.text('Continue'), findsNothing);

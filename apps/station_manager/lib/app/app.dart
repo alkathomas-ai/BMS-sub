@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/ui/sm_tokens.dart';
 import 'di.dart';
 import 'router.dart';
 import 'routes.dart';
@@ -38,8 +39,8 @@ class _StationManagerAppState extends State<StationManagerApp> {
       builder: (_, mode) => MaterialApp.router(
         title: 'BMS Station',
         debugShowCheckedModeBanner: false,
-        theme: BmsTheme.build(BmsTokens.light),
-        darkTheme: BmsTheme.build(BmsTokens.dark),
+        theme: smTheme(BmsTokens.light),
+        darkTheme: smTheme(BmsTokens.dark),
         themeMode: mode,
         routerConfig: _router,
       ),

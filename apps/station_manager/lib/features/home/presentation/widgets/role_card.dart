@@ -1,12 +1,8 @@
-import 'dart:async';
-
 import 'package:bms_models/bms_models.dart';
 import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../../app/routes.dart';
 import '../../../../core/icons.dart';
 import '../../../../core/ui/sm_battery.dart';
 import '../../../../core/ui/sm_controls.dart';
@@ -70,28 +66,24 @@ class RoleCard extends StatelessWidget {
                 label: 'Watch',
                 semantics: 'Watch your stations',
                 color: sm.linkText,
-                onTap: () => context.go(Routes.stations),
               ),
               _TaskTile(
                 icon: BmsIcons.alert,
                 label: 'Report',
                 semantics: 'Report fault. Add what happened; the affected bay locks',
                 color: sm.fault,
-                onTap: () => unawaited(context.push(Routes.reportFault())),
               ),
               _TaskTile(
                 icon: SmIcons.package,
                 label: 'Restock',
                 semantics: 'Restock. Request packs for your stations',
                 color: sm.charging,
-                onTap: () => context.go(Routes.inventory),
               ),
               _TaskTile(
                 icon: SmIcons.shieldCheck,
                 label: 'Confirm',
                 semantics: 'Confirm the fix. Check the repair before the bay returns to service',
                 color: sm.linkText,
-                onTap: () => context.go(Routes.alertsWorkOrders),
               ),
             ],
           ),
@@ -107,26 +99,22 @@ class _TaskTile extends StatelessWidget {
     required this.label,
     required this.semantics,
     required this.color,
-    required this.onTap,
   });
   final String icon;
   final String label;
   final String semantics;
   final Color color;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
     return Expanded(
+      // Describes the job only; not a shortcut (no navigation).
       child: Semantics(
-        button: true,
         label: semantics,
         excludeSemantics: true,
-        child: BmsTap(
-          onTap: onTap,
-          radius: 16,
-          color: t.bg,
+        child: Container(
+          decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(16)),
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
           child: Column(
             spacing: 6,

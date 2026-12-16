@@ -273,7 +273,7 @@ class BayPicker extends StatelessWidget {
       selected: on,
       button: true,
       inMutuallyExclusiveGroup: true,
-      label: 'Bay ${b.number}, ${status.label}',
+      label: 'Bay ${b.number}, ${status.label}${b.lockedOut ? ', locked' : ''}',
       excludeSemantics: true,
       child: BmsTap(
         onTap: () => onBay(b.number),
@@ -284,7 +284,8 @@ class BayPicker extends StatelessWidget {
         child: Column(
           spacing: 6,
           children: [
-            SmBattery.upright(status: status, level: b.pack?.soc, mini: true),
+            // The picked bay shows the lock it gets when the report is sent.
+            SmBattery.upright(status: status, level: b.pack?.soc, mini: true, locked: b.lockedOut || on),
             Text(
               'Bay ${b.number}',
               style: BmsType.caption.copyWith(color: t.text, fontSize: 12, fontWeight: FontWeight.w700),

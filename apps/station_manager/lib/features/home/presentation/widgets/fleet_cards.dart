@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes.dart';
+import '../../../../core/icons.dart';
 import '../../../../core/ui/sm_battery.dart';
 import '../../../../core/ui/sm_charts.dart';
 import '../../../../core/ui/sm_controls.dart';
@@ -164,7 +165,13 @@ class BatteriesSheet extends StatelessWidget {
           spacing: 8,
           children: [
             Expanded(
-              child: SmStatTile(value: '${s.ready}', label: 'Ready', sub: pct(s.ready), color: sm.ready, tinted: true),
+              child: SmStatTile(
+                value: '${s.ready}',
+                label: 'Ready',
+                sub: pct(s.ready),
+                color: sm.linkText,
+                tinted: true,
+              ),
             ),
             Expanded(
               child: SmStatTile(
@@ -192,19 +199,19 @@ class BatteriesSheet extends StatelessWidget {
           spacing: 8,
           children: [
             Expanded(
-              child: SmStatTile(
+              child: _FactTile(
+                icon: SmIcons.shieldCheck,
+                iconColor: sm.linkText,
                 value: health == null ? '–' : '$health%',
                 label: 'Avg battery health',
-                icon: BmsIcons.shield,
-                color: sm.ready,
               ),
             ),
             Expanded(
-              child: SmStatTile(
+              child: _FactTile(
+                icon: SmIcons.thermometer,
+                iconColor: hot == 0 ? sm.linkText : sm.reserved,
                 value: hot == 0 ? 'None hot' : '$hot hot',
                 label: 'Above ${HomeMetrics.hotC.round()} °C now',
-                icon: BmsIcons.temp,
-                color: hot == 0 ? null : sm.fault,
               ),
             ),
           ],
@@ -213,10 +220,22 @@ class BatteriesSheet extends StatelessWidget {
           spacing: 10,
           children: [
             Expanded(
-              child: SmPrimaryButton.compact(label: 'Request packs', icon: BmsIcons.box, onPressed: onRequestPacks),
+              child: SmSecondaryButton(
+                label: 'Request packs',
+                icon: SmIcons.package,
+                height: 50,
+                radius: 16,
+                onPressed: onRequestPacks,
+              ),
             ),
             Expanded(
-              child: SmSecondaryButton(label: 'View stations', height: 46, radius: 14, onPressed: onViewStations),
+              child: SmPrimaryButton(
+                label: 'View stations',
+                trailingIcon: BmsIcons.chevron,
+                height: 50,
+                radius: 16,
+                onPressed: onViewStations,
+              ),
             ),
           ],
         ),
@@ -266,7 +285,6 @@ class _StationBar extends StatelessWidget {
                 SmSlice(st.ready, sm.ready),
                 SmSlice(st.charging, sm.charging),
                 SmSlice(st.faulted, sm.fault),
-                SmSlice(st.empty, sm.track),
               ],
             ),
           ),
@@ -278,6 +296,51 @@ class _StationBar extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Flat grey fact tile: icon on the left, value over a small label.
+class _FactTile extends StatelessWidget {
+  const _FactTile({required this.icon, required this.iconColor, required this.value, required this.label});
+  final String icon;
+  final Color iconColor;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return Semantics(
+      label: '$label, $value',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(16)),
+        child: Row(
+          spacing: 10,
+          children: [
+            BmsIcon(icon, size: 20, color: iconColor),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    value,
+                    style: BmsType.body.copyWith(color: t.text, fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: BmsType.caption.copyWith(color: t.mute, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

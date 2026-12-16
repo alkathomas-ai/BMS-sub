@@ -228,9 +228,13 @@ class SmStackedBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(height / 2),
         child: SizedBox(
           height: height,
+          width: double.infinity,
           child: visible.isEmpty
               ? ColoredBox(color: context.sm.track)
               : Row(
+                  // Stretch so the plain ColoredBox segments take the bar's
+                  // height (they have no intrinsic size).
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 2,
                   children: [
                     for (final s in visible)

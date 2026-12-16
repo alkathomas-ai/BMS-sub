@@ -132,6 +132,7 @@ class _StationTile extends StatelessWidget {
                         mini: true,
                         status: st.isOnline ? SmPackStatus.ofBay(b.state) : SmPackStatus.offline,
                         level: b.pack?.soc,
+                        locked: b.lockedOut,
                       ),
                     ),
                 ],

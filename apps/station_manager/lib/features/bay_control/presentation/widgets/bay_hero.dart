@@ -53,14 +53,21 @@ class BayHero extends StatelessWidget {
         status: SmPackStatus.fault,
         level: p?.soc,
         glyph: SmBatteryGlyph.alert,
+        locked: v.bay.lockedOut || screen == BayScreen.fixInProgress,
       ),
-      BayScreen.charging => SmBattery.large(status: SmPackStatus.charging, level: p?.soc, glyph: SmBatteryGlyph.bolt),
-      BayScreen.reserved => SmBattery.large(status: SmPackStatus.reserved, level: p?.soc),
+      BayScreen.charging => SmBattery.large(
+        status: SmPackStatus.charging,
+        level: p?.soc,
+        glyph: SmBatteryGlyph.bolt,
+        locked: v.bay.lockedOut,
+      ),
+      BayScreen.reserved => SmBattery.large(status: SmPackStatus.reserved, level: p?.soc, locked: v.bay.lockedOut),
       BayScreen.empty => const SmBattery.large(status: SmPackStatus.empty),
       BayScreen.ready => SmBattery.large(
         status: v.bay.lockedOut ? SmPackStatus.reserved : SmPackStatus.ready,
         level: p?.soc,
         glyph: SmBatteryGlyph.tick,
+        locked: v.bay.lockedOut,
       ),
     };
     return SmCard(

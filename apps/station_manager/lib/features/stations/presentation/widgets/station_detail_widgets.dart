@@ -215,7 +215,7 @@ class BayCard extends StatelessWidget {
           child: Row(
             spacing: 10,
             children: [
-              SmBattery.upright(status: status, level: soc),
+              SmBattery.upright(status: status, level: soc, locked: b.lockedOut),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,7 +235,6 @@ class BayCard extends StatelessWidget {
                                   style: BmsType.bodySm.copyWith(color: t.text, fontWeight: FontWeight.w700),
                                 ),
                               ),
-                              if (b.lockedOut) BmsIcon(BmsIcons.lock, size: 12, color: t.mute, strokeWidth: 2.2),
                             ],
                           ),
                         ),

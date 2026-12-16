@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:bms_models/bms_models.dart';
 import 'package:bms_theme/bms_theme.dart';
+import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 
 import 'motion.dart';
@@ -51,15 +52,22 @@ enum _Shape { upright, sideways, large }
 /// * [SmBattery.sideways] — colour keys and cabinets (13×8 + nub).
 /// * [SmBattery.large] — bay screens (96×140) with a [glyph] in the fill.
 class SmBattery extends StatelessWidget {
-  const SmBattery.upright({super.key, required this.status, this.level, bool mini = false, this.animate = true})
-    : _shape = _Shape.upright,
-      _scale = mini ? 0.5 : 1,
-      glyph = SmBatteryGlyph.none;
+  const SmBattery.upright({
+    super.key,
+    required this.status,
+    this.level,
+    bool mini = false,
+    this.animate = true,
+    this.locked = false,
+  }) : _shape = _Shape.upright,
+       _scale = mini ? 0.5 : 1,
+       glyph = SmBatteryGlyph.none;
 
   const SmBattery.sideways({super.key, required this.status, this.level, this.animate = false, double scale = 1})
     : _shape = _Shape.sideways,
       _scale = scale,
-      glyph = SmBatteryGlyph.none;
+      glyph = SmBatteryGlyph.none,
+      locked = false;
 
   const SmBattery.large({
     super.key,
@@ -67,6 +75,7 @@ class SmBattery extends StatelessWidget {
     this.level,
     this.glyph = SmBatteryGlyph.none,
     this.animate = true,
+    this.locked = false,
   }) : _shape = _Shape.large,
        _scale = 1;
 
@@ -78,6 +87,9 @@ class SmBattery extends StatelessWidget {
 
   /// Blink / pulse (always off with reduced motion).
   final bool animate;
+
+  /// Bay is locked: a lock badge sits on the battery's bottom-right corner.
+  final bool locked;
   final _Shape _shape;
   final double _scale;
 
@@ -118,11 +130,35 @@ class SmBattery extends StatelessWidget {
     if (status == SmPackStatus.fault && !still && _shape != _Shape.sideways) {
       child = Pulse(color: color.withValues(alpha: 0.45), radius: _shape == _Shape.large ? 16 : 6, child: child);
     }
-    return Semantics(
-      label: level == null ? 'Battery, ${status.label}' : 'Battery $level%, ${status.label}',
-      excludeSemantics: true,
-      child: child,
-    );
+    if (locked) {
+      final d = switch (_shape) {
+        _Shape.large => 36.0,
+        _ => _scale < 1 ? 16.0 : 20.0,
+      };
+      child = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          child,
+          Positioned(
+            right: -d * 0.55,
+            bottom: -d * 0.25,
+            child: Container(
+              width: d,
+              height: d,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: t.text,
+                shape: BoxShape.circle,
+                border: Border.all(color: t.surf, width: d > 20 ? 3 : 2),
+              ),
+              child: BmsIcon(BmsIcons.lock, size: d * 0.55, color: t.surf, strokeWidth: 2.4),
+            ),
+          ),
+        ],
+      );
+    }
+    final what = level == null ? 'Battery, ${status.label}' : 'Battery $level%, ${status.label}';
+    return Semantics(label: locked ? '$what, locked' : what, excludeSemantics: true, child: child);
   }
 }
 

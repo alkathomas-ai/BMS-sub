@@ -8,6 +8,8 @@ Future<T?> showSmSheet<T>(BuildContext context, {required WidgetBuilder builder,
   final t = context.bms;
   return showModalBottomSheet<T>(
     context: context,
+    // Above the tab shell, so the floating nav bar never covers the sheet.
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     isDismissible: dismissible,

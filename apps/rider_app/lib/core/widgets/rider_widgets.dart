@@ -287,7 +287,7 @@ class RiderSegmented<T> extends StatelessWidget {
       button: true,
       label: s.sub == null ? s.label : '${s.label}, ${s.sub}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: BmsPressable(
         behavior: HitTestBehavior.opaque,
         onTap: () => onChanged(s.value),
         child: AnimatedContainer(
@@ -546,7 +546,7 @@ class SectionHeader extends StatelessWidget {
         if (action != null)
           Semantics(
             button: true,
-            child: GestureDetector(
+            child: BmsPressable(
               onTap: onAction,
               child: Text(action!, style: BmsType.meta.copyWith(color: t.accText)),
             ),

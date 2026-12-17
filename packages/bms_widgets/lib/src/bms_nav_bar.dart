@@ -4,6 +4,7 @@ import 'package:bms_theme/bms_theme.dart';
 import 'package:flutter/material.dart';
 
 import 'bms_icon.dart';
+import 'bms_pressable.dart';
 
 class BmsNavItem {
   const BmsNavItem({required this.label, required this.icon, this.badge});
@@ -87,55 +88,57 @@ class _NavTab extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: AnimatedContainer(
-            duration: BmsMotion.medium,
-            curve: BmsMotion.emphasized,
-            height: 48,
-            constraints: const BoxConstraints(minWidth: 48),
-            padding: EdgeInsets.symmetric(horizontal: selected ? 16 : 0),
-            decoration: BoxDecoration(
-              color: selected ? t.acc : Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    BmsIcon(item.icon, size: 21, color: fg, strokeWidth: 1.9),
-                    if ((item.badge ?? 0) > 0 && !selected)
-                      Positioned(
-                        top: -2,
-                        right: -2,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: t.bad,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: t.bar, width: 1.5),
+        child: BmsPressable(
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(18),
+            child: AnimatedContainer(
+              duration: BmsMotion.medium,
+              curve: BmsMotion.emphasized,
+              height: 48,
+              constraints: const BoxConstraints(minWidth: 48),
+              padding: EdgeInsets.symmetric(horizontal: selected ? 16 : 0),
+              decoration: BoxDecoration(
+                color: selected ? t.acc : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      BmsIcon(item.icon, size: 21, color: fg, strokeWidth: 1.9),
+                      if ((item.badge ?? 0) > 0 && !selected)
+                        Positioned(
+                          top: -2,
+                          right: -2,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: t.bad,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: t.bar, width: 1.5),
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-                if (selected) ...[
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      item.label,
-                      style: BmsType.meta.copyWith(color: fg),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    ],
                   ),
+                  if (selected) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        item.label,
+                        style: BmsType.meta.copyWith(color: fg),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

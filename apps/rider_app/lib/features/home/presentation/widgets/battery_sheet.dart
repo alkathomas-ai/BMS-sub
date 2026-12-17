@@ -138,7 +138,7 @@ class BatterySheet extends StatelessWidget {
               ),
               Semantics(
                 button: true,
-                child: GestureDetector(
+                child: BmsPressable(
                   onTap: () {
                     Navigator.of(context).pop();
                     context.push(Routes.account);

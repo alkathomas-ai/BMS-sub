@@ -332,7 +332,7 @@ class _Toggle extends StatelessWidget {
       label: '$label. $sub',
       excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
+      child: BmsPressable(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(

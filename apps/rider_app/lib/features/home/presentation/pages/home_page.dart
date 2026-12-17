@@ -114,7 +114,7 @@ class _Greeting extends StatelessWidget {
           button: true,
           label: 'Account, ${rider.fullName}',
           excludeSemantics: true,
-          child: GestureDetector(
+          child: BmsPressable(
             onTap: () => context.push(Routes.account),
             child: BmsAvatar(initials: rider.initials, background: t.surf2, foreground: t.text),
           ),
@@ -236,7 +236,7 @@ class _VehicleHeroState extends State<_VehicleHero> {
                   children: [
                     for (var i = 0; i < vehicles.length; i++) ...[
                       if (i > 0) const SizedBox(width: 5),
-                      GestureDetector(
+                      BmsPressable(
                         onTap: () => _goTo(i),
                         child: AnimatedContainer(
                           duration: BmsMotion.fast,
@@ -380,7 +380,7 @@ class _VehiclePage extends StatelessWidget {
                 button: true,
                 label: 'Switch vehicle, ${v.model}',
                 excludeSemantics: true,
-                child: GestureDetector(
+                child: BmsPressable(
                   onTap: onSwitch,
                   child: Row(
                     children: [
@@ -577,7 +577,7 @@ class _NearbySwaps extends StatelessWidget {
             const Spacer(),
             Semantics(
               button: true,
-              child: GestureDetector(
+              child: BmsPressable(
                 onTap: () => context.go(Routes.stations),
                 child: Row(
                   children: [
@@ -874,7 +874,7 @@ class _QuickActions extends StatelessWidget {
               button: true,
               label: label,
               excludeSemantics: true,
-              child: GestureDetector(
+              child: BmsPressable(
                 onTap: onTap,
                 behavior: HitTestBehavior.opaque,
                 child: SizedBox(

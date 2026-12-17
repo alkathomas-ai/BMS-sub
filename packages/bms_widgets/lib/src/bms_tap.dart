@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'bms_pressable.dart';
+
 /// Ink-backed tappable container with the artifact's rounded shape.
 /// Use instead of raw GestureDetector so ripple + semantics are consistent.
 class BmsTap extends StatelessWidget {
@@ -37,6 +39,10 @@ class BmsTap extends StatelessWidget {
         child: InkWell(onTap: onTap, borderRadius: br, child: content),
       ),
     );
-    return Semantics(button: onTap != null, label: semanticLabel, child: content);
+    return Semantics(
+      button: onTap != null,
+      label: semanticLabel,
+      child: BmsPressable(enabled: onTap != null, child: content),
+    );
   }
 }

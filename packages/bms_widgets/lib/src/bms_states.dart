@@ -5,6 +5,7 @@ import 'bms_button.dart';
 import 'bms_chip.dart';
 import 'bms_icon.dart';
 import 'bms_icons.dart';
+import 'bms_pressable.dart';
 
 /// Centered empty state with tone icon tile, title, message and optional action.
 class BmsEmptyState extends StatelessWidget {
@@ -164,35 +165,38 @@ class BmsBanner extends StatelessWidget {
     return Material(
       color: bg,
       borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              if (icon != null) ...[BmsIcon(icon!, size: 20, color: fg, strokeWidth: 2.2), const SizedBox(width: 12)],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: BmsType.body.copyWith(color: t.text, fontWeight: FontWeight.w700),
-                    ),
-                    if (message != null)
+      child: BmsPressable(
+        enabled: onTap != null,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                if (icon != null) ...[BmsIcon(icon!, size: 20, color: fg, strokeWidth: 2.2), const SizedBox(width: 12)],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        message!,
-                        style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
+                        title,
+                        style: BmsType.body.copyWith(color: t.text, fontWeight: FontWeight.w700),
                       ),
-                  ],
+                      if (message != null)
+                        Text(
+                          message!,
+                          style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              if (trailing != null)
-                trailing!
-              else if (onTap != null)
-                BmsIcon(BmsIcons.chevron, size: 18, color: t.mute),
-            ],
+                if (trailing != null)
+                  trailing!
+                else if (onTap != null)
+                  BmsIcon(BmsIcons.chevron, size: 18, color: t.mute),
+              ],
+            ),
           ),
         ),
       ),

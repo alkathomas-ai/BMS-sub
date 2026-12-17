@@ -2,6 +2,7 @@ import 'package:bms_theme/bms_theme.dart';
 import 'package:flutter/material.dart';
 
 import 'bms_icon.dart';
+import 'bms_pressable.dart';
 
 enum BmsButtonVariant {
   /// Lime fill, dark label — primary CTA.
@@ -103,14 +104,17 @@ class BmsButton extends StatelessWidget {
         child: SizedBox(
           height: height,
           width: expand ? double.infinity : null,
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: bg, borderRadius: br, border: border),
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                borderRadius: br,
-                onTap: enabled ? onPressed : null,
-                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: child),
+          child: BmsPressable(
+            enabled: enabled,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: bg, borderRadius: br, border: border),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  borderRadius: br,
+                  onTap: enabled ? onPressed : null,
+                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: child),
+                ),
               ),
             ),
           ),
@@ -161,18 +165,21 @@ class BmsIconButton extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: background ?? (filled ? t.surf : Colors.transparent),
-                  borderRadius: br,
-                  border: filled ? Border.all(color: t.line) : null,
-                ),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
+              child: BmsPressable(
+                enabled: onPressed != null,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: background ?? (filled ? t.surf : Colors.transparent),
                     borderRadius: br,
-                    onTap: onPressed,
-                    child: Center(child: BmsIcon(icon, size: 20, color: color ?? t.text, strokeWidth: 1.9)),
+                    border: filled ? Border.all(color: t.line) : null,
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      borderRadius: br,
+                      onTap: onPressed,
+                      child: Center(child: BmsIcon(icon, size: 20, color: color ?? t.text, strokeWidth: 1.9)),
+                    ),
                   ),
                 ),
               ),

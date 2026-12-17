@@ -227,7 +227,7 @@ class _DestinationRow extends StatelessWidget {
       selected: selected,
       label: '${destination.name}, ${destination.km} kilometres',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: BmsPressable(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(

@@ -161,7 +161,7 @@ class WelcomePage extends StatelessWidget {
                                   baseline: TextBaseline.alphabetic,
                                   child: Semantics(
                                     button: true,
-                                    child: GestureDetector(
+                                    child: BmsPressable(
                                       onTap: () => context.go(Routes.signIn),
                                       child: Text(
                                         'Log in',

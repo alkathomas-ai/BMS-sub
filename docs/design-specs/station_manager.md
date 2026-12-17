@@ -115,11 +115,11 @@ App page boards (canvas order):
 | 01 | 01 Sign in | `Main.dc.html` | Phone-number entry, send OTP | no |
 | 02 | 02 Verify OTP | `VerifyOtp.dc.html` | 4-digit OTP, role gate (Station Managers only) | no |
 | 03 | 03 Stations | `Stations.dc.html` | Home/dashboard: greeting, alert banner, fleet KPIs, station list, quick actions | **yes (Stations active)** |
-| 04 | 04 Station detail | `StationDetail.dc.html` | One station (Porter1): KPIs, tabs Bays / Chargers / Bookings / Activity, station-controls sheet | no |
+| 04 | 04 Station detail | `StationDetail.dc.html` | One station (Station1): KPIs, tabs Bays / Chargers / Bookings / Activity, station-controls sheet | no |
 | 05 | 05 Bay control | `BayControl.dc.html` | One bay (C1 · Bay 4): pack hero, fault card, linked WO, remote commands with confirm/pending/ok/fail sheets | no |
 | 06 | 06 New work order | `ReportFault.dc.html` | Report a fault on a bay/charger → bay locks, issue sent to Service Manager | no |
 | 07 | 07 Alerts | `Alerts.dc.html` | Open alerts + read-only work-order list | **yes (Alerts active)** |
-| 08 | 08 Swaps today | `Swaps.dc.html` | Swap log for Porter1 today, filters | no |
+| 08 | 08 Swaps today | `Swaps.dc.html` | Swap log for Station1 today, filters | no |
 | 09 | 09 Inventory | `Inventory.dc.html` | Stock per station, request packs from Inventory Manager, track requests/transfers, confirm receipt | **yes (Inventory active)** |
 | 12 | 12 Account | `Account.dc.html` | Profile, Service Manager contact, connection state, notification prefs, recent notifications, sign out | **yes (Account active)** |
 | 13 | 13 Work order detail | `WorkOrderDetail.dc.html` | Issue/WO lifecycle tracker for WO-1042 (step-driven) | no (sticky action bar) |
@@ -174,7 +174,7 @@ Prop knobs exposed by base screens (useful as state variants to support):
 | Stations | "SP" avatar | Account |
 | Stations | Bell (badge 3) | Notifications |
 | Stations | Red alert banner "3 open alerts" | Alerts |
-| Stations | Each station card | Station detail (mock always Porter1) |
+| Stations | Each station card | Station detail (mock always Station1) |
 | Stations | Quick action "New work order" | New work order |
 | Stations | Quick action "Request packs" | Inventory |
 | Station detail | Back | Stations |
@@ -184,7 +184,7 @@ Prop knobs exposed by base screens (useful as state variants to support):
 | Station detail | Any bay tile | Bay control |
 | Station detail (Chargers tab) | "Report a charger fault" | New work order |
 | Station detail | Sliders button | opens Station controls sheet (local) |
-| Bay control | Back ("Back to Porter1") | Station detail |
+| Bay control | Back ("Back to Station1") | Station detail |
 | Bay control | WO row (WO-1042 · Riya Nair) | step A10 → WorkOrderA9; A12 → WorkOrderA12; else → WorkOrderA8 |
 | Bay control (A1) | "Report this fault" | New work order |
 | New work order | Back | Stations |
@@ -194,13 +194,13 @@ Prop knobs exposed by base screens (useful as state variants to support):
 | Alerts | Alert with WO: "Track work order" | WO-1042 → WorkOrderA8; WO-1039 → BayControl (mock shortcut; should open WO detail) |
 | Alerts | Alert without WO: "Raise work order" | New work order |
 | Alerts | "View" | Station detail |
-| Swaps | Back ("Back to Porter1") | Station detail |
+| Swaps | Back ("Back to Station1") | Station detail |
 | Inventory | (sheets only) | — |
 | Account | Service Manager "Call" | `tel:+919847020001` |
 | Account | Notification rows | see list in §3.12 |
 | Account | "Sign out" | Sign in |
 | Work order detail | Back ("Back to alerts") | Alerts |
-| Work order detail | Bay row "Porter1 · C1 · Bay 4" | Bay control |
+| Work order detail | Bay row "Station1 · C1 · Bay 4" | Bay control |
 | Work order detail | "Reply to Vikram" (A3) | Messages |
 | Work order detail | "Open the door" (A10 banner) | BayControlA10 |
 | Work order detail | Engineer "Call" | `tel:+919847020002` |
@@ -278,7 +278,7 @@ Scroll body padding `54 20 120`, gap 16. Bottom nav, **Stations** active.
    - Avatar link 44×44 circle bg `t.acc`, "SP" 700 15px `#0A0C0F` → Account (aria "Your account").
    - Column (gap 2): "Good morning" 13px `t.mute`; "Sneha" 17px bold.
    - Bell button 44×44 r14 `t.surf` 1px `t.line`, `I.bell` 20/1.9 → Notifications (aria "Notifications, 3 unread"). Badge top −4 right −4: min-width 20, height 20, padding 0 5, radius 10, bg `t.acc`, 2px border `t.bg`, 11px w800 `#0A0C0F`, text **"3"**.
-2. **Alert banner** (`fu d1`, link → Alerts): padding 12 14, radius 18, bg `t.badBg`, row gap 12. Tile 40×40 r13 bg `t.bad` fg `t.onBad` `I.alert` 20/2.2 with `pulse` (`--p: t.bad`). Text: "3 open alerts" 15px bold; "2 bay faults at Porter1 · 1 station offline" 12px `t.mute`. Trailing `I.chevron` 18/2.2.
+2. **Alert banner** (`fu d1`, link → Alerts): padding 12 14, radius 18, bg `t.badBg`, row gap 12. Tile 40×40 r13 bg `t.bad` fg `t.onBad` `I.alert` 20/2.2 with `pulse` (`--p: t.bad`). Text: "3 open alerts" 15px bold; "2 bay faults at Station1 · 1 station offline" 12px `t.mute`. Trailing `I.chevron` 18/2.2.
 3. **Fleet KPIs** (`fu d2`): 4-col grid gap 8. KPI tile: padding 10 8, radius 18, `t.surf`, 1px `t.line`, column gap 6 left-aligned; icon tile 28×28 r9 (icon 15/2.2); value 700 20px/1; label 11px `t.mute`.
    | Value | Label | Icon | bg / fg |
    |---|---|---|---|
@@ -296,10 +296,10 @@ Scroll body padding `54 20 120`, gap 16. Bottom nav, **Stations** active.
    - Data:
    | Name | Area | C1 code | C2 code | Status | Tone | Icon | Ready | Charging | Chargers |
    |---|---|---|---|---|---|---|---|---|---|
-   | Porter1 | MG Road · Ernakulam | rrrfrrcr | rcrrcfre | 2 faults | bad | alert | 9 | 4 | 2 |
-   | Porter2 | Kaloor Hub | rrrrcrrr | rcrrrrcc | Healthy | ok | check | 12 | 4 | 2 |
-   | Porter3 | Vyttila Hub | rceeceee | ceerecee | Low stock | warn | box | 2 | 5 | 1 |
-   | Porter5 | Aluva | oooooooo | oooooooo | Offline | mute | wifiOff | – | – | (2) offline |
+   | Station1 | MG Road · Ernakulam | rrrfrrcr | rcrrcfre | 2 faults | bad | alert | 9 | 4 | 2 |
+   | Station2 | Kaloor Hub | rrrrcrrr | rcrrrrcc | Healthy | ok | check | 12 | 4 | 2 |
+   | Station3 | Vyttila Hub | rceeceee | ceerecee | Low stock | warn | box | 2 | 5 | 1 |
+   | Station5 | Aluva | oooooooo | oooooooo | Offline | mute | wifiOff | – | – | (2) offline |
 5. **Quick actions** (`fu d4`, column gap 10): section label "Quick actions"; 2-col grid gap 10:
    - **New work order** (link → New work order): padding 14, radius 22, bg `t.acc`, fg `#0A0C0F`, column gap 12; tile 40×40 r13 bg `rgba(10,12,15,0.10)` `I.plus` 20/2.4; "New work order" 15px bold; "Report a fault, lock the bay" 12px opacity .75.
    - **Request packs** (link → Inventory): padding 14, radius 22, `t.surf`, 1px `t.line`; tile `t.infoBg`/`t.info` `I.box` 20/2; "Request packs" 15px bold; "From the Inventory Manager" 12px `t.mute`.
@@ -310,7 +310,7 @@ Scroll body padding `54 20 120`, gap 16. Bottom nav, **Stations** active.
 ### 3.4 04 Station detail — `StationDetail.dc.html`
 Scroll body padding `54 20 40`, gap 14. No bottom nav. Local state: `view` (bays|chargers|bookings|activity, default bays), `cab` (C1|C2, default C1), `af` activity filter (default All), `released` (bool), `ctl` (sheet open).
 
-1. **Header** (`fu`): Back → Stations (aria "Back to stations"); column: H1 "Porter1" 700 22px; status row gap 6, 12px `t.mute`: live dot 8×8 circle `t.hRing` with `pulse` + "Online · heartbeat 4 s ago · MG Road". Trailing button 44×44 r14 `t.surf` 1px `t.line`, icon `sliders` 20/1.9 (aria "Station controls") → opens **Station controls sheet**.
+1. **Header** (`fu`): Back → Stations (aria "Back to stations"); column: H1 "Station1" 700 22px; status row gap 6, 12px `t.mute`: live dot 8×8 circle `t.hRing` with `pulse` + "Online · heartbeat 4 s ago · MG Road". Trailing button 44×44 r14 `t.surf` 1px `t.line`, icon `sliders` 20/1.9 (aria "Station controls") → opens **Station controls sheet**.
 2. **KPI row** (`fu d1`): 4-col grid gap 8; same tile style as Stations but each is a link and border is per-KPI:
    | Value | Label | Icon | Tile bg / fg | Border | Link |
    |---|---|---|---|---|---|
@@ -366,10 +366,10 @@ Scroll body padding `54 20 40`, gap 14. No bottom nav. Local state: `view` (bays
 Scroll body padding `54 20 40`, gap 14. Props: `step` (A1|A8|A10|A12, default A8), `bayState` (faulted|ready|reserved, default faulted), `offline`. Local state: `sheet` (null|confirm|pending|ok|fail), `cmd`, `returned`, `doorDone`.
 Effective mode = `ready` if `returned` else `bayState`.
 
-1. **Header** (`fu`): Back → Station detail (aria "Back to Porter1"); H1 "C1 · Bay 4" 700 22px; sub "Porter1 · MG Road" 12px `t.mute`; trailing **state chip** padding 6 10 radius 10 12px w700:
+1. **Header** (`fu`): Back → Station detail (aria "Back to Station1"); H1 "C1 · Bay 4" 700 22px; sub "Station1 · MG Road" 12px `t.mute`; trailing **state chip** padding 6 10 radius 10 12px w700:
    - faulted → "Faulted" `t.badBg`/`t.bad`; ready → "Ready" `t.chip`/`t.accText`; reserved → "Reserved" `t.warnBg`/`t.warn`.
    - NOTE: the mock forgets to return `stateLabel/sBg/sFg/soc/temp/tempC/tempPos` from renderVals, but the source table `M` defines them: `ready:['Ready',chip,accText,98,'31 °C',31]`, `reserved:['Reserved',warnBg,warn,97,'31 °C',31]`, `faulted:['Faulted',badBg,bad,72,'61 °C',61]`. Use these.
-2. **Offline banner** (only if `offline`; role alert): padding 12 14, radius 16, bg `t.surf2`, row gap 12: `wifiOff` 20/1.9; 13px lh 1.4 text "**Station is offline.** Controls are off until Porter1 sends a heartbeat again."
+2. **Offline banner** (only if `offline`; role alert): padding 12 14, radius 16, bg `t.surf2`, row gap 12: `wifiOff` 20/1.9; 13px lh 1.4 text "**Station is offline.** Controls are off until Station1 sends a heartbeat again."
 3. **Pack hero** (`fu d1`): padding 18, radius 26, bg `t.hero`, 1px `t.hLine`, grid `96px | 1fr` gap 18, centred.
    - Left: large cell-stack battery (see 0.5). 5 cells; filled count = round(SoC/20) (72%→4, 98%→5, 97%→5); filled colour `t.bad` + `chg` blink when faulted, else `t.hRing`; unfilled `t.surf2`. Centre label = SoC "72%". Aria "Pack PK-127 at 72 percent charge".
    - Right column gap 12:
@@ -410,17 +410,17 @@ Effective mode = `ready` if `returned` else `bayState`.
      - faulted: back, door, remote — `back` is disabled unless step = A12.
    - Implied rules: "Open door" requires the manager to be physically within 200 m (geofence; shown distance 40 m); "Remote release door" works from anywhere.
 8. **Command sheets** (all bottom sheets):
-   - **Confirm**: row gap 12: tile 48×48 r15 in the command's tone with its icon 24/1.9; title "<Label>?" 19px bold (e.g. "Open door?"); sub "Porter1 · Cabinet C1 · Bay 4" 13px `t.mute`. Body 13px lh 1.45 `t.mute`: "The controller has 15 seconds to confirm. You can retry safely: it won’t run twice." Primary "Send command" → pending.
+   - **Confirm**: row gap 12: tile 48×48 r15 in the command's tone with its icon 24/1.9; title "<Label>?" 19px bold (e.g. "Open door?"); sub "Station1 · Cabinet C1 · Bay 4" 13px `t.mute`. Body 13px lh 1.45 `t.mute`: "The controller has 15 seconds to confirm. You can retry safely: it won’t run twice." Primary "Send command" → pending.
    - **Pending**: centred column gap 12: 104×104 ring (SVG viewBox 100, r 44, stroke 8; track `t.surf2`; progress `t.accText` round cap, dasharray 276.5, animated 15 s countdown, rotated −90°) with a spinning arc (`spinnerArc` 28/2.6 `t.accText`) in the centre; "<Label> · pending" 18px bold; "Waiting up to 15 s · ID CMD-7F3A21" 13px `t.mute`. Mock-only 2-col buttons (44h r14, 1px **dashed** `t.line2`, transparent, 12px w700 `t.mute`): "Mock: acknowledged" → ok; "Mock: failed" → fail. While pending, all control tiles are disabled.
    - **OK**: centred: 84 circle `t.acc` with `I.check` 40/2.6 `#0A0C0F`; "<Label> · done" 19px bold; "Acknowledged by the controller in 2.4 s" 13px `t.mute`; primary "Done" closes. Side effects on ack: cmd door → `doorDone` (hides Riya’s door card); cmd back → `returned` (mode becomes ready, fault card disappears, header chip "Ready", hero 98 %/31 °C, controls become the ready set, note changes to "Bay 4 is back in service").
    - **Fail**: row: tile 48 r15 `t.badBg`/`t.bad` `I.x` 24/2.4; "<Label> didn’t go through" 19px bold; "Controller didn’t respond in 15 s" 13px `t.mute`. Info strip padding 10 12 radius 12 `t.surf2` 12px `t.mute` with `I.shield` 15/1.9: "Retry reuses CMD-7F3A21, so it can’t run twice." Buttons grid `1fr 1.4fr` gap 10: secondary "Cancel" (close), primary `I.cycle` "Retry" → pending again (same command ID = idempotency key).
 
 ### 3.6 06 New work order (Report fault) — `ReportFault.dc.html`
-Scroll body padding `54 20 130`, gap 16, sticky bottom action bar. Initial state: station Porter1, kind bay, cab C1, bay 4, charger "Charger 2", type "Cell over-temp", prio High, photo false, notes false, done false.
+Scroll body padding `54 20 130`, gap 16, sticky bottom action bar. Initial state: station Station1, kind bay, cab C1, bay 4, charger "Charger 2", type "Cell over-temp", prio High, photo false, notes false, done false.
 
 1. **Header** (`fu`): Back → Stations; H1 "New work order"; sub "Report a fault · it locks straight away".
 2. **Station picker** (`fu d1`): section label "Station"; horizontal scroll radiogroup (edge-bleed, trailing 12 spacer), gap 8. Tile: width 96, padding 10, radius 16, 1px border, column gap 6 left-aligned: `I.pin` 16/1.9 (selected `#0A0C0F`, else `t.accText`), name 13px bold, area 11px w600 (selected `rgba(10,12,15,0.7)`, else `t.mute`). Selected = strong style (`t.acc`). Disabled tiles opacity 0.5, not selectable.
-   - Porter1 "MG Road" · Porter2 "Kaloor Hub" · Porter3 "Vyttila Hub" · Porter5 "Offline" (**disabled**).
+   - Station1 "MG Road" · Station2 "Kaloor Hub" · Station3 "Vyttila Hub" · Station5 "Offline" (**disabled**).
 3. **Asset tabs** (`fu d1`): segmented, 2 cols, segment height 46, row icon 18/1.9 + 14px w700: **Bay** (`I.cabinet`), **Charger** (`I.plug`). Switching resets the fault type to none.
 4. **Bay picker** (kind = bay): card padding 12 radius 20 `t.surf` 1px `t.line` column gap 10.
    - Row gap 8: C1/C2 strong toggles (38h, padding 0 12, r12, icon `I.cabinet` 14/1.9, 13px w700); right "Pick the bay" 12px `t.mute`.
@@ -440,7 +440,7 @@ Scroll body padding `54 20 130`, gap 16, sticky bottom action bar. Initial state
 10. **Success overlay** (full screen, bg `t.bg`, z top, centred column gap 20, padding 40 28, text centred; role dialog "Fault reported"):
     - 132 circle `radial-gradient(t.badBg, transparent)` containing a 88×88 r26 tile `t.bad`/`t.onBad` with `I.lock` 42/2.2 (`drop` animation).
     - H2 "<C1 · Bay 4> is locked" (charger: "Charger 2 is locked") 700 26px; paragraph 15px lh 1.5 `t.mute`: "Riders can’t use it. Vikram reviews your report, creates the work order and assigns an engineer."
-    - Summary card (left-aligned) padding 14 r20 `t.surf` 1px `t.line` gap 12: tile 44 `t.infoBg`/`t.info` `I.wo` 22/1.9; "Issue sent to Vikram · Cell over-temp" 15px bold; "Porter1 · Cabinet C1 · Bay 4 · he’ll review it and create the work order" 12px `t.mute`; chip "Sent" `t.badBg`/`t.bad` (padding 4 8 r8 11px w700).
+    - Summary card (left-aligned) padding 14 r20 `t.surf` 1px `t.line` gap 12: tile 44 `t.infoBg`/`t.info` `I.wo` 22/1.9; "Issue sent to Vikram · Cell over-temp" 15px bold; "Station1 · Cabinet C1 · Bay 4 · he’ll review it and create the work order" 12px `t.mute`; chip "Sent" `t.badBg`/`t.bad` (padding 4 8 r8 11px w700).
     - Buttons column gap 10: primary `I.wo` "Track this issue" → Work order detail (A2); secondary "Back to stations" → Stations.
 
 Key business rule: submitting **immediately locks the asset** (riders can't use it) and creates an **Issue** (not yet a WO) routed to the Station's **Service Manager** (Vikram). The Service Manager reviews, may ask questions, and creates the Work Order and assigns an engineer.
@@ -459,9 +459,9 @@ Scroll body padding `54 20 120`, gap 16. Bottom nav, **Alerts** active. Local st
    - If a WO exists: inner panel padding 12 r16 bg `t.bg` column gap 10: row (avatar 34 `t.acc` initials 11px w800; "<WO-id> raised · <engineer>" 13px bold; sub 12px `t.mute`; state chip padding 3 8 r7 11px w700 nowrap); 8-segment progress (gap 3, height 5, radius 3; first N filled `t.hRing`, or `t.bad` if Escalated; rest `t.surf2`). Then 2-col grid `1.5fr 1fr` gap 8: primary compact (44h r14 13px) `I.wo` 16/2.2 "Track work order"; secondary-like (`t.surf`, 1px `t.line`) `I.pin` 16/2 "View" → Station detail.
    - If no WO: same 2 buttons but first is "Raise work order" (`I.wo`) → New work order.
    - Data:
-     1. "Cell over-temperature" — "Porter1 · C1 · Bay 4 · 61 °C" — source "Controller" (`I.cpu`) — "3 min ago" — icon temp, badBg/bad, pulse — WO-1042, Riya Nair (RN), "On the way · ETA 6 min", "En route" (infoBg/info), 4/8 steps. Track → WorkOrderA8.
-     2. "Station offline" — "Porter5 · Aluva · no heartbeat 12 min" — source "Heartbeat" (wifiOff) — "12 min ago" — icon wifiOff, surf2/mute — no WO.
-     3. "Door lock won’t release" — "Porter1 · C2 · Bay 6" — "Controller" — "1 h ago" — icon lock, warnBg/warn — WO-1039, Anil Kumar (AK), "Escalated to the Super Admin", "Escalated" (badBg/bad), 5/8 steps in red. Track → BayControl (mock).
+     1. "Cell over-temperature" — "Station1 · C1 · Bay 4 · 61 °C" — source "Controller" (`I.cpu`) — "3 min ago" — icon temp, badBg/bad, pulse — WO-1042, Riya Nair (RN), "On the way · ETA 6 min", "En route" (infoBg/info), 4/8 steps. Track → WorkOrderA8.
+     2. "Station offline" — "Station5 · Aluva · no heartbeat 12 min" — source "Heartbeat" (wifiOff) — "12 min ago" — icon wifiOff, surf2/mute — no WO.
+     3. "Door lock won’t release" — "Station1 · C2 · Bay 6" — "Controller" — "1 h ago" — icon lock, warnBg/warn — WO-1039, Anil Kumar (AK), "Escalated to the Super Admin", "Escalated" (badBg/bad), 5/8 steps in red. Track → BayControl (mock).
 4. **Work orders list** (read only):
    - Caption row gap 6, 12px `t.mute`: `I.eye` 14/1.9 "Read only · your Service Manager runs these".
    - WO card padding 14 r22 `t.surf` 1px `t.line` column gap 12:
@@ -472,16 +472,16 @@ Scroll body padding `54 20 120`, gap 16. Bottom nav, **Alerts** active. Local st
    - Data:
      | ID | Title | Where | Status | Prio | Initials | Assignee text | Step | Icon |
      |---|---|---|---|---|---|---|---|---|
-     | WO-1042 | Cell over-temperature | Porter1 · C1 · Bay 4 | En route | High | RN | Riya Nair · ETA 6 min | 4 | temp |
-     | WO-1039 | Door lock won’t release | Porter1 · C2 · Bay 6 | Escalated | Medium | AK | Anil Kumar | 5 | lock |
-     | WO-1037 | Charger no output | Porter3 · Charger 1 | Resolved | Low | JM | Joseph Mathew · fixed | 7 | plug |
-     | WO-1031 | Fan failure | Porter1 · C2 | Closed | Medium | AK | Anil Kumar · yesterday | 8 | fan |
+     | WO-1042 | Cell over-temperature | Station1 · C1 · Bay 4 | En route | High | RN | Riya Nair · ETA 6 min | 4 | temp |
+     | WO-1039 | Door lock won’t release | Station1 · C2 · Bay 6 | Escalated | Medium | AK | Anil Kumar | 5 | lock |
+     | WO-1037 | Charger no output | Station3 · Charger 1 | Resolved | Low | JM | Joseph Mathew · fixed | 7 | plug |
+     | WO-1031 | Fan failure | Station1 · C2 | Closed | Medium | AK | Anil Kumar · yesterday | 8 | fan |
    - Cards are not tappable in the mock (read-only); recommended: open Work order detail.
 5. Bottom nav (Alerts active).
 
 ### 3.8 08 Swaps today — `Swaps.dc.html`
 Scroll body padding `54 20 40`, gap 14. No bottom nav. Local state filter `f` (default All).
-1. **Header** (`fu`): Back → Station detail (aria "Back to Porter1"); H1 "Swaps today"; sub "Porter1 · Mon 30 Nov".
+1. **Header** (`fu`): Back → Station detail (aria "Back to Station1"); H1 "Swaps today"; sub "Station1 · Mon 30 Nov".
 2. **Summary hero** (`fu d1`): padding 16 r24 bg `t.hero` 1px `t.hLine` column gap 14.
    - 2-col grid gap 10: (tile 44 r14 `t.chip`/`t.accText` `I.cycle` 22/1.9; "86" 700 26px/1; "swaps" 12px `t.mute`) and (tile `t.warnBg`/`t.warn` `rupee`; "₹5,590"; "revenue").
    - Row space-between 12px `t.mute`: "92 attempts" | "93% completed".
@@ -505,7 +505,7 @@ Scroll body padding `54 20 40`, gap 14. No bottom nav. Local state filter `f` (d
    - (Unused mock var `swapSteps`: "Step 1 Verify rider", "Step 2 Bay opens", "Step 3 Pack in", "Step 4 Pack out", "Step 5 Billed" — the swap lifecycle stages; not rendered.)
 
 ### 3.9 09 Inventory — `Inventory.dc.html`
-Scroll body padding `54 20 120`, gap 16. Bottom nav, **Inventory** active. Local state: `sheet` (null|req|recv), `station` (default Porter3), `qty` (default 9), `sent` (false), `got` ([true,true,false,false]).
+Scroll body padding `54 20 120`, gap 16. Bottom nav, **Inventory** active. Local state: `sheet` (null|req|recv), `station` (default Station3), `qty` (default 9), `sent` (false), `got` ([true,true,false,false]).
 
 1. **Header** (`fu`, space-between): "Packs across your stations" 13px `t.mute`; H1 "Inventory" 700 26px ls −0.02em. Right: compact primary button (44h, padding 0 14, r14) `I.plus` 16/2.4 "Request packs" → opens Request sheet (keeps current station/qty).
 2. **Sent banner** (after sending; role status): padding 12 14 r18 bg `t.chip` row gap 12: 36 circle `t.acc` `I.check` 18/2.6; "Request sent to the Inventory Manager" 14px bold; "REQ-231 · <qty> packs for <station> · you’ll get an update at each step" 12px `t.mute`.
@@ -517,22 +517,22 @@ Scroll body padding `54 20 120`, gap 16. Bottom nav, **Inventory** active. Local
    - Data:
      | Short | Display name | Ready | Charging | Empty | Fault | Tag | Tone | Low |
      |---|---|---|---|---|---|---|---|---|
-     | Porter3 | Porter3 · Vyttila Hub | 2 | 5 | 9 | 0 | Low stock · 2 ready | warn | yes |
-     | Porter1 | Porter1 · MG Road | 9 | 4 | 1 | 2 | Healthy | ok | no |
-     | Porter2 | Porter2 · Kaloor Hub | 12 | 4 | 0 | 0 | Healthy | ok | no |
-     | Porter5 | Porter5 · Aluva | 10 | 0 | 6 | 0 | Offline · last known | mute | no |
-   - Empty bays map: Porter3 9, Porter1 1, Porter2 1 (sic; stock shows 0), Porter5 6.
+     | Station3 | Station3 · Vyttila Hub | 2 | 5 | 9 | 0 | Low stock · 2 ready | warn | yes |
+     | Station1 | Station1 · MG Road | 9 | 4 | 1 | 2 | Healthy | ok | no |
+     | Station2 | Station2 · Kaloor Hub | 12 | 4 | 0 | 0 | Healthy | ok | no |
+     | Station5 | Station5 · Aluva | 10 | 0 | 6 | 0 | Offline · last known | mute | no |
+   - Empty bays map: Station3 9, Station1 1, Station2 1 (sic; stock shows 0), Station5 6.
 4. **My requests** (`fu d2`): header section label "My requests" + right "Tracked live" 12px `t.mute`. Request card padding 14 r22 `t.surf` 1px `t.line` column gap 12:
    - Row gap 12: tile 44 r14 tone (icon 22/1.9); "<ID> · <n> packs" 15px bold; "For <station> · sent <when>" 12px `t.mute`; state chip padding 3 8 r8 11px w700 nowrap.
    - **Vertical stepper** panel padding 10 12 r14 bg `t.bg`: 4 steps **Requested** (`I.flag`) → **Approved** (`I.check`) → **On the way** (`I.truck`) → **Received** (`I.box`). Node: 22 circle, 2px border, icon 11/3 `#0A0C0F`. Done (i < current): bg/border `t.hRing`, check icon. Current: bg `t.acc`, border `t.accText`, step icon, `pulse` (unless final). Future: bg `t.surf`, border `t.line2`, no icon, label `t.mute`. Connector 2px: `t.hRing` if passed else `t.line2`, last transparent. Label 13px bold; who/when 11px `t.mute` ("Waiting" when unknown).
    - "Confirm received" primary (46h) `I.scan` 17/2.2 — only when current = On the way → opens Receive sheet.
    - Data:
      - (after send) **REQ-231** · <qty> packs · For <station> · sent "just now" · state Requested · warnBg/warn · `I.flag` · steps: "You · just now · waiting for the Inventory Manager", then Waiting…
-     - **TR-218** · 4 packs · For Porter3 · sent yesterday · **On the way** · infoBg/info · `I.truck` · "You · Mon 4:10 PM" / "Inventory Manager · Mon 5:02 PM" / "Van KL-07-T-118 · ETA today 11:30" / Waiting · has Confirm received.
-     - **TR-214** · 6 packs · For Porter1 · sent 26 Nov · **Received** · chip/accText · `I.check` · "You · 26 Nov" / "Inventory Manager · 26 Nov" / "Delivered 27 Nov 9:40 AM" / "You confirmed 6 of 6 · 27 Nov".
+     - **TR-218** · 4 packs · For Station3 · sent yesterday · **On the way** · infoBg/info · `I.truck` · "You · Mon 4:10 PM" / "Inventory Manager · Mon 5:02 PM" / "Van KL-07-T-118 · ETA today 11:30" / Waiting · has Confirm received.
+     - **TR-214** · 6 packs · For Station1 · sent 26 Nov · **Received** · chip/accText · `I.check` · "You · 26 Nov" / "Inventory Manager · 26 Nov" / "Delivered 27 Nov 9:40 AM" / "You confirmed 6 of 6 · 27 Nov".
    - ID prefixes: `REQ-` = a pack request awaiting the Inventory Manager; `TR-` = an approved transfer (shipment) — a request becomes a transfer when approved.
 5. **Request packs sheet**: header row gap 12: tile 44 r14 `t.chip`/`t.accText` `I.box` 22/1.9; "Request packs" 19px bold; "Goes to the Inventory Manager" 13px `t.mute`.
-   - Station radiogroup 2-col grid gap 8: 52h, padding 0 12, r14, 1.5px border, soft style (selected `t.chip` + `t.accText` border; else `t.bg` + `t.line`), row gap 8: `I.pin` 16/1.9 `t.accText`; name 13px bold; "<n> empty bays" 11px `t.mute`. Order: Porter3 (9), Porter1 (1), Porter2 (1), Porter5 (6). Selecting a station sets qty = its empty bays.
+   - Station radiogroup 2-col grid gap 8: 52h, padding 0 12, r14, 1.5px border, soft style (selected `t.chip` + `t.accText` border; else `t.bg` + `t.line`), row gap 8: `I.pin` 16/1.9 `t.accText`; name 13px bold; "<n> empty bays" 11px `t.mute`. Order: Station3 (9), Station1 (1), Station2 (1), Station5 (6). Selecting a station sets qty = its empty bays.
    - Stepper panel padding 8 r18 bg `t.bg` space-between: "−" and "+" buttons 50×50 r14 `t.surf` 24px w600; centre "<qty>" 700 32px/1 + "packs · fills the empty bays" 12px `t.mute`. Range **1…16**.
    - Primary `arrowRight` "Send to Inventory Manager" → closes, sets sent (banner + REQ-231 card at top).
 6. **Confirm received sheet** (TR-218): header row space-between: "TR-218 · tick each pack" 19px bold; "<got> of 4" 13px w700 `t.accText`.
@@ -547,7 +547,7 @@ Scroll body padding `54 20 120`, gap 16. Bottom nav, **Account** active. Prop `c
 1. H1 "Account" (`fu`) 700 26px ls −0.02em.
 2. **Profile hero** (`fu d1`): padding 18 r26 `t.hero` 1px `t.hLine` column gap 14.
    - Row gap 14: avatar 60 circle `t.acc` "SP" 700 20px `#0A0C0F`; column gap 3: "Sneha Pillai" 19px bold; "Station Manager · +91 98470 10000" 13px `t.hMute`; tag (padding 3 8 r7 `t.hTint` 11px w700, `I.users` 12/2.2) "GreenMile Fleet · Franchise".
-   - Horizontal pills (gap 6, scroll): padding 6 10 r999 `t.hTint` 12px w700 with 8px status dot: Porter1 (`t.bad`), Porter2 (`t.hRing`), Porter3 (`t.warn`), Porter5 (`t.mute`).
+   - Horizontal pills (gap 6, scroll): padding 6 10 r999 `t.hTint` 12px w700 with 8px status dot: Station1 (`t.bad`), Station2 (`t.hRing`), Station3 (`t.warn`), Station5 (`t.mute`).
 3. **Service Manager card** (`fu d2`): padding 14 r22 `t.surf` 1px `t.line` row gap 12: avatar 46 `t.surf2` "VK" 14px w800; "Your Service Manager" 12px `t.mute` / "Vikram · Kochi region" 15px bold; primary compact (46h, padding 0 16, r14) `I.phone` 17/2.2 "Call" → `tel:+919847020001`.
 4. **Connection status** (`fu d3`): padding 12 14 r18 row gap 12:
    - live: bg `t.chip`; dot 10 `t.hRing` `pulse`; "Live · connected" 14px bold; "Bays, alerts and notifications update as they happen" 12px `t.mute`; trailing `I.signal` 18/1.9 `t.mute`.
@@ -557,10 +557,10 @@ Scroll body padding `54 20 120`, gap 16. Bottom nav, **Account** active. Prop `c
 6. **Notifications · N unread** (`fu d5`): header section label "Notifications · 3 unread" + right text button "Mark all read" 12px w700 `t.mute`. Card (no padding, clip) of link rows padding 12 14, bottom border `t.line`, gap 12: tile 36 r12 tone icon 17/1.9; title 14px (w700 unread / w500 read); sub 12px `t.mute`; 8px dot (`t.accText` unread, transparent read).
    | Title | Sub | Icon/tone | Link | Unread |
    |---|---|---|---|---|
-   | Cell over-temperature at Porter1 · C1 Bay 4 | 3 min ago · WO-1042 raised | temp/bad | Bay control | yes |
-   | Porter5 went offline | 12 min ago | signal/mute | Station detail | yes |
-   | TR-218 is on its way to Porter3 | 40 min ago · 4 packs | truck/info | Inventory | yes |
-   | WO-1037 resolved at Porter3 | Yesterday | check/ok | Alerts | no |
+   | Cell over-temperature at Station1 · C1 Bay 4 | 3 min ago · WO-1042 raised | temp/bad | Bay control | yes |
+   | Station5 went offline | 12 min ago | signal/mute | Station detail | yes |
+   | TR-218 is on its way to Station3 | 40 min ago · 4 packs | truck/info | Inventory | yes |
+   | WO-1037 resolved at Station3 | Yesterday | check/ok | Alerts | no |
 7. **Sign out** (`fu d5`): centred link 220×64 r18 `t.surf` 1px `t.line`, text `t.bad` 15px w700, `I.logout` 18/1.9 "Sign out" → Sign in.
 
 ### 3.13 13 Work order detail — `WorkOrderDetail.dc.html`
@@ -570,7 +570,7 @@ Step-driven; full per-step table in §4.2. Scroll body padding `54 20 130`, gap 
    - Row gap 12: tile 48 r16 tone (icon 24/1.9; `pulse` with `--p` = fg when action is needed: steps A3 and A10); column: headline 18px bold; subline 13px `t.hMute`.
    - **9-segment progress**: grid 9 cols gap 3, height 6 radius 3. Segment i: i < mi → `t.hRing`; i = mi → `t.hAcc`; else `t.hTint`. Reopened: 0–6 `t.hRing`, 7 `t.bad`, 8 `t.hTint`. Aria "Step <mi+1> of 9".
    - Labels row space-between 11px w600 `t.hMute`: "Reported" … "Confirmed".
-3. **Bay row** (`fu d1`, link → Bay control): padding 12 14 r18 `t.surf` 1px `t.line` row gap 12: tile 44 r14 (`t.badBg`/`t.bad`, or `t.chip`/`t.accText` at A13) `I.cabinet` 22/1.9; "Porter1 · C1 · Bay 4" 15px bold; "PK-127 · <bayState>" 12px `t.mute`; trailing `I.chevron` 18/2.2.
+3. **Bay row** (`fu d1`, link → Bay control): padding 12 14 r18 `t.surf` 1px `t.line` row gap 12: tile 44 r14 (`t.badBg`/`t.bad`, or `t.chip`/`t.accText` at A13) `I.cabinet` 22/1.9; "Station1 · C1 · Bay 4" 15px bold; "PK-127 · <bayState>" 12px `t.mute`; trailing `I.chevron` 18/2.2.
 4. **Question banner** (A3 only; role status): padding 14 r20 bg `t.warnBg` column gap 10: avatar 34 `t.surf` "VK" 12px w800; "Vikram asks · 09:14" 14px bold; "“Is the cabinet fan running?”" 13px. Primary compact (44h r14 14px) `I.msg` 16/2.2 "Reply to Vikram" → Messages.
 5. **Door request banner** (A10 only): padding 14 r20 bg `t.chip`: avatar 34 `t.acc` "RN"; "Riya asks · 09:33"; "“Please open the C1 · Bay 4 door.”"; primary `I.latch` "Open the door" → BayControlA10.
 6. **Engineer card** (A6 onward; `fu d2`): padding 14 r20 `t.surf` 1px `t.line` column gap 12. Row gap 12: avatar 44 `t.acc` "RN" 14px w800; "Riya Nair · Engineer" 15px bold; sub 12px `t.mute`; tag padding 4 8 r8 11px w700 nowrap tone. 2-col grid gap 8 of buttons 42h r12 bg `t.surf2` 13px w700 icon 15/1.9: `I.phone` "Call" (`tel:+919847020002`), `I.msg` "Message" → Messages.
@@ -584,7 +584,7 @@ Step-driven; full per-step table in §4.2. Scroll body padding `54 20 130`, gap 
 
 ### 3.14 14 Messages (thread) — `Thread.dc.html`
 Not scroll-root: column with fixed header, scrolling message list, fixed composer.
-1. **Header**: padding 54 20 12, bottom border `t.line`, bg `t.bg`, row gap 12: Back → Work order detail (aria "Back to the work order"); column: "WO-1042 · Porter1 C1 B4" 16px bold; "Vikram · Riya · you" 12px `t.mute`; overlapping avatars (30 circles, 2px `t.bg` border, 10px w800): "VK" (`t.surf2`) and "RN" (`t.acc`, margin-left −8).
+1. **Header**: padding 54 20 12, bottom border `t.line`, bg `t.bg`, row gap 12: Back → Work order detail (aria "Back to the work order"); column: "WO-1042 · Station1 C1 B4" 16px bold; "Vikram · Riya · you" 12px `t.mute`; overlapping avatars (30 circles, 2px `t.bg` border, 10px w800): "VK" (`t.surf2`) and "RN" (`t.acc`, margin-left −8).
 2. **Message list**: flex 1, scroll, padding 16 20, column gap 12. Three message kinds:
    - **System pill**: centred, padding 5 10 r999 `t.surf2`, 11px w700 `t.mute`, icon 12/2.4, text "<text> · <time>".
    - **Them** (left, max-width 86%): row gap 8 aligned bottom: avatar 28 (VK `t.surf2`/`t.text`; RN `t.acc`/`#0A0C0F`) 10px w800; column gap 4: "<Name> · <time>" 11px w700 `t.mute`; bubble padding 10 12, radius **16 16 16 4**, `t.surf`, 1px `t.line`, 14px lh 1.4; optional photo 160×106 r12 (mock SVG: dark bg `#2A2F37`, `#3A414C` panel, fan circle/cross `#C9CED3`, red bar `#FF7A6B`).
@@ -617,16 +617,16 @@ Scroll body padding `54 20 40`, gap 14. No bottom nav. State: filter `f` (all|wo
    - Data (kind · title · sub · time · icon · tone · link · unread):
      | Kind | Title | Sub | Time | Icon | Tone | Link | Unread |
      |---|---|---|---|---|---|---|---|
-     | wo | WO-1042 closed · please confirm | Vikram · Porter1 C1 B4 | 10:20 | shield | ok | WorkOrderA12 | yes |
+     | wo | WO-1042 closed · please confirm | Vikram · Station1 C1 B4 | 10:20 | shield | ok | WorkOrderA12 | yes |
      | wo | Riya resolved WO-1042 | Fan replaced · waiting for Vikram | 10:05 | check | ok | WorkOrderA11 | yes |
-     | wo | Riya is at Porter1 | She may ask you to open a door | 09:31 | pin | info | WorkOrderA9 | no |
+     | wo | Riya is at Station1 | She may ask you to open a door | 09:31 | pin | info | WorkOrderA9 | no |
      | wo | Riya is on the way · ETA 6 min | WO-1042 | 09:23 | nav | info | WorkOrderA8 | no |
      | wo | WO-1042 created | High · due 13:18 | 09:18 | wo | info | WorkOrderA5 | no |
      | wo | Vikram asked a question | “Is the cabinet fan running?” | 09:14 | msg | warn | Thread | no |
-     | wo | Issue sent to Vikram | Porter1 · C1 · Bay 4 · bay locked | 09:12 | wo | info | WorkOrderA2 | no |
-     | alert | Cell over-temperature at Porter1 | C1 · Bay 4 · 61 °C · not reported yet | 09:11 | temp | bad | BayControlA1 | no |
-     | alert | WO-1039 is overdue | Door lock · Porter1 C2 B6 | 08:00 | clock | bad | Alerts | no |
-     | alert | Porter5 went offline | No heartbeat since 07:18 | 07:18 | signal | mute | Stations | no |
+     | wo | Issue sent to Vikram | Station1 · C1 · Bay 4 · bay locked | 09:12 | wo | info | WorkOrderA2 | no |
+     | alert | Cell over-temperature at Station1 | C1 · Bay 4 · 61 °C · not reported yet | 09:11 | temp | bad | BayControlA1 | no |
+     | alert | WO-1039 is overdue | Door lock · Station1 C2 B6 | 08:00 | clock | bad | Alerts | no |
+     | alert | Station5 went offline | No heartbeat since 07:18 | 07:18 | signal | mute | Stations | no |
    - In the real app each WO notification deep-links to Work order detail for WO-1042 (the A-numbered board just indicates which state it opens in).
    - Inconsistency to resolve: the Stations bell badge shows "3" while this screen shows "2 unread" and Account shows "3 unread" (different item sets). Use a single unread count from the backend.
 
@@ -634,18 +634,18 @@ Scroll body padding `54 20 40`, gap 14. No bottom nav. State: filter `f` (all|wo
 
 ## 4. Workflow A — "Station Manager (Sneha)" story
 
-### 4.1 Full story timeline (Mon 30 Nov, Porter1 · MG Road, Cabinet C1 · Bay 4, pack PK-127 Exicom)
+### 4.1 Full story timeline (Mon 30 Nov, Station1 · MG Road, Cabinet C1 · Bay 4, pack PK-127 Exicom)
 | Step | Time | Actor (device) | What happens | Sneha's screen |
 |---|---|---|---|---|
-| A1 | 09:11 | Controller | BMS raises **BMS_E12 Cell over-temperature**, 61 °C on PK-127. Notification "Cell over-temperature at Porter1". | BayControl A1: fault card "Since 09:11 · not reported yet" + "Report this fault" |
-| A2 | 09:12 | Sneha | Files New work order: Porter1 · Bay · C1 · Bay 4 · "Cell over-temp" · High · photo attached. **Bay locks immediately.** Issue sent to Vikram (Service Manager). | ReportFault → success overlay; WorkOrderDetail A2 "Issue sent" |
+| A1 | 09:11 | Controller | BMS raises **BMS_E12 Cell over-temperature**, 61 °C on PK-127. Notification "Cell over-temperature at Station1". | BayControl A1: fault card "Since 09:11 · not reported yet" + "Report this fault" |
+| A2 | 09:12 | Sneha | Files New work order: Station1 · Bay · C1 · Bay 4 · "Cell over-temp" · High · photo attached. **Bay locks immediately.** Issue sent to Vikram (Service Manager). | ReportFault → success overlay; WorkOrderDetail A2 "Issue sent" |
 | A3 | 09:14 | Vikram (Service app) | Reviews the issue, asks: "Is the cabinet fan running?" | WorkOrderDetail A3 "Question from Vikram · Needs reply" |
 | A4 | 09:16 | Sneha | Replies "Fan is silent. Photo attached." with photo (bay-4-fan.jpg). | Thread (step A3 base, send) |
 | A5 | 09:18 | Vikram | Creates **WO-1042**, priority High, due 13:18 (4 h). | WorkOrderDetail A5 "WO-1042 created · New" |
 | A6 | 09:20 | Vikram | Assigns to **Riya Nair** (engineer). | WorkOrderDetail A6 "Assigned" |
 | A7 | 09:21 | Riya (Service app) | Accepts: "Accepted. Leaving Kaloor depot now." | A7 "Accepted" |
 | A8 | 09:23 | Riya | En route, ETA 6 min, 1.2 km away. | A8 "En route"; BayControl A8 |
-| A9 | 09:31 | Riya | Arrives at Porter1. | A9 "On site" |
+| A9 | 09:31 | Riya | Arrives at Station1. | A9 "On site" |
 | A10 | 09:33–09:34 | Riya → Sneha | Riya asks "please open the door"; Sneha sends **Open door** command; controller acknowledges; Sneha messages "Opened." | A10 "Repairing" banner; BayControl A10 door card |
 | A11 | 10:05 | Riya | Resolves: fan replaced (Fan 92 mm ×1), 3 photos, 10-min charge test passed. Fixed in 32 min. | A11 "Resolved" |
 | A12 | 10:20 | Vikram | Runs **4 safety checks** and **closes** WO-1042; asks Sneha to confirm Bay 4 works. | A12 "Closed by Vikram" + Confirm / Not fixed |
@@ -657,14 +657,14 @@ Index helpers: `at` = position in `[A2..A13]` (A2=0 … A13=11). `mi` (progress 
 
 | Step | ID line | Chip (tone) | Hero icon | Headline | Subline | Pulse | Banners | Engineer card (sub · tag · tone) | Msgs | Bay row sub | Bottom bar |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| A2 | Issue · Porter1 · sent 09:12 | Sent (info) | wo | Issue sent | Waiting for Vikram to review · 09:12 | – | – | hidden | 0 | locked for riders | "Back to alerts" (bell) → Alerts |
-| A3 | Issue · Porter1 · sent 09:12 | Needs reply (warn) | msg | Question from Vikram | Reply so he can create the work order | yes | Vikram question + "Reply to Vikram" | hidden | 2 | locked for riders | "Back to alerts" → Alerts |
-| A4 | Issue · Porter1 · sent 09:12 | Reviewing (info) | msg | Reply sent | Vikram is creating the work order | – | – | hidden | 2 | locked for riders | "Open messages" (msg) → Thread |
-| A5 | WO-1042 · Porter1 · High | New (info) | wo | WO-1042 created | High · due 13:18 · finding an engineer | – | – | hidden | 4 | locked for riders | "Open messages" → Thread |
-| A6 | WO-1042 · Porter1 · High | Assigned (info) | user | Riya Nair assigned | Waiting for her to accept | – | – | Assigned 09:20 · not accepted yet · Assigned · info | 4 | locked for riders | "Message Riya" (msg) → Thread |
+| A2 | Issue · Station1 · sent 09:12 | Sent (info) | wo | Issue sent | Waiting for Vikram to review · 09:12 | – | – | hidden | 0 | locked for riders | "Back to alerts" (bell) → Alerts |
+| A3 | Issue · Station1 · sent 09:12 | Needs reply (warn) | msg | Question from Vikram | Reply so he can create the work order | yes | Vikram question + "Reply to Vikram" | hidden | 2 | locked for riders | "Back to alerts" → Alerts |
+| A4 | Issue · Station1 · sent 09:12 | Reviewing (info) | msg | Reply sent | Vikram is creating the work order | – | – | hidden | 2 | locked for riders | "Open messages" (msg) → Thread |
+| A5 | WO-1042 · Station1 · High | New (info) | wo | WO-1042 created | High · due 13:18 · finding an engineer | – | – | hidden | 4 | locked for riders | "Open messages" → Thread |
+| A6 | WO-1042 · Station1 · High | Assigned (info) | user | Riya Nair assigned | Waiting for her to accept | – | – | Assigned 09:20 · not accepted yet · Assigned · info | 4 | locked for riders | "Message Riya" (msg) → Thread |
 | A7 | 〃 | Accepted (info) | check | Riya accepted | 09:21 · getting ready to travel | – | – | Accepted 09:21 · Accepted · info | 4 | locked for riders | "Message Riya" → Thread |
-| A8 | 〃 | En route (info) | nav | Riya is on the way | ETA 6 min · 1.2 km from Porter1 | – | – | 1.2 km away · ETA 6 min · En route · info | 4 | locked for riders | "View the bay" (cabinet) → BayControl |
-| A9 | 〃 | On site (info) | pin | Riya is at Porter1 | Arrived 09:31 | – | – | At Porter1 since 09:31 · On site · info | 4 | locked for riders | "View the bay" → BayControl |
+| A8 | 〃 | En route (info) | nav | Riya is on the way | ETA 6 min · 1.2 km from Station1 | – | – | 1.2 km away · ETA 6 min · En route · info | 4 | locked for riders | "View the bay" (cabinet) → BayControl |
+| A9 | 〃 | On site (info) | pin | Riya is at Station1 | Arrived 09:31 | – | – | At Station1 since 09:31 · On site · info | 4 | locked for riders | "View the bay" → BayControl |
 | A10 | 〃 | Repairing (warn) | wrench | Riya is repairing | She needs the bay door open | yes | Riya door request + "Open the door" | Working on Bay 4 · Repairing · warn | 4 | locked for riders | "Open the door" (latch) → BayControlA10 |
 | A11 | 〃 | Resolved (ok) | check | Resolved by Riya | Fan replaced · Vikram is checking it | – | – | Fixed in 32 min · Resolved · ok | 4 | locked for riders | "Open messages" → Thread |
 | A12 | 〃 | Closed (ok) | shield | Closed by Vikram | Please confirm Bay 4 works | – | – | Fixed in 32 min · Done · ok | 4 | closed · still locked until you confirm | **Not fixed** + **Confirm resolution** |
@@ -682,7 +682,7 @@ Timeline master list (shown newest-first, includes entries up to and including t
 | A6 | Assigned to Riya Nair | 09:20 · Vikram | user | info |
 | A7 | Riya accepted | 09:21 | check | info |
 | A8 | Riya on the way · ETA 6 min | 09:23 | nav | info |
-| A9 | Riya arrived at Porter1 | 09:31 | pin | info |
+| A9 | Riya arrived at Station1 | 09:31 | pin | info |
 | A10 | Riya asked you to open the door · opened | 09:33 · command acknowledged | latch | ok |
 | A11 | Resolved · fan replaced | 10:05 · Fan 92 mm ×1 · 3 photos | wrench | ok |
 | A12 | Closed after 4 safety checks | 10:20 · Vikram | shield | ok |
@@ -704,7 +704,7 @@ Bay lock state across the story: unlocked/faulted at A1 → **locked out** from 
 - A13: 12-entry full conversation (§3.14).
 
 ### 4.5 ReportFault (A2 board)
-Default form already filled for the story (Porter1, Bay, C1, Bay 4, Cell over-temp, High); user adds photo/note → "Submit and lock bay" → success overlay "C1 · Bay 4 is locked" → "Track this issue" (WorkOrder A2).
+Default form already filled for the story (Station1, Bay, C1, Bay 4, Cell over-temp, High); user adds photo/note → "Submit and lock bay" → success overlay "C1 · Bay 4 is locked" → "Track this issue" (WorkOrder A2).
 
 ---
 
@@ -717,10 +717,10 @@ Default form already filled for the story (Porter1, Bay, C1, Bay 4, Cell over-te
 - Auth: phone number or customer ID → OTP (4 digits).
 
 ### Station
-`Station { id/name ('Porter1'), area ('MG Road · Ernakulam'), online: bool, lastHeartbeat ('4 s ago' / 'last seen 12 min ago'), mode: online|maintenance|offline, cabinets: [Cabinet], chargers: [Charger], kpis {ready, charging, faulted, swapsToday} }`
+`Station { id/name ('Station1'), area ('MG Road · Ernakulam'), online: bool, lastHeartbeat ('4 s ago' / 'last seen 12 min ago'), mode: online|maintenance|offline, cabinets: [Cabinet], chargers: [Charger], kpis {ready, charging, faulted, swapsToday} }`
 - Summary status labels: "2 faults" (bad), "Healthy" (ok), "Low stock" (warn), "Offline" (mute). Inventory variants: "Low stock · 2 ready", "Healthy", "Offline · last known".
 - Station commands: Put into maintenance, End maintenance, Take offline, Bring online.
-- Stations: Porter1 (MG Road · Ernakulam), Porter2 (Kaloor Hub), Porter3 (Vyttila Hub), Porter5 (Aluva, offline).
+- Stations: Station1 (MG Road · Ernakulam), Station2 (Kaloor Hub), Station3 (Vyttila Hub), Station5 (Aluva, offline).
 - Fleet KPIs: Ready 31, Charging 13, Faulted 2, Swaps today 214.
 
 ### Cabinet / Bay
@@ -760,7 +760,7 @@ Default form already filled for the story (Porter1, Bay, C1, Bay 4, Cell over-te
 - Progress: list cards use "Step N of 8"; detail uses a 9-segment bar from Reported to Confirmed. Approximate mapping for list: Assigned/En route 4, Escalated 5, Resolved 7, Closed 8.
 - Closing requires Service Manager's **4 safety checks**; then the Station Manager **confirms resolution** or reports **Not fixed** (reasons: "Still overheating", "Door won’t close", "Something else") which reopens it.
 - Other WO fault titles (shared `F` map vocabulary): Cell over-temperature, Door lock fault, Door lock won’t release, Door lock cycles slowly, Comms loss (on bay), Charger no output, Pack not detected, Fan failure, Fan noise / high cabinet temp, Loose (DC) connector, Firmware bug / BMS reboot loop, Worn latch, Power supply, Water ingress, Other, Quarterly cabinet check.
-- Mock WOs: WO-1042 (En route, High, Riya Nair), WO-1039 (Escalated, Medium, Anil Kumar), WO-1037 (Resolved, Low, Joseph Mathew, Porter3 · Charger 1), WO-1031 (Closed, Medium, Anil Kumar, Porter1 · C2, Fan failure).
+- Mock WOs: WO-1042 (En route, High, Riya Nair), WO-1039 (Escalated, Medium, Anil Kumar), WO-1037 (Resolved, Low, Joseph Mathew, Station3 · Charger 1), WO-1031 (Closed, Medium, Anil Kumar, Station1 · C2, Fan failure).
 
 ### Message thread
 `Thread { workOrderId, participants [Vikram, Riya, you], messages[] }`, `Message { kind: system|user, sender, time, text, photo?, receipt: Delivered|Read }`. System messages mirror WO events (issue reported, WO created, assigned, door opened, closed).
@@ -771,7 +771,7 @@ Default form already filled for the story (Porter1, Bay, C1, Bay 4, Cell over-te
 - Once approved it is tracked as a **Transfer** `TR-218`: `{ id, qty, toStation, stage, timeline: [requested by You @…, approved by Inventory Manager @…, on the way: Van KL-07-T-118 ETA…, received/confirmed n of n @…], packs [PK-301…] }`.
 - Status/stage enum: **Requested → Approved → On the way → Received**.
 - Receiving: Station Manager scans/ticks each pack ("TR-218 · tick each pack", "2 of 4"), can "Report missing"; completion text "You confirmed 6 of 6".
-- Notification types for inventory: "TR-218 is on its way to Porter3", low stock, transfers arriving (pref toggles).
+- Notification types for inventory: "TR-218 is on its way to Station3", low stock, transfers arriving (pref toggles).
 
 ### Notification
 `Notification { kind: wo|alert|inv, title, sub, time, icon, tone, deepLink, unread }`. Preferences: Bay and charger faults, Station offline, Low stock, Transfers arriving.
@@ -785,8 +785,8 @@ Realtime link state: **Live · connected** / **Reconnecting…** ("Checking ever
 1. BayControl does not return `stateLabel, sBg, sFg, soc, temp, tempC, tempPos`; derive from `M` (see §3.5).
 2. Alerts "Track work order" for WO-1039 links to BayControl; should open Work order detail.
 3. Unread counts differ (Stations badge 3, Notifications 2, Account 3).
-4. Stations Porter1 bay strip codes don't exactly match StationDetail bay data (e.g. C1 Bay 5 Reserved shown as ready). Use real bay states.
-5. Inventory "empty bays" for Porter2 = 1 while stock shows 0 empty.
+4. Stations Station1 bay strip codes don't exactly match StationDetail bay data (e.g. C1 Bay 5 Reserved shown as ready). Use real bay states.
+5. Inventory "empty bays" for Station2 = 1 while stock shows 0 empty.
 6. ReportFault bay picker shows the same levels for C1 and C2.
 7. "Filled in for you · mock mode" chip and "Mock: acknowledged/failed" buttons are prototype-only.
 8. Work-order list cards in Alerts are not tappable in the mock.

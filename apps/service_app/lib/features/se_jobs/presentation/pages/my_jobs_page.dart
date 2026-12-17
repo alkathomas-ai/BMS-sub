@@ -323,7 +323,7 @@ class _StatusHero extends StatelessWidget {
               children: [
                 const TextSpan(text: 'Reports to '),
                 TextSpan(text: 'Vikram', style: SvcText.strong(13, t.hText)),
-                const TextSpan(text: ' · Kochi region\nStations Porter1 – Porter5'),
+                const TextSpan(text: ' · Kochi region\nStations Station1 – Station5'),
               ],
             ),
             style: SvcText.s(13, color: t.hSub, height: 1.45),

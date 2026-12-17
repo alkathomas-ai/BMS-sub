@@ -6,8 +6,8 @@ WorkOrder _wo(WorkOrderStatus s, {bool doorOpened = false}) => WorkOrder(
   id: 'WO-1',
   title: 't',
   asset: const AssetRef(
-    stationId: 'porter1',
-    stationName: 'Porter1',
+    stationId: 'station1',
+    stationName: 'Station1',
     kind: AssetKind.bay,
     cabinetId: 'C1',
     bayNumber: 4,

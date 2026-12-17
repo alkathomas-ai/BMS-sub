@@ -10,7 +10,7 @@ People: **Sneha Pillai** (Station Manager, GreenMile Fleet), **Vikram Krishnan**
 (Service Manager, Kochi) and **Riya Nair** (Service Engineer). Escalations go
 to **Kiran Das** (Super Admin, web).
 
-The fault: **BMS_E12** cell over-temperature on **Porter1 · C1 · Bay 4**, pack
+The fault: **BMS_E12** cell over-temperature on **Station1 · C1 · Bay 4**, pack
 **PK-127**, 61 °C.
 
 | Step | Who / app | What happens | State after |

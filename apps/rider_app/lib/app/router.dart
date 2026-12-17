@@ -17,9 +17,17 @@ import '../features/activity/presentation/pages/activity_page.dart';
 import '../features/auth/presentation/pages/sign_in_page.dart';
 import '../features/auth/presentation/pages/splash_page.dart';
 import '../features/auth/presentation/pages/welcome_page.dart';
-import '../features/charging/domain/charging_repository.dart';
-import '../features/charging/presentation/cubit/charging_cubit.dart';
-import '../features/charging/presentation/pages/charging_page.dart';
+import '../features/charging/presentation/pages/charge_find_page.dart';
+import '../features/charging/presentation/pages/charge_here_page.dart';
+import '../features/charging/presentation/pages/charge_how_page.dart';
+import '../features/charging/presentation/pages/charge_nav_page.dart';
+import '../features/charging/presentation/pages/charge_pay_page.dart';
+import '../features/charging/presentation/pages/charge_plug_page.dart';
+import '../features/charging/presentation/pages/charge_receipt_page.dart';
+import '../features/charging/presentation/pages/charge_scan_page.dart';
+import '../features/charging/presentation/pages/charge_session_page.dart';
+import '../features/charging/presentation/pages/charge_unplug_page.dart';
+import '../features/charging/presentation/widgets/charge_flow_scope.dart';
 import '../features/home/presentation/cubit/home_cubit.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/reservation/presentation/cubit/reservation_cubit.dart';
@@ -164,13 +172,6 @@ GoRouter buildRouter(GetIt g, {String? initialLocation}) {
         ),
       ),
       GoRoute(
-        path: Routes.chargingPattern,
-        builder: (_, state) => BlocProvider(
-          create: (_) => ChargingCubit(g<ChargingRepository>(), stationId: state.pathParameters['stationId']!)..start(),
-          child: const ChargingPage(),
-        ),
-      ),
-      GoRoute(
         path: Routes.account,
         builder: (_, _) => BlocProvider(
           create: (_) => AccountCubit(g<RiderProfileRepository>())..load(),
@@ -195,6 +196,26 @@ GoRouter buildRouter(GetIt g, {String? initialLocation}) {
           GoRoute(path: Routes.swapPickup, builder: (_, _) => const SwapPickupPage()),
           GoRoute(path: Routes.swapFit, builder: (_, _) => const SwapFitPage()),
           GoRoute(path: Routes.swapReceipt, builder: (_, _) => const SwapReceiptPage()),
+        ],
+      ),
+      ShellRoute(
+        builder: (context, state, child) => ChargeFlowScope(
+          getIt: g,
+          stationId: state.uri.queryParameters['station'],
+          from: state.uri.queryParameters['from'],
+          child: child,
+        ),
+        routes: [
+          GoRoute(path: Routes.charge, builder: (_, _) => const ChargeFindPage()),
+          GoRoute(path: Routes.chargeHere, builder: (_, _) => const ChargeHerePage()),
+          GoRoute(path: Routes.chargeNav, builder: (_, _) => const ChargeNavPage()),
+          GoRoute(path: Routes.chargeHow, builder: (_, _) => const ChargeHowPage()),
+          GoRoute(path: Routes.chargeScan, builder: (_, _) => const ChargeScanPage()),
+          GoRoute(path: Routes.chargePlug, builder: (_, _) => const ChargePlugPage()),
+          GoRoute(path: Routes.chargeSession, builder: (_, _) => const ChargeSessionPage()),
+          GoRoute(path: Routes.chargeUnplug, builder: (_, _) => const ChargeUnplugPage()),
+          GoRoute(path: Routes.chargePay, builder: (_, _) => const ChargePayPage()),
+          GoRoute(path: Routes.chargeReceipt, builder: (_, _) => const ChargeReceiptPage()),
         ],
       ),
     ],

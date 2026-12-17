@@ -24,7 +24,7 @@ const siteChecks = [
   'Network signal for telemetry',
 ];
 
-/// SE 08 Site visit · Porter7 (job SV-0412).
+/// SE 08 Site visit · Station7 (job SV-0412).
 class SiteVisitPage extends StatelessWidget {
   const SiteVisitPage({super.key});
 

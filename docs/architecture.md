@@ -88,7 +88,7 @@ its own backend, seeded at the point of the story where that app starts.
 
 | App | Seed | Director plays |
 |---|---|---|
-| Station Manager | `beforeReport`: BMS_E12 alarm live on Porter1 · C1 · Bay 4 | Vikram (asks, converts, assigns, closes), Riya (accepts, travels, opens the bay door on site, repairs, resolves), Inventory Manager |
+| Station Manager | `beforeReport`: BMS_E12 alarm live on Station1 · C1 · Bay 4 | Vikram (asks, converts, assigns, closes), Riya (accepts, travels, opens the bay door on site, repairs, resolves), Inventory Manager |
 | Service | `issueReported`: IS-0042 waiting for triage | Sneha (answers, confirms fixes), engineers other than Riya, Inventory Manager |
 | Rider | Own rider fixtures | — |
 

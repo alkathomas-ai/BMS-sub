@@ -16,11 +16,29 @@ abstract final class Routes {
   static const account = '/account';
   static const stationPattern = '/station/:id';
   static const reservePattern = '/reserve/:stationId';
-  static const chargingPattern = '/charging/:stationId';
 
   static String station(String id) => '/station/$id';
   static String reserve(String stationId) => '/reserve/$stationId';
-  static String charging(String stationId) => '/charging/$stationId';
+
+  // Charge flow (13a → 13i).
+  static const charge = '/charge';
+  static const chargeHere = '/charge/here';
+  static const chargeNav = '/charge/nav';
+  static const chargeHow = '/charge/how';
+  static const chargeScan = '/charge/scan';
+  static const chargePlug = '/charge/plug';
+  static const chargeSession = '/charge/session';
+  static const chargeUnplug = '/charge/unplug';
+  static const chargePay = '/charge/pay';
+  static const chargeReceipt = '/charge/receipt';
+
+  /// Entry into the charge flow: "Chargers near you" (13a), or "Charge here
+  /// now" (13a2) when the rider is at [stationId]. [from] is where leaving
+  /// the flow returns to.
+  static String chargeStart({String? stationId, String? from}) {
+    final query = {'station': ?stationId, 'from': ?from};
+    return Uri(path: stationId == null ? charge : chargeHere, queryParameters: query.isEmpty ? null : query).toString();
+  }
 
   // Swap flow (07a → 07i).
   static const swap = '/swap';

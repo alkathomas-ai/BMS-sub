@@ -47,11 +47,11 @@ void main() {
   test('MQTT client maps topics, decodes telemetry and wildcard-matches', () async {
     final t = FakeTransport();
     final client = MqttRealtimeClient(t, policy: const ReconnectPolicy(initial: Duration(milliseconds: 1), jitter: 0));
-    final events = client.subscribe(RealtimeTopic.stationTelemetry('porter1'));
+    final events = client.subscribe(RealtimeTopic.stationTelemetry('station1'));
     await client.connect();
-    expect(t.subscribed, contains('bms/porter1/+/+/telemetry'));
+    expect(t.subscribed, contains('bms/station1/+/+/telemetry'));
     final next = events.first;
-    t.push('bms/porter1/C1/4/telemetry', {
+    t.push('bms/station1/C1/4/telemetry', {
       'packId': 'PK-127',
       'at': DateTime(2026, 11, 30, 9, 11).toIso8601String(),
       'soc': 72,

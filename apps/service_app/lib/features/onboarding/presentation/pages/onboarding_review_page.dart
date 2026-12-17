@@ -16,7 +16,7 @@ import '../../data/onboarding_repository.dart';
 import '../cubit/onboarding_cubit.dart';
 import '../widgets/onboarding_tracker.dart';
 
-/// SM 05 Station onboarding review (Porter7). Shows the live request at any
+/// SM 05 Station onboarding review (Station7). Shows the live request at any
 /// stage; the Approve / Reject actions only at "Site report · your review".
 class OnboardingReviewPage extends StatelessWidget {
   const OnboardingReviewPage({super.key});

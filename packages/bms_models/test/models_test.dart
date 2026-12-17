@@ -2,11 +2,11 @@ import 'package:bms_models/bms_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const asset = AssetRef(stationId: 'porter1', stationName: 'Porter1', kind: AssetKind.bay, cabinetId: 'C1', bayNumber: 4);
+  const asset = AssetRef(stationId: 'station1', stationName: 'Station1', kind: AssetKind.bay, cabinetId: 'C1', bayNumber: 4);
 
   test('AssetRef labels match the designs', () {
     expect(asset.shortLabel, 'C1 · Bay 4');
-    expect(asset.label, 'Porter1 · C1 · Bay 4');
+    expect(asset.label, 'Station1 · C1 · Bay 4');
   });
 
   test('WorkOrder JSON round-trip keeps nested data', () {

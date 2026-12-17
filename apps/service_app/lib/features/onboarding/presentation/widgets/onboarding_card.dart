@@ -29,7 +29,7 @@ String onboardingCaption(OnboardingRequest r) {
   return 'Step ${r.stage.step} of 8 · $what';
 }
 
-/// SM Home onboarding card ("New station · Porter7") with an 8-segment bar.
+/// SM Home onboarding card ("New station · Station7") with an 8-segment bar.
 class OnboardingHomeCard extends StatelessWidget {
   const OnboardingHomeCard({super.key});
 

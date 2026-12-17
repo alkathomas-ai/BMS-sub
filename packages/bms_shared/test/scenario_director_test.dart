@@ -11,8 +11,8 @@ Future<void> _settle() async {
 
 void main() {
   const bay4 = AssetRef(
-    stationId: 'porter1',
-    stationName: 'Porter1',
+    stationId: 'station1',
+    stationName: 'Station1',
     kind: AssetKind.bay,
     cabinetId: 'C1',
     bayNumber: 4,
@@ -38,7 +38,7 @@ void main() {
     expect(notes.map((n) => n.title), contains('C1 · Bay 4 door opened by Riya'));
 
     await b.confirmResolution('WO-1042');
-    expect(b.station('porter1')!.bay('C1', 4)!.lockedOut, isFalse);
+    expect(b.station('station1')!.bay('C1', 4)!.lockedOut, isFalse);
     await d.stop();
     await b.dispose();
   });
@@ -71,7 +71,7 @@ void main() {
     expect(
       b.workOrder('WO-1047')!.status,
       WorkOrderStatus.closed,
-      reason: 'Porter12 is not Sneha’s, so nobody confirms',
+      reason: 'Station12 is not Sneha’s, so nobody confirms',
     );
     await d.stop();
     await b.dispose();

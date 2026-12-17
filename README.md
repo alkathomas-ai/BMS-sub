@@ -34,7 +34,7 @@ flutter run --flavor dev --dart-define-from-file=../../config/env/dev.json
 ```
 
 * Sign in as **Sneha Pillai** with `98470 10000` and code `1234`.
-* Open the *Cell over-temperature* alert on Porter1 · C1 · Bay 4 and report it.
+* Open the *Cell over-temperature* alert on Station1 · C1 · Bay 4 and report it.
 * The simulated Service Manager and engineer take it from there.
 
 See [`docs/setup_guide.md`](docs/setup_guide.md) for every app, the demo

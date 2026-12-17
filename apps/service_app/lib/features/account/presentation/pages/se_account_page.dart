@@ -114,7 +114,7 @@ class _SeAccountView extends StatelessWidget {
               child: Column(
                 children: [
                   const SvcKvRow(divider: false, label: 'Reports to', value: 'Vikram'),
-                  const SvcKvRow(label: 'Stations', value: 'Porter1 – Porter5'),
+                  const SvcKvRow(label: 'Stations', value: 'Station1 – Station5'),
                   SvcKvRow(label: 'Base', value: me?.base ?? 'Kaloor depot'),
                   const SvcKvRow(label: 'Shift', value: '08:00 – 17:00, Mon – Sat'),
                 ],

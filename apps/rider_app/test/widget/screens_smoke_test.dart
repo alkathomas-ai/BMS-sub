@@ -21,7 +21,8 @@ void main() {
     Routes.map: 'Kaloor Hub',
     Routes.station('kaloor-hub'): 'Battery bays',
     Routes.reserve('kaloor-hub'): 'Pack reserved',
-    Routes.charging('kaloor-hub'): 'Charging',
+    Routes.chargeStart(): 'Chargers near you',
+    Routes.chargeStart(stationId: 'kaloor-hub'): 'Charge here now',
     Routes.account: 'Account',
     Routes.swapStart('kaloor-hub'): 'Swap your battery',
   };

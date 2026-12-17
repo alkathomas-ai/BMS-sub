@@ -46,7 +46,7 @@ class SiteReport extends Equatable {
   List<Object?> get props => [checks, cabinets, batteries, chargers, photos, sentAt, engineerName];
 }
 
-/// Station onboarding request SR-0412 (Porter7 · Edappally).
+/// Station onboarding request SR-0412 (Station7 · Edappally).
 class OnboardingRequest extends Equatable {
   const OnboardingRequest({
     required this.id,
@@ -168,7 +168,7 @@ class InMemoryOnboardingRepository implements OnboardingRepository {
     final now = clock.now();
     _value = OnboardingRequest(
       id: 'SR-0412',
-      stationName: 'Porter7',
+      stationName: 'Station7',
       area: 'Edappally',
       location: 'NH 66 service road, Edappally',
       applicant: 'GreenMile Fleet',

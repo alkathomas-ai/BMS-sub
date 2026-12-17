@@ -1,5 +1,6 @@
 import 'package:bms_auth/bms_auth.dart';
 import 'package:bms_core/bms_core.dart';
+import 'package:bms_maps/bms_maps.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -55,6 +56,9 @@ Future<void> pumpRiderApp(WidgetTester tester, GetIt g, {String? initialLocation
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  // The native Google map can't run in widget tests: draw an empty box.
+  BmsMap.debugMapBuilder = (_) => const SizedBox.expand();
+  addTearDown(() => BmsMap.debugMapBuilder = null);
   await tester.pumpWidget(RiderApp(getIt: g, initialLocation: initialLocation));
   await settle(tester);
 }

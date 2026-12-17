@@ -92,4 +92,4 @@ into static instances with fontTools.
 * Use tokens. A hex colour in app code is a bug, except for app-level token extensions.
 * Use components before writing new ones. If two apps need the same composite, move it to `bms_widgets`.
 * Every data screen covers loading, empty, error-with-retry and (where the design shows it) offline.
-* Copy comes from the artifacts verbatim, including the middle-dot separators (`Porter1 · C1 · Bay 4`).
+* Copy comes from the artifacts verbatim, including the middle-dot separators (`Station1 · C1 · Bay 4`).

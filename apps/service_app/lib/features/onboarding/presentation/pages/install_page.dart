@@ -14,7 +14,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../../data/onboarding_repository.dart';
 import '../cubit/onboarding_cubit.dart';
 
-/// SE 09 Installation and handover · Porter7 (job IN-0412).
+/// SE 09 Installation and handover · Station7 (job IN-0412).
 class InstallPage extends StatelessWidget {
   const InstallPage({super.key});
 

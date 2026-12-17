@@ -28,7 +28,7 @@ class InspectState extends Equatable {
   const InspectState({
     this.packId = 'PK-127',
     this.make = 'Exicom',
-    this.where = 'Porter1 · C1 · Bay 4',
+    this.where = 'Station1 · C1 · Bay 4',
     this.soh = 89,
     this.metrics = defaultMetrics,
     this.fault = 'BMS_E12',

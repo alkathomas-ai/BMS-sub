@@ -9,10 +9,10 @@ Two roles share one app binary:
 
 Other people in the story:
 
-* **Sneha Pillai** (`SP`). Station Manager at Porter1 and later at Porter7. She uses the separate Station Manager app.
+* **Sneha Pillai** (`SP`). Station Manager at Station1 and later at Station7. She uses the separate Station Manager app.
 * **Kiran Das**. Super Admin, and also named as "Admin" in onboarding.
 * **Anil Kumar** (`AK`), **Joseph Mathew** (`JM`), **Sanjay P** (`SP`). The other engineers.
-* **Rahul**. Station host at Porter1.
+* **Rahul**. Station host at Station1.
 
 Conventions in this doc:
 
@@ -42,7 +42,7 @@ Conventions in this doc:
 | `WorkOrderHoldLight.dc.html` (wrapper → `WorkOrderLight stage="onhold"`) | SM 03c Work order · On hold | WO-1044 on hold: engineer can’t fix it and needs a part. Actions: Order part, Reassign, Escalate. |
 | `VerifyLight.dc.html` | SM 04 Verify and close · Light | Verify WO-1037 (Charger no output, Joseph): evidence, 4 safety checks, Approve and close / Reopen / Escalate (links only). |
 | `VerifyStoryLight.dc.html` | SM 04b Verify WO-1042 · Light | Story version for WO-1042 (Riya). Same idea with a richer interaction: icon checkboxes, Reopen sheet, Escalate sheet and three result overlays. |
-| `OnboardingLight.dc.html` | SM 05 Station onboarding review · Light | Porter7 onboarding at "Step 9 of 12": SM reviews the site report and stock verification, then Approve and send to Admin or Reject. |
+| `OnboardingLight.dc.html` | SM 05 Station onboarding review · Light | Station7 onboarding at "Step 9 of 12": SM reviews the site report and stock verification, then Approve and send to Admin or Reject. |
 | `OnbAssignLight.dc.html` | SM 05b Onboarding · assign engineer | Assign an engineer to the site inspection (`stage=site`, default) or to installation (`stage=install`). Shows an 8-stage tracker. |
 | `NewWorkOrderLight.dc.html` | SM 06 New work order · Light | Create a WO: station, asset (cabinet bay / AC charger), fault type, priority, optional assign, notes, lock-out warning. |
 | `CreatedLight.dc.html` | SM 06a Work order created · Light | Confirmation: "WO-1042 created · Bay 4 is locked out", cabinet bay map, Assign an engineer. |
@@ -64,8 +64,8 @@ Conventions in this doc:
 | `SEHistoryLight.dc.html` | SE 05 History · Light | 30-day stats, bar chart, past jobs. Tab **History**. |
 | `SEVanStockLight.dc.html` | (no title in canvas; dark sibling = "SE 06 Van stock (SHOW_VAN_STOCK)") | Van parts inventory and restock request. Only shown when the feature flag **SHOW_VAN_STOCK** is on. It adds a 4th tab **Van stock**. |
 | `SEAccountLight.dc.html` | SE 07 Account · Light | Profile, skills, details, notifications, Sign out. Tab **Account**. |
-| `SESiteVisitLight.dc.html` | SE 08 Site visit · Porter7 | Onboarding site inspection job SV-0412: site checks, feasible counts, photos, Submit site report. |
-| `SEInstallLight.dc.html` | SE 09 Installation and handover · Porter7 | Installation job IN-0412: install-and-test checklist, handover to Station Manager, Send login and app to Sneha. |
+| `SESiteVisitLight.dc.html` | SE 08 Site visit · Station7 | Onboarding site inspection job SV-0412: site checks, feasible counts, photos, Submit site report. |
+| `SEInstallLight.dc.html` | SE 09 Installation and handover · Station7 | Installation job IN-0412: install-and-test checklist, handover to Station Manager, Send login and app to Sneha. |
 
 ### 1.4 Boards in `canvas.json` that were NOT downloaded
 
@@ -189,7 +189,7 @@ All other screens are pushed full-screen with a back button and no nav bar.
   * WO-1044 → WorkOrderHoldLight
   * WO-1039 → WorkOrderLight
   * WO-1037 → VerifyLight
-* "New station · Porter7" → OnboardingLight.
+* "New station · Station7" → OnboardingLight.
 * "See team" and each engineer avatar → TeamLight.
 
 **SM Assign (`AssignLight`)**
@@ -463,11 +463,11 @@ Scroll padding `54 20 120`, gap 16. Nav: Home active. With `full=true`, height i
 
      | Station | Locked bays | Footer |
      |---|---|---|
-     | Porter1 | 3, 6 | 6 of 8 live |
-     | Porter12 | 2, 5 | 6 of 8 live |
-     | Porter2 | 1 | 7 of 8 live |
-     | Porter4 | 0 | 7 of 8 live |
-     | Porter27 | 4 | 7 of 8 live |
+     | Station1 | 3, 6 | 6 of 8 live |
+     | Station12 | 2, 5 | 6 of 8 live |
+     | Station2 | 1 | 7 of 8 live |
+     | Station4 | 0 | 7 of 8 live |
+     | Station27 | 4 | 7 of 8 live |
 
    * Final card "All 128 stations / Search and filter": dashed 1.5px `t.line2` border. 40×40 r13 `t.chip` tile with a 4-squares grid icon (`M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z`) in `t.accText`. Then a 10px spacer.
 4. **Needs you now** (gap 10). Header: overline "Needs you now" + link "All ›". Each row is a link card: padding 14, radius 22, `t.surf`, line, gap 12.
@@ -481,14 +481,14 @@ Scroll padding `54 20 120`, gap 16. Nav: Home active. With `full=true`, height i
 
    | ID | Status (tone) | Title | Where | Due (color) | Action (style) | Target |
    |---|---|---|---|---|---|---|
-   | WO-1042 | Unassigned (bad), urgent | Cell over-temperature | Porter1 · C1 B4 | 2 h 10 m (`t.warn`) | Assign (`t.acc`/#0A0C0F) | Assign |
-   | WO-1044 | On hold (warn) | Cell over-temperature | Porter3 · C2 B3 | Anil needs a part (`t.warn`) | Review (`t.surf2`/text) | WorkOrderHold |
-   | WO-1039 | Escalated (bad) | Door lock won’t release | Porter1 · C2 B6 | 1 h overdue (`t.bad`) | Open | WorkOrder |
-   | WO-1037 | Resolved (ok) | Charger no output | Porter3 · AC1 | 18 h left (`t.mute`) | Verify | Verify |
+   | WO-1042 | Unassigned (bad), urgent | Cell over-temperature | Station1 · C1 B4 | 2 h 10 m (`t.warn`) | Assign (`t.acc`/#0A0C0F) | Assign |
+   | WO-1044 | On hold (warn) | Cell over-temperature | Station3 · C2 B3 | Anil needs a part (`t.warn`) | Review (`t.surf2`/text) | WorkOrderHold |
+   | WO-1039 | Escalated (bad) | Door lock won’t release | Station1 · C2 B6 | 1 h overdue (`t.bad`) | Open | WorkOrder |
+   | WO-1037 | Resolved (ok) | Charger no output | Station3 · AC1 | 18 h left (`t.mute`) | Verify | Verify |
 
 5. **Onboarding card** (link → Onboarding): padding 14, radius 22, `t.surf`, **1px dashed `t.accLine`**, gap 12.
    * 52×52 r16 `t.chip` tile with `I.pin` 24 `t.accText`.
-   * "New station · Porter7" (`600 15px`).
+   * "New station · Station7" (`600 15px`).
    * 12-segment progress (flex, gap 3, height 5, r3): segments 1–8 `t.hRing`, segment 9 `t.accText`, segments 10–12 `t.surf2`.
    * "Step 9 of 12 · your review" (12px mute).
    * Chevron 18.
@@ -513,7 +513,7 @@ Scroll padding `54 20 130`, gap 16. No nav bar.
    * 52 tile `t.badBg`/`t.bad` with `I.temp` 26.
    * Chip "High" (badBg/bad) + "WO-1042".
    * "Cell over-temperature" `600 16px`.
-   * Meta: `I.pin` "Porter1 · B4"; `I.clock` "2 h 10 m left" (`t.warn` 600).
+   * Meta: `I.pin` "Station1 · B4"; `I.clock` "2 h 10 m left" (`t.warn` 600).
    * Chevron.
 3. **Map** (height 210, radius 24, `t.map`, 1px line). SVG 350×210 roads in `t.road`:
    * `M-10 150 L130 100 L360 125` w12
@@ -523,7 +523,7 @@ Scroll padding `54 20 130`, gap 16. No nav bar.
    
    Other map elements:
    * The selected engineer’s route is dashed 3px `t.accText`, dash 6 6, animated.
-   * Station pin: 40×40 radius 14 `t.bad` square at (160, 82) with `I.bolt` 20 in `t.onBad`, pulsing. Label "Porter1" at (140, 126): padding 3×8, r8, `t.surf`, 11px/700, shadow.
+   * Station pin: 40×40 radius 14 `t.bad` square at (160, 82) with `I.bolt` 20 in `t.onBad`, pulsing. Label "Station1" at (140, 126): padding 3×8, r8, `t.surf`, 11px/700, shadow.
    * Engineer map pins are buttons, 40 circle, padding 2, ring 2.5px. Inner fill is `t.acc` + `#0A0C0F` when selected, else `t.surf2`. Ring is `t.acc` when selected, else the status color. Tapping a pin selects that engineer. The off-shift pin is disabled at opacity 0.45.
 
    | Eng | Pin x, y | Route path |
@@ -561,7 +561,7 @@ Scroll padding `54 20 130`, gap 16. No nav bar.
    * Glow + check circle.
    * H2 "{First} is on it".
    * "WO-1042 is now in {First}’s jobs. You’ll be told when they accept."
-   * Engineer card: 46 ring avatar `t.hRing`, name, "`I.nav` {km} from Porter1", chip "Assigned" (infoBg/info).
+   * Engineer card: 46 ring avatar `t.hRing`, name, "`I.nav` {km} from Station1", chip "Assigned" (infoBg/info).
    * Buttons: primary "`I.home` Back to home"; secondary (height 48) "`I.wo` View work order".
 
 ### 4.3 SM 02 Work orders — `WorkOrdersLight`
@@ -597,7 +597,7 @@ Scroll padding `54 20 120`, gap 16. Nav: Work orders active.
 4. **Station onboarding** (only when Open + All open, or the All tab):
    * Overline "Station onboarding".
    * Dashed `t.accLine` card (padding 14, radius 20): 40 r12 `t.chip` tile with pin-plus icon `M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7v5M9.5 9.5h5`.
-   * "Porter7 · Edappally" (15px strong) / "Stock verified, SM review · step 9 of 12" (12px mute).
+   * "Station7 · Edappally" (15px strong) / "Stock verified, SM review · step 9 of 12" (12px mute).
    * Chevron (`t.mute`).
 5. **List**. Overline `{listLabel}`:
    * "All work orders" on All.
@@ -620,19 +620,19 @@ Scroll padding `54 20 120`, gap 16. Nav: Work orders active.
 
    | ID | Status | Title | Where | Prio | Ini / Who | Due (color) | Group | Tap → |
    |---|---|---|---|---|---|---|---|---|
-   | WO-1042 | Unassigned | Cell over-temperature | Porter1 · C1 · Bay 4 | High | — / Unassigned | Due in 2 h 10 m (warn) | Open | WorkOrder |
-   | WO-1047 | Unassigned | Comms loss on bay | Porter12 · C1 · Bay 2 | Medium | — / Unassigned | Due in 7 h (mute) | Open | WorkOrder |
-   | WO-1046 | Unassigned | Door lock cycles slowly | Porter4 · C2 · Bay 6 | Low | — / Unassigned | Due in 21 h | Open | WorkOrder |
-   | WO-1045 | Assigned | Pack not detected | Porter27 · C2 · Bay 4 | Medium | RN Riya Nair | Due in 6 h 30 m | Open | WorkOrder |
-   | WO-1044 | On hold (+hold banner) | Cell over-temperature | Porter3 · C2 · Bay 3 | High | AK Anil Kumar | Needs your call (warn) | Open | WorkOrderHold |
-   | WO-1039 | Escalated | Door lock won’t release | Porter1 · C2 · Bay 6 | Medium | AK Anil Kumar | 1 h overdue (bad) | Open | WorkOrder |
-   | WO-1035 | Repairing | Comms loss on bay | Porter1 · C2 · Bay 7 | Medium | AK Anil Kumar | Due in 5 h | Open | WorkOrder |
-   | WO-1040 | En route | Pack not detected | Porter4 · C2 · Bay 1 | High | JM Joseph Mathew | Due in 3 h 40 m | Open | WorkOrder |
-   | WO-1033 | Reopened | Fan noise, high cabinet temp | Porter2 · C1 | Low | RN Riya Nair | Due in 20 h | Open | WorkOrder |
-   | WO-1037 | Resolved | Charger no output | Porter3 · Charger 1 | Low | JM Joseph Mathew | Fixed in 1 h 24 m (accText) | To verify | Verify |
-   | WO-1036 | Resolved | Door lock cycles slowly | Porter5 · C2 · Bay 3 | Medium | RN Riya Nair | Fixed in 52 m (accText) | To verify | Verify |
-   | WO-1031 | Closed | Fan failure | Porter1 · C2 | Medium | AK Anil Kumar | Closed yesterday | Closed | WorkOrder |
-   | WO-1028 | Closed | Loose DC connector | Porter3 · C1 · Bay 6 | High | JM Joseph Mathew | Closed 2 days ago | Closed | WorkOrder |
+   | WO-1042 | Unassigned | Cell over-temperature | Station1 · C1 · Bay 4 | High | — / Unassigned | Due in 2 h 10 m (warn) | Open | WorkOrder |
+   | WO-1047 | Unassigned | Comms loss on bay | Station12 · C1 · Bay 2 | Medium | — / Unassigned | Due in 7 h (mute) | Open | WorkOrder |
+   | WO-1046 | Unassigned | Door lock cycles slowly | Station4 · C2 · Bay 6 | Low | — / Unassigned | Due in 21 h | Open | WorkOrder |
+   | WO-1045 | Assigned | Pack not detected | Station27 · C2 · Bay 4 | Medium | RN Riya Nair | Due in 6 h 30 m | Open | WorkOrder |
+   | WO-1044 | On hold (+hold banner) | Cell over-temperature | Station3 · C2 · Bay 3 | High | AK Anil Kumar | Needs your call (warn) | Open | WorkOrderHold |
+   | WO-1039 | Escalated | Door lock won’t release | Station1 · C2 · Bay 6 | Medium | AK Anil Kumar | 1 h overdue (bad) | Open | WorkOrder |
+   | WO-1035 | Repairing | Comms loss on bay | Station1 · C2 · Bay 7 | Medium | AK Anil Kumar | Due in 5 h | Open | WorkOrder |
+   | WO-1040 | En route | Pack not detected | Station4 · C2 · Bay 1 | High | JM Joseph Mathew | Due in 3 h 40 m | Open | WorkOrder |
+   | WO-1033 | Reopened | Fan noise, high cabinet temp | Station2 · C1 | Low | RN Riya Nair | Due in 20 h | Open | WorkOrder |
+   | WO-1037 | Resolved | Charger no output | Station3 · Charger 1 | Low | JM Joseph Mathew | Fixed in 1 h 24 m (accText) | To verify | Verify |
+   | WO-1036 | Resolved | Door lock cycles slowly | Station5 · C2 · Bay 3 | Medium | RN Riya Nair | Fixed in 52 m (accText) | To verify | Verify |
+   | WO-1031 | Closed | Fan failure | Station1 · C2 | Medium | AK Anil Kumar | Closed yesterday | Closed | WorkOrder |
+   | WO-1028 | Closed | Loose DC connector | Station3 · C1 · Bay 6 | High | JM Joseph Mathew | Closed 2 days ago | Closed | WorkOrder |
 
    The tab counts (9 / 2 / 31 / 42) and sub-chip counts are fixed numbers. Only 13 rows are mocked.
 
@@ -669,7 +669,7 @@ Layout, top to bottom:
      * On hold: bars 1–5 `t.acc`, bar 6 `t.warn`, 7–8 `t.surf2`.
    * Caption row (12px mute, space-between): left "Step 1 of 8 · New" / "Step 2 of 8 · Assigned" / "Step 6 of 8 · On hold"; right "Closed".
 3. **Facts grid** (2×2, gap 10). Tiles padding 12, radius 18, label 11px mute, value 14px strong.
-   * Asset: "Porter1 · C1 · Bay 4" (onhold: "Porter3 · C2 · Bay 3").
+   * Asset: "Station1 · C1 · Bay 4" (onhold: "Station3 · C2 · Bay 3").
    * Due: by priority, see the table below. Color is `t.warn` if High, else `t.text`.
    * Raised by: "BMS auto-alert · 09:12".
    * Engineer: picked name, or "Not assigned" in `t.mute`.
@@ -689,7 +689,7 @@ Layout, top to bottom:
      * After Order part, a status strip appears (`t.surf`, 24 `t.acc` check circle): "Fan requested from depot · Anil notified".
 5. **Assigned engineer** (assigned, not hold):
    * Overline "Assigned engineer".
-   * Card: 44 `t.acc` avatar with initials. Name (16) / "{km} from Porter1 · notified 09:20". Chip "Waiting to accept" (infoBg/info).
+   * Card: 44 `t.acc` avatar with initials. Name (16) / "{km} from Station1 · notified 09:20". Chip "Waiting to accept" (infoBg/info).
    * 2-column buttons (height 44, radius 14, `t.surf2`, 14px/700): "`I.phone` Call" (`tel:+91{tel}`) and "`I.msg` Message" (`sms:+91{tel}`).
 6. **Assign engineer** (not assigned):
    * Header: overline "Assign engineer" + "Your team only" (12 mute).
@@ -752,14 +752,14 @@ Layout, top to bottom:
 
 ### 4.5 SM 03c Work order · On hold — `WorkOrderHoldLight`
 
-This is a wrapper for `WorkOrderLight stage="onhold"` (§4.4) showing WO-1044 at Porter3 · C2 · Bay 3, engineer Anil Kumar (AK), status "On hold", "Step 6 of 8 · On hold".
+This is a wrapper for `WorkOrderLight stage="onhold"` (§4.4) showing WO-1044 at Station3 · C2 · Bay 3, engineer Anil Kumar (AK), status "On hold", "Step 6 of 8 · On hold".
 
 ### 4.6 SM 04 Verify and close — `VerifyLight` (WO-1037)
 
 Scroll padding `54 20 180`, gap 16.
 
 1. Header: back (→ WorkOrders), "WO-1037 · Verify" (14/600 mute), chip "Resolved" (chip/accText).
-2. H1 "Charger no output" (`700 26px/1.15`) / "Porter3 · Charger 1 · Low priority" (14 mute).
+2. H1 "Charger no output" (`700 26px/1.15`) / "Station3 · Charger 1 · Low priority" (14 mute).
 3. **Hero** (radius 24, padding 16):
    * 44 `t.hTint` avatar "JM".
    * "Joseph Mathew" (15) / "Marked resolved · 11:48" (12 `t.hMute`).
@@ -791,7 +791,7 @@ Scroll padding `54 20 190`, gap 14.
    * Chip "Resolved" (chip/accText).
 2. **Hero** (radius 24, padding 16):
    * 46 `t.acc` avatar "RN" (14/800).
-   * "Riya Nair" / "Porter1 · C1 · Bay 4 · resolved 10:05".
+   * "Riya Nair" / "Station1 · C1 · Bay 4 · resolved 10:05".
    * Right: "32 min" (`700 22px` `t.hAcc`) / "to repair".
 3. **Riya’s evidence**: overline. Card radius 22, padding 14, gap 12:
    * 3 photo thumbnails (radius 12). The illustrated cabinet SVG (76×76) has:
@@ -858,7 +858,7 @@ Scroll padding `54 20 190`, gap 14.
 Scroll padding `54 20 180`, gap 16.
 
 1. Header: back (→ Home), "Station onboarding" (14/600 mute), "Step 9 of 12" (12/700 mute).
-2. H1 "Porter7 · Edappally" / "Applied by GreenMile Fleet · 18 Nov".
+2. H1 "Station7 · Edappally" / "Applied by GreenMile Fleet · 18 Nov".
 3. **Stage tracker card** (padding 16, radius 24, gap 12). Rows have a 26 circle and a label 14px:
    * Done: `t.acc` fill + check, label `t.text`/500.
    * Current: `t.accText` 1.5px border + blinking 8px `t.accText` dot, label 700, plus a "YOU" chip (chip/accText, 11/700).
@@ -889,7 +889,7 @@ Scroll padding `54 20 180`, gap 16.
    * Primary "Approve and send to Admin →" (→ Home).
    * Secondary "Reject this site" (height 48, `t.bad` text) opens the Reject sheet.
 7. **Reject sheet**:
-   * Title "Reject Porter7?"
+   * Title "Reject Station7?"
    * Sub "The applicant sees your reason. This can’t be undone from the app."
    * "Reason (required)" textarea, 4 rows, placeholder "e.g. Site floods in monsoon, no covered parking".
    * Danger "Reject site" closes the sheet (no result screen is mocked).
@@ -899,10 +899,10 @@ Scroll padding `54 20 180`, gap 16.
 Scroll padding `54 20 150`, gap 16.
 
 1. Header: back (→ Home), "Station onboarding", step text: "Step 3 of 8" (site) / "Step 7 of 8" (install).
-2. H1 "Porter7 · Edappally" / "SR-0412 · GreenMile Fleet · via tenant website".
+2. H1 "Station7 · Edappally" / "SR-0412 · GreenMile Fleet · via tenant website".
 3. **Status note** (`t.chip` bg, padding 14, radius 20). 40 r13 `t.surf` icon tile in `t.accText`:
    * Site: shield icon `M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z`. Title "Approved by Kiran Das · Admin". Sub "25 Nov · send an engineer to inspect the site".
-   * Install: truck icon `M3 7h13v10H3zM16 10h4l1 3v4h-5M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z`. Title "Hardware delivered to Porter7". Sub "TR-224 · 2 cabinets, 24 batteries, 2 chargers · 30 Nov".
+   * Install: truck icon `M3 7h13v10H3zM16 10h4l1 3v4h-5M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z`. Title "Hardware delivered to Station7". Sub "TR-224 · 2 cabinets, 24 batteries, 2 chargers · 30 Nov".
 4. **8-stage tracker** (padding 14, radius 20, gap 11, 24 circles; same styling as §4.8). Current = index 2 (site) or 6 (install).
    1. Requested on tenant website
    2. Approved by Admin
@@ -938,7 +938,7 @@ Scroll padding `54 20 150`, gap 16.
 
 ### 4.10 SM 06 New work order — `NewWorkOrderLight`
 
-Scroll padding `54 20 120`, gap 18. Defaults: station Porter1, kind bay, cabinet C1, bay 4, charger "Charger 1", fault "Cell over-temperature", priority High.
+Scroll padding `54 20 120`, gap 18. Defaults: station Station1, kind bay, cabinet C1, bay 4, charger "Charger 1", fault "Cell over-temperature", priority High.
 
 1. Header: × close (→ WorkOrders, aria "Cancel") + H1 "New work order" (`700 22px`).
 2. **Station**: overline + right button "`search` Search all 128" (12/600 mute; search icon `M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3`, not wired).
@@ -947,7 +947,7 @@ Scroll padding `54 20 120`, gap 18. Defaults: station Porter1, kind bay, cabinet
      * Contents: a 26 r9 pin tile, name 13 strong, area 11/600.
      * Selected: `t.acc` bg/border, `#0A0C0F` text, tile `rgba(10,12,15,0.10)`, area `rgba(10,12,15,0.7)`, shadow `0 4px 14px rgba(74,106,0,0.25)`. Top-right 16 black check badge (`#C8F560` tick).
      * Unselected: `t.surf`, `t.line`, tile `t.chip`/`t.accText`, shadow `0 1px 2px rgba(10,12,15,0.04)`.
-   * Stations: Porter1 · MG Road; Porter2 · Kaloor Hub; Porter3 · Vyttila Hub; Porter4 · Kakkanad; Porter5 · Aluva.
+   * Stations: Station1 · MG Road; Station2 · Kaloor Hub; Station3 · Vyttila Hub; Station4 · Kakkanad; Station5 · Aluva.
 3. **Asset**: overline.
    * Segmented "Cabinet bay" / "AC charger" (height 40).
    * **Cabinet bay** card (padding 14, radius 20, gap 12):
@@ -979,7 +979,7 @@ Scroll padding `54 20 32`, gap 18. No nav bar.
 2. **Hero** (centered): glow 120 + 84 `t.acc` check. Text: "WO-1042 created" (13/600 mute), H1 "Bay 4 is locked out" (`700 26px/1.15`), "Riders can’t use it until you close this work order." (15 mute).
 3. **WO card** (padding 14, radius 22):
    * 52 `t.badBg` tile with `I.temp`.
-   * "Cell over-temperature" / "`I.pin` Porter1 · C1 · Bay 4".
+   * "Cell over-temperature" / "`I.pin` Station1 · C1 · Bay 4".
    * 3 fact tiles (padding 10, radius 14, tinted, icon 16, value 14 strong, label 11 mute):
      * `I.flag` **High** Priority (badBg/bad)
      * `I.clock` **4 h** Due in (warnBg/warn)
@@ -1018,13 +1018,13 @@ Scroll padding `54 20 40`, gap 14. No nav bar.
 
    | Type | Title | Sub | Time | Icon | Tone | Unread | Target |
    |---|---|---|---|---|---|---|---|
-   | esc | WO-1039 is overdue · escalate? | Door lock · Porter1 C2 B6 · Anil | 11:00 | `I.up` | bad | ✓ | WorkOrder |
-   | wo | Anil can’t fix WO-1044 · on hold | Needs a part · Porter3 C2 B3 | 10:40 | `I.alert` | warn | ✓ | WorkOrderHold |
+   | esc | WO-1039 is overdue · escalate? | Door lock · Station1 C2 B6 · Anil | 11:00 | `I.up` | bad | ✓ | WorkOrder |
+   | wo | Anil can’t fix WO-1044 · on hold | Needs a part · Station3 C2 B3 | 10:40 | `I.alert` | warn | ✓ | WorkOrderHold |
    | wo | Riya resolved WO-1042 · verify | Fan replaced · 32 min · 3 photos | 10:05 | `I.shield` | ok | ✓ | VerifyStory |
    | wo | Joseph declined WO-1047 | “Van has no CAN cable” · back to New | 09:40 | `I.x` | warn | | WorkOrders |
-   | wo | Riya accepted WO-1042 | On her way to Porter1 | 09:21 | `I.check` | info | | WorkOrderAssigned |
+   | wo | Riya accepted WO-1042 | On her way to Station1 | 09:21 | `I.check` | info | | WorkOrderAssigned |
    | issue | Sneha replied | “Fan is silent” · 1 photo | 09:16 | `I.msg` | info | | IssueReviewA4 |
-   | issue | New issue at Porter1 | C1 · Bay 4 · cell over-temperature · from Sneha | 09:12 | `I.temp` | bad | | IssueReview |
+   | issue | New issue at Station1 | C1 · Bay 4 · cell over-temperature · from Sneha | 09:12 | `I.temp` | bad | | IssueReview |
 
 ### 4.13 SM 11 Issue review — `IssueReviewLight` (prop `step` A3 | A4)
 
@@ -1037,9 +1037,9 @@ Scroll padding `54 20 130`, gap 14. State: `asked`, `replied` (both true when st
      * "New" (badBg/bad)
      * "Asked" (warnBg/warn) after asking
      * "Ready" (chip/accText) after the reply
-2. **Reporter card** (padding 14, radius 22): 44 `t.acc` avatar "SP" (14/800). "Sneha Pillai · Station Manager" (15) / "Porter1 · MG Road · asked for High priority".
+2. **Reporter card** (padding 14, radius 22): 44 `t.acc` avatar "SP" (14/800). "Sneha Pillai · Station Manager" (15) / "Station1 · MG Road · asked for High priority".
 3. **Asset card** (padding 14, radius 22, gap 12):
-   * Row: 44 r14 `t.badBg` tile with `I.cabinet` 22. "Porter1 · C1 · Bay 4" / "PK-127 · Exicom · locked for riders since 09:12".
+   * Row: 44 r14 `t.badBg` tile with `I.cabinet` 22. "Station1 · C1 · Bay 4" / "PK-127 · Exicom · locked for riders since 09:12".
    * 3 reading tiles (padding 10, radius 14; value 16 strong, label 11 mute):
      * **61 °C** max cell (badBg, value `t.bad`)
      * **BMS_E12** fault code (surf2)
@@ -1084,8 +1084,8 @@ Scroll padding `54 20 120`, gap 16. Nav: Team active.
    | Ini | Name | Base | Phone | Status | Open | Closed 30 d | Avg | Job |
    |---|---|---|---|---|---|---|---|---|
    | RN | Riya Nair | Kaloor depot | 98470 20002 | Free | 0 | 21 | 58 m | — |
-   | AK | Anil Kumar | Vyttila depot | 98470 22871 | Busy | 2 | 26 | 1 h 12 m | WO-1035 · Comms loss · Porter1 |
-   | JM | Joseph Mathew | Kaloor depot | 98470 35560 | Busy | 1 | 19 | 1 h 05 m | WO-1040 · Pack not detected · Porter4 |
+   | AK | Anil Kumar | Vyttila depot | 98470 22871 | Busy | 2 | 26 | 1 h 12 m | WO-1035 · Comms loss · Station1 |
+   | JM | Joseph Mathew | Kaloor depot | 98470 35560 | Busy | 1 | 19 | 1 h 05 m | WO-1040 · Pack not detected · Station4 |
    | SP | Sanjay P | Aluva depot | 98470 48802 | Off shift | 0 | 14 | 1 h 20 m | — |
 
 ### 4.15 SM 08 Account — `AccountLight`
@@ -1102,10 +1102,10 @@ Scroll padding `54 20 120`, gap 16. Nav: Account active.
 
    | Title | When | Unread | Target |
    |---|---|---|---|
-   | WO-1042 raised: cell over-temperature at Porter1 | 09:12 · High priority | ✓ | WorkOrder |
+   | WO-1042 raised: cell over-temperature at Station1 | 09:12 · High priority | ✓ | WorkOrder |
    | Joseph resolved WO-1037, ready to verify | 11:48 | ✓ | Verify |
    | WO-1039 is 1 h overdue | 10:30 · Escalated by you | ✓ | WorkOrder |
-   | Porter7 stock verified, waiting on your review | Yesterday | ✓ | Onboarding |
+   | Station7 stock verified, waiting on your review | Yesterday | ✓ | Onboarding |
    | Anil accepted WO-1035 | Yesterday | | WorkOrder |
 
 5. **Sign out**: centered, width 220, height 64, radius 18, `t.surf`, line, `t.bad` text 15/700, `I.logout` icon. Goes to Sign in.
@@ -1136,16 +1136,16 @@ Scroll padding `54 20 120`, gap 16. Nav shown with Home active.
 
    | Station | Area | Locked idx | Empty idx |
    |---|---|---|---|
-   | Porter1 | MG Road | 3, 6 | |
-   | Porter12 | Palarivattom | 2, 5 | |
-   | Porter2 | Kaloor Hub | 1 | |
-   | Porter4 | Kakkanad | 0 | |
-   | Porter27 | Fort Kochi | 4 | |
-   | Porter3 | Vyttila Hub | | 7 |
-   | Porter5 | Aluva | | |
-   | Porter31 | Thrippunithura | | |
-   | Porter44 | Kalamassery | | 2 |
-   | Porter58 | Panampilly Nagar | | |
+   | Station1 | MG Road | 3, 6 | |
+   | Station12 | Palarivattom | 2, 5 | |
+   | Station2 | Kaloor Hub | 1 | |
+   | Station4 | Kakkanad | 0 | |
+   | Station27 | Fort Kochi | 4 | |
+   | Station3 | Vyttila Hub | | 7 |
+   | Station5 | Aluva | | |
+   | Station31 | Thrippunithura | | |
+   | Station44 | Kalamassery | | 2 |
+   | Station58 | Panampilly Nagar | | |
 
 ---
 
@@ -1163,7 +1163,7 @@ Scroll padding `54 20 120`, gap 16. Nav: My jobs active (3-tab variant).
      * "Available" (dot `t.hRing`, default)
      * "Off shift" (dot `t.hMute`)
      * Selected in light mode: `#FFFFFF` bg, `t.hText`, shadow `0 1px 2px rgba(10,12,15,0.10), 0 4px 12px rgba(10,12,15,0.08)`. Selected in dark mode: `t.hText` bg, `t.hero` text.
-   * Footer 13px `t.hSub`: "Reports to **Vikram** · Kochi region" / "Stations Porter1 – Porter5".
+   * Footer 13px `t.hSub`: "Reports to **Vikram** · Kochi region" / "Stations Station1 – Station5".
 3. **Counters** (2 tiles, padding 12×14, radius 18, value `700 24px`):
    * **2** Assigned
    * **1** Awaiting verify (value `t.accText`, links to History)
@@ -1175,15 +1175,15 @@ Scroll padding `54 20 120`, gap 16. Nav: My jobs active (3-tab variant).
 
    | ID | Status (tone) | Title | Where | Dist | Prio · due | Main |
    |---|---|---|---|---|---|---|
-   | WO-1042 | New (badBg/bad), new | Cell over-temperature | Porter1 · C1 · Bay 4 | 1.2 km · 6 min | High · Due in 3 h 40 m | Accept |
-   | WO-1038 | Accepted (infoBg/info) | Door lock cycles slowly | Porter2 · C2 · Bay 6 | 4.6 km · 15 min | Medium · Due in 6 h | Continue |
+   | WO-1042 | New (badBg/bad), new | Cell over-temperature | Station1 · C1 · Bay 4 | 1.2 km · 6 min | High · Due in 3 h 40 m | Accept |
+   | WO-1038 | Accepted (infoBg/info) | Door lock cycles slowly | Station2 · C2 · Bay 6 | 4.6 km · 15 min | Medium · Due in 6 h | Continue |
 
 5. **Inspect a battery** card (link → SEInspect): 44 r14 `t.chip` tile with `I.scan`. "Inspect a battery" / "Scan a pack and record a verdict". Chevron.
 6. **New job sheet** (only when `step=A6` and not dismissed). Scrim `rgba(10,12,15,0.45)`, z 30. Tapping above the sheet = "Later" (dismiss).
    * Pulsing red dot + "New job from Vikram · 09:20" (12/700 mute).
    * 52 `t.badBg` tile with `I.temp`. "Cell over-temperature" (18) / "WO-1042 · High · due 13:18".
    * Info box (`t.bg`, padding 12, radius 16, 13px, icon 15):
-     * `I.pin` "Porter1 · C1 · Bay 4 · MG Road"
+     * `I.pin` "Station1 · C1 · Bay 4 · MG Road"
      * `I.clock` "1.2 km · about 6 min away"
      * `I.wo` "Sneha: “Fan is silent” · 2 photos"
    * Buttons (grid `1fr 1.4fr`, height 54): "Decline…" (secondary) → SEJob; primary "`I.check` View and accept" → SEJob.
@@ -1205,7 +1205,7 @@ Scroll padding `54 20 170`, gap 16. Local `step` 0..3.
    * Dashed route `M60 125 L116 78 L240 86 L262 60`.
    * Origin dot (60, 125) r7 `t.info` with a `t.surf` 3px stroke.
    * Destination: pulsing `t.acc` circle r11 (black stroke 2) with a bolt `M263.5 53 L257 62 h5 l-1 6 l6.5 -9 h-5 z`.
-   * Below the map: "Porter1 · MG Road" / "1.2 km · ETA 6 min" + "`I.nav` Navigate" button (height 44, `t.surf2`) to external maps.
+   * Below the map: "Station1 · MG Road" / "1.2 km · ETA 6 min" + "`I.nav` Navigate" button (height 44, `t.surf2`) to external maps.
 4. **Bay readings** (3 tiles, value `700 18px`):
    * **61 °C** Max cell temp (value + border `t.bad`)
    * **72%** SOC
@@ -1232,11 +1232,11 @@ Scroll padding `54 20 200`, gap 18. Initial state:
 
 1. **Header**:
    * Back → SEJob.
-   * "Cell over-temperature" (16) / "WO-1042 · Porter1 · C1 · Bay 4" (12 mute).
+   * "Cell over-temperature" (16) / "WO-1042 · Station1 · C1 · Bay 4" (12 mute).
    * Chip "Repairing", or "On hold" after sending (both warnBg/warn).
 2. **Door request strip** (padding 12×14, radius 18). 36 r12 tile with `I.latch`.
    * Before: bg `t.surf`. "Bay door closed?" / "Sneha can open it remotely from her app". Primary small "Ask Sneha" (height 40, radius 12, 13/700).
-   * After asking: bg `t.chip`, icon `t.accText`. "Door opened by Sneha" / "Porter1 · C1 · Bay 4 · 09:34 · acknowledged". The button is hidden.
+   * After asking: bg `t.chip`, icon `t.accText`. "Door opened by Sneha" / "Station1 · C1 · Bay 4 · 09:34 · acknowledged". The button is hidden.
 3. **Checklist** "{n} of 5":
    1. Isolate the bay
    2. Check fan and filter
@@ -1300,7 +1300,7 @@ Scroll padding `54 20 130`, gap 16.
 2. **Hero** (radius 28, padding 16, grid `104 | 1fr`):
    * SOH ring 104 (r50, stroke 8, track `t.hTint`, arc `t.hRing` round cap, dasharray 314.2, offset 34.6 = 89%, animated).
    * Center: "89" (`700 26`) + "%" (13), "SOH" (11 `t.hMute`).
-   * Right: "PK-127 · Exicom" (18) / "Porter1 · C1 · Bay 4".
+   * Right: "PK-127 · Exicom" (18) / "Station1 · C1 · Bay 4".
    * Buttons (height 40, radius 12, 13/700): "`I.scan` Scan" (`#C8F560` bg, `#0A0C0F`) and "Pick pack" (`t.hTint`). Neither is wired.
 3. **Metrics grid** 4×2 (gap 8). Tiles: padding 10×8, radius 16, value `700 15`, label 11 mute. Out-of-range tiles use bg `t.badBg`, border `t.bad`, value `t.bad`.
    * SOC 72%
@@ -1336,12 +1336,12 @@ Scroll padding `54 20 120`, gap 16. Nav: History active.
 
    | Title | ID | Where | When | Status (tone) | TTR |
    |---|---|---|---|---|---|
-   | Door lock cycles slowly | WO-1036 | Porter5 | Today | Awaiting verify (chip/accText) | 52 m |
-   | Fan failure | WO-1029 | Porter1 | Yesterday | Closed (surf2/mute) | 48 m |
-   | Quarterly cabinet check | PM-0412 | Porter3 | 23 Nov | Preventive (infoBg/info) | 1 h 30 m |
-   | Worn latch, Bay 2 | WO-1019 | Porter2 | 21 Nov | Reopened (warnBg/warn) | 1 h 40 m |
-   | Loose DC connector | WO-1012 | Porter5 | 19 Nov | Closed | 36 m |
-   | Firmware bug, BMS reboot loop | WO-1004 | Porter4 | 16 Nov | Closed | 2 h 10 m |
+   | Door lock cycles slowly | WO-1036 | Station5 | Today | Awaiting verify (chip/accText) | 52 m |
+   | Fan failure | WO-1029 | Station1 | Yesterday | Closed (surf2/mute) | 48 m |
+   | Quarterly cabinet check | PM-0412 | Station3 | 23 Nov | Preventive (infoBg/info) | 1 h 30 m |
+   | Worn latch, Bay 2 | WO-1019 | Station2 | 21 Nov | Reopened (warnBg/warn) | 1 h 40 m |
+   | Loose DC connector | WO-1012 | Station5 | 19 Nov | Closed | 36 m |
+   | Firmware bug, BMS reboot loop | WO-1004 | Station4 | 16 Nov | Closed | 2 h 10 m |
 
 ### 4.22 SE 06 Van stock — `SEVanStockLight` (behind SHOW_VAN_STOCK)
 
@@ -1380,20 +1380,20 @@ Scroll padding `54 20 120`, gap 16. Nav: Account active.
    * Skill pills (padding 5×10, radius 999, `t.hTint`, 12/600): BMS diagnostics, Cabinet electrical, Door locks, AC chargers.
 3. **Details card** (padding 4×14; rows padding 12, 14px, bottom border except the last):
    * Reports to — Vikram
-   * Stations — Porter1 – Porter5
+   * Stations — Station1 – Station5
    * Base — Kaloor depot
    * Shift — 08:00 – 17:00, Mon – Sat
 4. **Notifications** (overline) + "Mark all read":
 
    | Title | When | Unread | Target |
    |---|---|---|---|
-   | New job WO-1042: cell over-temperature at Porter1 | 09:14 · High priority | ✓ | SEJob |
+   | New job WO-1042: cell over-temperature at Station1 | 09:14 · High priority | ✓ | SEJob |
    | Vikram is verifying WO-1036 | 10:40 | ✓ | SEHistory |
    | WO-1029 closed, bay back in service | Yesterday | | SEHistory |
 
 5. **Sign out** (full width, height 52, radius 16, `t.bad` text) → Sign in.
 
-### 4.24 SE 08 Site visit · Porter7 — `SESiteVisitLight`
+### 4.24 SE 08 Site visit · Station7 — `SESiteVisitLight`
 
 Scroll padding `54 20 150`, gap 16. State:
 
@@ -1402,7 +1402,7 @@ Scroll padding `54 20 150`, gap 16. State:
 * photos 1
 
 1. Header: back (→ SEJobs), "SV-0412 · Site visit", chip "In progress" (infoBg/info).
-2. H1 "Inspect Porter7 site" / "From Vikram · report what the site can take".
+2. H1 "Inspect Station7 site" / "From Vikram · report what the site can take".
 3. **Map card** (120 high).
    * Roads: `M-10 90 L120 60 L360 76` w12; `M100 -10 L140 140` w8; `M-10 24 L360 34` w5.
    * Site rect (180, 82, 60×30, rx7) in `t.chip`.
@@ -1432,12 +1432,12 @@ Scroll padding `54 20 150`, gap 16. State:
      * Sent — 22 Nov · 11:40
    * Primary "Back to My jobs".
 
-### 4.25 SE 09 Installation and handover · Porter7 — `SEInstallLight`
+### 4.25 SE 09 Installation and handover · Station7 — `SEInstallLight`
 
 Scroll padding `54 20 150`, gap 16. Install checks start `[✓, ✓, ✓, ✗, ✗]`.
 
 1. Header: back (→ SEJobs), "IN-0412 · Installation", chip (infoBg/info): "Installing", or "Ready to hand over" when 5/5.
-2. H1 "Install Porter7" / "Hardware delivered 30 Nov · TR-224".
+2. H1 "Install Station7" / "Hardware delivered 30 Nov · TR-224".
 3. **Kit tiles**: **2** Cabinets, **24** Batteries, **2** AC chargers.
 4. **Install and test** "{n} of 5":
    1. Mount and anchor 2 cabinets
@@ -1453,10 +1453,10 @@ Scroll padding `54 20 150`, gap 16. Install checks start `[✓, ✓, ✓, ✗, �
      * Station shown in her app
 6. **Bottom bar**: primary "Send login and app to Sneha →" when 5/5; otherwise disabled "Finish install and test first".
 7. **Done overlay**:
-   * "Porter7 handed over"
+   * "Station7 handed over"
    * "Sneha has her login and the Station Manager app. Vikram and Admin are told the station is live."
    * Rows:
-     * Station — Porter7 · Edappally
+     * Station — Station7 · Edappally
      * Bays tested — 16 of 16
      * Station Manager — Sneha Pillai
      * Live from — 1 Dec · 16:20
@@ -1522,7 +1522,7 @@ Home counts: 9 open = 3 Unassigned + 3 Assigned + 2 Repairing + 1 Escalated. "2 
 | (none) → Unassigned | **System** BMS auto-alert ("Raised by BMS auto-alert · 09:12"), **SM** "Create and lock out" (New WO), or **SM** "Create work order" from Issue review | Station, asset, fault type, priority; notes optional | Bay is locked for riders immediately ("Bay locked out for riders · System"). Created screen. |
 | Unassigned → Assigned | **SM**: Assign screen "Assign {First}" or WO detail "Assign {First}" | Engineer (Off shift is disabled) | **SE**: notification "New job WO-1042…", a "New job from Vikram" bottom sheet, and a card in Today’s jobs with status **New** and the main action "Accept". **SM**: "Waiting to accept", timeline "Assigned to … · Vikram". |
 | Assigned → Unassigned ("back to New") | **SE**: Job detail "Decline" (only at step 0) or "Decline…" on the new-job sheet | Reason (required) | **SM**: notification "Joseph declined WO-1047 · “Van has no CAN cable” · back to New" (warn, `I.x`). |
-| Assigned → Accepted | **SE**: "Accept job" (or "View and accept") | — | **SM**: notification "Riya accepted WO-1042 · On her way to Porter1" (info). Opens WorkOrderAssigned. |
+| Assigned → Accepted | **SE**: "Accept job" (or "View and accept") | — | **SM**: notification "Riya accepted WO-1042 · On her way to Station1" (info). Opens WorkOrderAssigned. |
 | Accepted → En route | **SE**: "Start travel" | — | SM list shows "En route". |
 | En route → On site | **SE**: "I’ve arrived" | — | — |
 | On site → Repairing | **SE**: "Start repair" | — | Timeline "Repair started · {engineer}". |
@@ -1570,7 +1570,7 @@ Status → tone:
 
 | State | Chip | How you get there |
 |---|---|---|
-| New | "New" (bad) | Station Manager reports a fault in her app (A1–A2). The bay locks. SM notification "New issue at Porter1 · C1 · Bay 4 · cell over-temperature · from Sneha" (09:12, `I.temp`, bad). |
+| New | "New" (bad) | Station Manager reports a fault in her app (A1–A2). The bay locks. SM notification "New issue at Station1 · C1 · Bay 4 · cell over-temperature · from Sneha" (09:12, `I.temp`, bad). |
 | Asked | "Asked" (warn) | SM "Ask Sneha a question" → sheet → "Send to Sneha". A bubble appears ("You · 09:14 · read") and the screen shows "Waiting for Sneha". Only one question round is mocked; the Ask button disappears after asking. |
 | Ready | "Ready" (ok) | Sneha replies from her app. SM notification "Sneha replied · “Fan is silent” · 1 photo" (09:16). |
 | Converted | — | SM "Create work order" (available in any state) → WO-1042 created (Created screen). |
@@ -1589,13 +1589,13 @@ The issue carries:
 | Step | Time | Actor / screen | What changes |
 |---|---|---|---|
 | A1–A2 | 09:12 | Sneha, Station Manager app | Reports the fault. The bay locks. |
-| A3 | 09:14 | Vikram, **Notifications** | "New issue at Porter1" at the top of the list. Opens Issue review. |
+| A3 | 09:14 | Vikram, **Notifications** | "New issue at Station1" at the top of the list. Opens Issue review. |
 | A3 | 09:14 | Vikram, **Issue review** (`step=A3`) | Asks "Is the cabinet fan running?". Chip New → Asked. "Waiting for Sneha". |
 | A4 | 09:16 | Vikram, **Issue review** (`step=A4`) | Sneha’s reply bubble "Fan is silent. Photo attached." Chip Ready. Ask button hidden. |
 | A5 | 09:18 | Vikram, **Created** | "Create work order" → "WO-1042 created · Bay 4 is locked out", Priority High, due in 4 h, Engineer None yet. |
 | A6 | 09:20 | Vikram, **Assign** | Picks Riya (BEST FIT, 1.2 km), "Assign Riya" → "Riya is on it". |
 | A6 | 09:20 | Riya, **My jobs** (`step=A6`) | Bottom sheet "New job from Vikram · 09:20 … WO-1042 · High · due 13:18". Buttons "Decline…" / "View and accept". |
-| A7–A9 | 09:21→ | Riya, **Job detail** | Accept job → Start travel → I’ve arrived. Chip New → Accepted → En route → On site. Vikram gets "Riya accepted WO-1042 · On her way to Porter1" (09:21) and the WO shows Assigned/accepted. |
+| A7–A9 | 09:21→ | Riya, **Job detail** | Accept job → Start travel → I’ve arrived. Chip New → Accepted → En route → On site. Vikram gets "Riya accepted WO-1042 · On her way to Station1" (09:21) and the WO shows Assigned/accepted. |
 | A10–A11 | 09:34–10:05 | Riya, **Repairing** | "Ask Sneha" → "Door opened by Sneha · 09:34 · acknowledged". She completes the 5 checks, adds photos, parts "Cabinet fan 92 mm × 1" and root cause "Fan failure", then Mark resolved → "WO-1042 resolved · Sent to Vikram to verify · 10:05", time on job 32 min. |
 | A12 | 10:20 | Vikram, **Verify WO-1042** | Notification "Riya resolved WO-1042 · verify" (10:05). He ticks 4 safety checks → Approve and close → "WO-1042 closed … Waiting for Sneha to confirm". |
 | A12–A13 | — | Sneha, Station Manager app | Confirms the fix (or taps Not fixed). Bay 4 returns to service. |
@@ -1618,7 +1618,7 @@ Exception paths:
 
 ---
 
-## 6. Station onboarding flow (Porter7 · Edappally)
+## 6. Station onboarding flow (Station7 · Edappally)
 
 Request **SR-0412** from applicant **GreenMile Fleet**, "via tenant website":
 
@@ -1668,7 +1668,7 @@ SE installation:
 
 * 5 install/test checks.
 * Handover card for Sneha Pillai (GreenMile Fleet · +91 98470 10000) with 3 auto-ticks once ready: login created, app link sent by SMS, station shown in her app.
-* "Send login and app to Sneha" → "Porter7 handed over … Vikram and Admin are told the station is live." Bays tested 16 of 16.
+* "Send login and app to Sneha" → "Station7 handed over … Vikram and Admin are told the station is live." Bays tested 16 of 16.
 
 ---
 
@@ -1680,7 +1680,7 @@ SE installation:
 * `name`, `initials`, `role` ∈ {Service Manager, Service Engineer}
 * `region` ("Kochi region"), `email` (`vikram@iceswap.in`), `phone` ("98470 20002")
 * SM: `escalationContact` (Super Admin name/phone)
-* SE: `reportsTo`, `stations` ("Porter1 – Porter5"), `base` (depot), `shift` ("08:00 – 17:00, Mon – Sat"), `skills[]`, `availability`
+* SE: `reportsTo`, `stations` ("Station1 – Station5"), `base` (depot), `shift` ("08:00 – 17:00, Mon – Sat"), `skills[]`, `availability`
 
 **Engineer** (as seen by SM)
 * `initials`, `name`, `baseDepot` (Kaloor depot, Vyttila depot, Aluva depot), `phone`
@@ -1689,7 +1689,7 @@ SE installation:
 * `openCount`, `closed30d`, `avgRepair`, `bestFit` flag
 
 **Station**
-* `name` ("PorterN"), `area`, `region`
+* `name` ("StationN"), `area`, `region`
 * `cabinets[]` (C1, C2), `acChargers[]` ("Charger 1", "Charger 2"; short form "AC1")
 * Counts of live / locked / empty bays
 * Region totals: 128 stations, 1,024 bays
@@ -1731,7 +1731,7 @@ SE installation:
 * A verdict other than OK flags the pack for the Inventory Manager and pulls it from swaps.
 
 **OnboardingRequest** ("SR-0412")
-* `applicant` (GreenMile Fleet), `stationName` (Porter7), `area`, `location`
+* `applicant` (GreenMile Fleet), `stationName` (Station7), `area`, `location`
 * `requested` {cabinets 2, batteries 24, chargers 2}, `notes`, `stage`
 * `siteVisit` (SV-0412): checks[5], feasible counts, photos, sentAt
 * `stockVerification`: packs scanned, serials matched, packs flagged
@@ -1772,17 +1772,17 @@ SE installation:
 
 | Station | Area |
 |---|---|
-| Porter1 | MG Road |
-| Porter2 | Kaloor Hub |
-| Porter3 | Vyttila Hub |
-| Porter4 | Kakkanad |
-| Porter5 | Aluva |
-| Porter7 | Edappally (onboarding) |
-| Porter12 | Palarivattom |
-| Porter27 | Fort Kochi |
-| Porter31 | Thrippunithura |
-| Porter44 | Kalamassery |
-| Porter58 | Panampilly Nagar |
+| Station1 | MG Road |
+| Station2 | Kaloor Hub |
+| Station3 | Vyttila Hub |
+| Station4 | Kakkanad |
+| Station5 | Aluva |
+| Station7 | Edappally (onboarding) |
+| Station12 | Palarivattom |
+| Station27 | Fort Kochi |
+| Station31 | Thrippunithura |
+| Station44 | Kalamassery |
+| Station58 | Panampilly Nagar |
 
 ### 7.4 People and phones
 
@@ -1792,8 +1792,8 @@ SE installation:
 | Anil Kumar | Engineer | 98470 22871 |
 | Joseph Mathew | Engineer | 98470 35560 |
 | Sanjay P | Engineer | 98470 48802 |
-| Rahul | Station host, Porter1 | 98470 55120 |
-| Sneha Pillai | Station Manager (Porter7 handover) | +91 98470 10000 |
+| Rahul | Station host, Station1 | 98470 55120 |
+| Sneha Pillai | Station Manager (Station7 handover) | +91 98470 10000 |
 
 Dial strings are `tel:+91` followed by the digits.
 

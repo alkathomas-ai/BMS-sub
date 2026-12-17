@@ -92,6 +92,8 @@ class Charger extends Equatable {
     required this.connector,
     required this.powerKw,
     required this.status,
+    required this.rateInr,
+    this.freeAt,
   });
 
   factory Charger.fromJson(Json j) => Charger(
@@ -101,6 +103,8 @@ class Charger extends Equatable {
     connector: j.str('connector'),
     powerKw: j.dbl('powerKw'),
     status: j.enumOf('status', ChargerStatus.values, ChargerStatus.free),
+    rateInr: j.dbl('rateInr'),
+    freeAt: j.dateOrNull('freeAt'),
   );
 
   final String id;
@@ -110,11 +114,34 @@ class Charger extends Equatable {
   final double powerKw;
   final ChargerStatus status;
 
+  /// Price: per minute on AC (normal) chargers, per kWh on DC (fast) ones.
+  final double rateInr;
+
+  /// When an in-use charger is expected to be free again.
+  final DateTime? freeAt;
+
+  bool get isFree => status == ChargerStatus.free;
+  bool get billedPerMinute => !fast;
+
   String get badge => fast ? 'DC' : 'AC';
   String get title => '${fast ? 'Fast' : 'Slow'} charger · $connector';
 
+  /// `Normal AC` / `Fast DC`.
+  String get kindLabel => fast ? 'Fast DC' : 'Normal AC';
+
+  /// `₹2.5/min` / `₹16/kWh`.
+  String get priceLabel => '₹${_num(rateInr)}/${billedPerMinute ? 'min' : 'kWh'}';
+
+  /// `₹2.5 per minute` / `₹16 per kWh`.
+  String get priceLong => '₹${_num(rateInr)} per ${billedPerMinute ? 'minute' : 'kWh'}';
+
+  /// `7.4 kW`.
+  String get powerLabel => '${_num(powerKw)} kW';
+
+  static String _num(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+
   @override
-  List<Object?> get props => [id, name, fast, connector, powerKw, status];
+  List<Object?> get props => [id, name, fast, connector, powerKw, status, rateInr, freeAt];
 }
 
 /// A swap / charge station as the rider sees it.
@@ -131,6 +158,8 @@ class RiderStation extends Equatable {
     required this.chargersFree,
     required this.mapX,
     required this.mapY,
+    this.lat,
+    this.lng,
     this.isBest = false,
     this.kind = StationKind.swap,
     this.isOpen = true,
@@ -150,6 +179,8 @@ class RiderStation extends Equatable {
     chargersFree: j.integer('chargersFree'),
     mapX: j.dbl('mapX'),
     mapY: j.dbl('mapY'),
+    lat: (j['lat'] as num?)?.toDouble(),
+    lng: (j['lng'] as num?)?.toDouble(),
     isBest: j.flag('isBest'),
     kind: j.enumOf('kind', StationKind.values, StationKind.swap),
     isOpen: j.flag('isOpen', true),
@@ -167,9 +198,15 @@ class RiderStation extends Equatable {
   final int packsReady;
   final int chargersFree;
 
-  /// Position on the stylised Kochi map (390×476 design space).
+  /// Legacy design-space position (390×476) from the API; the app's maps use
+  /// [lat] / [lng].
   final double mapX;
   final double mapY;
+
+  /// Real-world position (WGS84) for the Google map. Null when the backend
+  /// hasn't sent one.
+  final double? lat;
+  final double? lng;
   final bool isBest;
   final StationKind kind;
   final bool isOpen;
@@ -177,6 +214,7 @@ class RiderStation extends Equatable {
   final List<Charger> chargers;
 
   String get distanceLabel => '${distanceKm.toStringAsFixed(1)} km · $etaMin min';
+  bool get hasLocation => lat != null && lng != null;
   bool get hasSwap => kind == StationKind.swap;
   int get bayCount => cabinets.fold(0, (n, c) => n + c.bays.length);
 

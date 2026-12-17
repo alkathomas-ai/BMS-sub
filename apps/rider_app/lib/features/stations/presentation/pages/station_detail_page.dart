@@ -172,7 +172,9 @@ class _Content extends StatelessWidget {
                   child: SizedBox(
                     height: 56,
                     child: BmsTap(
-                      onTap: s.chargers.isEmpty ? null : () => context.push(Routes.charging(s.id)),
+                      onTap: s.chargers.isEmpty
+                          ? null
+                          : () => context.go(Routes.chargeStart(stationId: s.id, from: Routes.station(s.id))),
                       radius: 18,
                       color: t.surf,
                       border: Border.all(color: t.line),

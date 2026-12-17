@@ -860,7 +860,7 @@ class _QuickActions extends StatelessWidget {
     final t = context.bms;
     final actions = [
       ('Reserve', RiderIcons.bookmark, () => context.push(Routes.reserve(stationId))),
-      ('Charge', RiderIcons.plug, () => context.push(Routes.charging(stationId))),
+      ('Charge', RiderIcons.plug, () => context.go(Routes.chargeStart(from: Routes.home))),
       ('Scan', RiderIcons.scan, () => context.go(Routes.swapStart(stationId, from: Routes.home))),
       ('Stations', RiderIcons.map, () => context.go(Routes.stations)),
     ];

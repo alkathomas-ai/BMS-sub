@@ -231,18 +231,73 @@ void main() {
   });
 
   group('MockChargingRepository', () {
-    test('start → switch to fast → stop debits the wallet', () async {
-      final repo = MockChargingRepository(store, ctl);
-      final s = (await repo.start('kaloor-hub')).valueOrNull!;
+    late MockChargingRepository repo;
+    setUp(() => repo = MockChargingRepository(store, ctl));
+
+    test('unlock → plug in → charge → stop → pay from the wallet', () async {
+      final s = (await repo.unlock('kaloor-hub', 'kh-ch2')).valueOrNull!;
       expect(s.chargerName, 'Charger 2');
-      expect(s.statusLabel, 'Charging normally');
+      expect(s.status, ChargingStatus.unlocked);
       expect(s.soc, 68);
-      final fast = (await repo.setMode(s.id, ChargingMode.fast)).valueOrNull!;
-      expect(fast.timeToFull < s.timeToFull, isTrue);
+      expect((await repo.startCharging(s.id)).failureOrNull, isA<ConflictFailure>());
+
+      await repo.plugIn(s.id);
+      final started = (await repo.startCharging(s.id)).valueOrNull!;
+      expect(started.status, ChargingStatus.charging);
+
+      repo.advance(s.id, minutes: 20);
+      final live = store.charging[s.id]!;
+      expect(live.elapsed, const Duration(minutes: 20));
+      expect(live.costInr, 50); // 20 min × ₹2.5
+      expect(live.soc, greaterThan(68));
+      expect(live.timeToFull, lessThan(started.timeToFull));
+
       final stopped = (await repo.stop(s.id)).valueOrNull!;
-      expect(stopped.costInr, greaterThan(0));
-      expect(store.balanceInr, 1240 - stopped.costInr);
+      expect(stopped.status, ChargingStatus.stopped);
+      expect(stopped.costInr, 50);
+
+      final paid = (await repo.pay(s.id, ChargePayMethod.wallet)).valueOrNull!;
+      expect(paid.status, ChargingStatus.paid);
+      expect(paid.receiptNo, isNotNull);
+      expect(store.balanceInr, 1240 - 50);
       expect(store.transactions.first.kind, TxnKind.chargingSession);
+      expect((await repo.active()).valueOrNull, isNull);
+    });
+
+    test('DC chargers bill per kWh', () async {
+      final s = (await repo.unlock('kaloor-hub', 'kh-ch3')).valueOrNull!;
+      await repo.plugIn(s.id);
+      await repo.startCharging(s.id);
+      repo.advance(s.id, minutes: 12); // 15 kW → 3 kWh
+      expect(store.charging[s.id]!.costInr, 48); // 3 kWh × ₹16
+    });
+
+    test('busy chargers, wrong codes, other stations and dues are refused', () async {
+      expect((await repo.unlock('kaloor-hub', 'kh-ch1')).failureOrNull, isA<ConflictFailure>());
+      expect((await repo.unlock('kaloor-hub', 'kh-ch2', code: '000000')).failureOrNull, isA<ValidationFailure>());
+      expect((await repo.unlock('kaloor-hub', 'vy-ch1')).failureOrNull, isA<ValidationFailure>());
+      store.duesInr = 455;
+      expect((await repo.unlock('kaloor-hub', 'kh-ch2')).failureOrNull, isA<ConflictFailure>());
+    });
+
+    test('the printed code unlocks; releasing frees the rider for another charger', () async {
+      final s = (await repo.unlock('kaloor-hub', 'kh-ch2', code: MockChargingRepository.demoCode)).valueOrNull!;
+      expect((await repo.unlock('kaloor-hub', 'kh-ch3')).failureOrNull, isA<ConflictFailure>());
+      await repo.release(s.id);
+      expect((await repo.active()).valueOrNull, isNull);
+      expect((await repo.unlock('kaloor-hub', 'kh-ch3')).isOk, isTrue);
+    });
+
+    test('cash adds the bill to dues', () async {
+      final s = (await repo.unlock('kaloor-hub', 'kh-ch2')).valueOrNull!;
+      await repo.plugIn(s.id);
+      await repo.startCharging(s.id);
+      repo.advance(s.id, minutes: 10);
+      await repo.stop(s.id);
+      final paid = (await repo.pay(s.id, ChargePayMethod.cash)).valueOrNull!;
+      expect(paid.paidWith, ChargePayMethod.cash);
+      expect(store.duesInr, 25);
+      expect(store.balanceInr, 1240);
     });
   });
 

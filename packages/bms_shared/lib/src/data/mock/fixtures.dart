@@ -2,7 +2,7 @@ import 'package:bms_models/bms_models.dart';
 
 /// Where the Workflow A story starts in this app's mock data.
 enum SeedStage {
-  /// A1: the controller raised BMS_E12 on Porter1 · C1 · Bay 4; not reported yet
+  /// A1: the controller raised BMS_E12 on Station1 · C1 · Bay 4; not reported yet
   /// (Station Manager app starting point).
   beforeReport,
 
@@ -77,7 +77,7 @@ class Fixtures {
   DateTime ago(int minutes) => now.subtract(Duration(minutes: minutes));
   DateTime inMin(int minutes) => now.add(Duration(minutes: minutes));
 
-  static const p1 = 'porter1';
+  static const p1 = 'station1';
 
   // ---------------------------------------------------------------- stations
   List<Bay> _bays(String cab, List<(BayState, int, double)> data, int packBase, {int? faultBay, String? faultCode}) => [
@@ -188,7 +188,7 @@ class Fixtures {
     return [
       s(
         p1,
-        'Porter1',
+        'Station1',
         'MG Road · Ernakulam',
         [cab(p1, 'C1', p1c1), cab(p1, 'C2', p1c2)],
         swaps: 86,
@@ -212,23 +212,23 @@ class Fixtures {
           ),
         ],
       ),
-      s('porter2', 'Porter2', 'Kaloor Hub', [
-        cab('porter2', 'C1', _bays('C1', _gen(2, charging: 2), 231)),
-        cab('porter2', 'C2', _bays('C2', _gen(3, charging: 2), 241)),
+      s('station2', 'Station2', 'Kaloor Hub', [
+        cab('station2', 'C1', _bays('C1', _gen(2, charging: 2), 231)),
+        cab('station2', 'C2', _bays('C2', _gen(3, charging: 2), 241)),
       ], swaps: 64),
       s(
-        'porter3',
-        'Porter3',
+        'station3',
+        'Station3',
         'Vyttila Hub',
         [
-          cab('porter3', 'C1', _bays('C1', _gen(4, empty: 4, charging: 3), 251)),
-          cab('porter3', 'C2', _bays('C2', _gen(5, empty: 5, charging: 2), 261)),
+          cab('station3', 'C1', _bays('C1', _gen(4, empty: 4, charging: 3), 251)),
+          cab('station3', 'C2', _bays('C2', _gen(5, empty: 5, charging: 2), 261)),
         ],
         swaps: 41,
         chargers: const [
           Charger(
             id: 'Charger 1',
-            stationId: 'porter3',
+            stationId: 'station3',
             name: 'Charger 1',
             connector: 'CCS2 · 30 kW',
             powerKw: 30,
@@ -237,33 +237,33 @@ class Fixtures {
         ],
       ),
       s(
-        'porter5',
-        'Porter5',
+        'station5',
+        'Station5',
         'Aluva',
         [
-          cab('porter5', 'C1', _bays('C1', _gen(6, empty: 3, charging: 0), 271)),
-          cab('porter5', 'C2', _bays('C2', _gen(7, empty: 3, charging: 0), 281)),
+          cab('station5', 'C1', _bays('C1', _gen(6, empty: 3, charging: 0), 271)),
+          cab('station5', 'C2', _bays('C2', _gen(7, empty: 3, charging: 0), 281)),
         ],
         mode: StationMode.offline,
         swaps: 23,
         hb: 12 * 60,
       ),
-      s('porter4', 'Porter4', 'Kakkanad', [
-        cab('porter4', 'C1', _bays('C1', _gen(8), 301)),
-        cab('porter4', 'C2', _bays('C2', _gen(9, faulted: 1), 311)),
+      s('station4', 'Station4', 'Kakkanad', [
+        cab('station4', 'C1', _bays('C1', _gen(8), 301)),
+        cab('station4', 'C2', _bays('C2', _gen(9, faulted: 1), 311)),
       ], swaps: 52),
-      s('porter12', 'Porter12', 'Palarivattom', [
-        cab('porter12', 'C1', _bays('C1', _gen(10, faulted: 1), 321)),
+      s('station12', 'Station12', 'Palarivattom', [
+        cab('station12', 'C1', _bays('C1', _gen(10, faulted: 1), 321)),
       ], swaps: 37),
-      s('porter27', 'Porter27', 'Fort Kochi', [
-        cab('porter27', 'C1', _bays('C1', _gen(11), 331)),
-        cab('porter27', 'C2', _bays('C2', _gen(12, faulted: 1), 341)),
+      s('station27', 'Station27', 'Fort Kochi', [
+        cab('station27', 'C1', _bays('C1', _gen(11), 331)),
+        cab('station27', 'C2', _bays('C2', _gen(12, faulted: 1), 341)),
       ], swaps: 29),
     ];
   }
 
   /// Stations managed by Sneha (GreenMile Fleet · 4 stations).
-  static const snehaStations = {'porter1', 'porter2', 'porter3', 'porter5'};
+  static const snehaStations = {'station1', 'station2', 'station3', 'station5'};
 
   // ------------------------------------------------------------------ alerts
   List<Alert> alerts() => [
@@ -271,7 +271,7 @@ class Fixtures {
       id: 'AL-901',
       title: 'Cell over-temperature',
       stationId: p1,
-      location: 'Porter1 · C1 · Bay 4',
+      location: 'Station1 · C1 · Bay 4',
       source: AlertSource.controller,
       severity: AlertSeverity.critical,
       raisedAt: ago(stage == SeedStage.beforeReport ? 1 : 2),
@@ -285,7 +285,7 @@ class Fixtures {
       id: 'AL-899',
       title: 'Door lock won’t release',
       stationId: p1,
-      location: 'Porter1 · C2 · Bay 6',
+      location: 'Station1 · C2 · Bay 6',
       source: AlertSource.controller,
       severity: AlertSeverity.warning,
       raisedAt: ago(152),
@@ -296,8 +296,8 @@ class Fixtures {
     Alert(
       id: 'AL-897',
       title: 'Station offline',
-      stationId: 'porter5',
-      location: 'Porter5 · Aluva',
+      stationId: 'station5',
+      location: 'Station5 · Aluva',
       source: AlertSource.heartbeat,
       severity: AlertSeverity.info,
       raisedAt: ago(12),
@@ -312,7 +312,7 @@ class Fixtures {
         id: 'IS-0042',
         asset: const AssetRef(
           stationId: p1,
-          stationName: 'Porter1',
+          stationName: 'Station1',
           kind: AssetKind.bay,
           cabinetId: 'C1',
           bayNumber: 4,
@@ -400,7 +400,7 @@ class Fixtures {
       'WO-1047',
       WorkOrderStatus.unassigned,
       'Comms loss on bay',
-      _bay('porter12', 'Porter12', 'C1', 2),
+      _bay('station12', 'Station12', 'C1', 2),
       Priority.medium,
       createdAgoMin: 60,
     ),
@@ -408,7 +408,7 @@ class Fixtures {
       'WO-1046',
       WorkOrderStatus.unassigned,
       'Door lock cycles slowly',
-      _bay('porter4', 'Porter4', 'C2', 6),
+      _bay('station4', 'Station4', 'C2', 6),
       Priority.low,
       createdAgoMin: 180,
     ),
@@ -416,7 +416,7 @@ class Fixtures {
       'WO-1045',
       WorkOrderStatus.assigned,
       'Pack not detected',
-      _bay('porter27', 'Porter27', 'C2', 4),
+      _bay('station27', 'Station27', 'C2', 4),
       Priority.medium,
       createdAgoMin: 90,
       who: People.riya.id,
@@ -425,7 +425,7 @@ class Fixtures {
       'WO-1044',
       WorkOrderStatus.onHold,
       'Cell over-temperature',
-      _bay('porter3', 'Porter3', 'C2', 3),
+      _bay('station3', 'Station3', 'C2', 3),
       Priority.high,
       createdAgoMin: 120,
       who: People.anil.id,
@@ -448,7 +448,7 @@ class Fixtures {
       'WO-1039',
       WorkOrderStatus.escalated,
       'Door lock won’t release',
-      _bay(p1, 'Porter1', 'C2', 6),
+      _bay(p1, 'Station1', 'C2', 6),
       Priority.medium,
       createdAgoMin: 152,
       who: People.anil.id,
@@ -459,7 +459,7 @@ class Fixtures {
       'WO-1035',
       WorkOrderStatus.repairing,
       'Comms loss on bay',
-      _bay(p1, 'Porter1', 'C2', 7),
+      _bay(p1, 'Station1', 'C2', 7),
       Priority.medium,
       createdAgoMin: 180,
       who: People.anil.id,
@@ -468,7 +468,7 @@ class Fixtures {
       'WO-1040',
       WorkOrderStatus.enRoute,
       'Pack not detected',
-      _bay('porter4', 'Porter4', 'C2', 1),
+      _bay('station4', 'Station4', 'C2', 1),
       Priority.high,
       createdAgoMin: 20,
       who: People.joseph.id,
@@ -477,7 +477,7 @@ class Fixtures {
       'WO-1038',
       WorkOrderStatus.accepted,
       'Door lock cycles slowly',
-      _bay('porter2', 'Porter2', 'C2', 6),
+      _bay('station2', 'Station2', 'C2', 6),
       Priority.medium,
       createdAgoMin: 120,
       who: People.riya.id,
@@ -486,7 +486,7 @@ class Fixtures {
       'WO-1033',
       WorkOrderStatus.reopened,
       'Fan noise, high cabinet temp',
-      const AssetRef(stationId: 'porter2', stationName: 'Porter2', kind: AssetKind.cabinet, cabinetId: 'C1'),
+      const AssetRef(stationId: 'station2', stationName: 'Station2', kind: AssetKind.cabinet, cabinetId: 'C1'),
       Priority.low,
       createdAgoMin: 240,
       who: People.riya.id,
@@ -496,7 +496,7 @@ class Fixtures {
       'WO-1037',
       WorkOrderStatus.resolved,
       'Charger no output',
-      const AssetRef(stationId: 'porter3', stationName: 'Porter3', kind: AssetKind.charger, chargerId: 'Charger 1'),
+      const AssetRef(stationId: 'station3', stationName: 'Station3', kind: AssetKind.charger, chargerId: 'Charger 1'),
       Priority.low,
       createdAgoMin: 200,
       who: People.joseph.id,
@@ -512,7 +512,7 @@ class Fixtures {
       'WO-1036',
       WorkOrderStatus.resolved,
       'Door lock cycles slowly',
-      _bay('porter5', 'Porter5', 'C2', 3),
+      _bay('station5', 'Station5', 'C2', 3),
       Priority.medium,
       createdAgoMin: 160,
       who: People.riya.id,
@@ -527,7 +527,7 @@ class Fixtures {
       'WO-1031',
       WorkOrderStatus.confirmed,
       'Fan failure',
-      const AssetRef(stationId: p1, stationName: 'Porter1', kind: AssetKind.cabinet, cabinetId: 'C2'),
+      const AssetRef(stationId: p1, stationName: 'Station1', kind: AssetKind.cabinet, cabinetId: 'C2'),
       Priority.medium,
       createdAgoMin: 60 * 26,
       who: People.anil.id,
@@ -543,7 +543,7 @@ class Fixtures {
       'WO-1028',
       WorkOrderStatus.confirmed,
       'Loose DC connector',
-      _bay('porter3', 'Porter3', 'C1', 6),
+      _bay('station3', 'Station3', 'C1', 6),
       Priority.high,
       createdAgoMin: 60 * 50,
       who: People.joseph.id,
@@ -558,7 +558,7 @@ class Fixtures {
       'WO-1019',
       WorkOrderStatus.confirmed,
       'Worn latch, Bay 2',
-      _bay('porter2', 'Porter2', 'C1', 2),
+      _bay('station2', 'Station2', 'C1', 2),
       Priority.low,
       createdAgoMin: 60 * 72,
       who: People.riya.id,
@@ -568,7 +568,7 @@ class Fixtures {
       'PM-0412',
       WorkOrderStatus.confirmed,
       'Quarterly cabinet check',
-      const AssetRef(stationId: 'porter2', stationName: 'Porter2', kind: AssetKind.station),
+      const AssetRef(stationId: 'station2', stationName: 'Station2', kind: AssetKind.station),
       Priority.low,
       createdAgoMin: 60 * 96,
       who: People.riya.id,
@@ -586,7 +586,7 @@ class Fixtures {
           threadId: 'TH-IS-0042',
           kind: MessageKind.system,
           sentAt: ago(2),
-          text: 'Sneha reported Cell over-temperature at Porter1 · C1 · Bay 4. Bay locked for riders.',
+          text: 'Sneha reported Cell over-temperature at Station1 · C1 · Bay 4. Bay locked for riders.',
         ),
         ChatMessage(
           id: 'm2',
@@ -650,12 +650,12 @@ class Fixtures {
 
   // -------------------------------------------------------------- inventory
   List<StationStock> stock() => const [
-    StationStock(stationId: 'porter3', stationName: 'Porter3 · Vyttila Hub', ready: 2, charging: 5, empty: 9, fault: 0),
-    StationStock(stationId: 'porter1', stationName: 'Porter1 · MG Road', ready: 9, charging: 4, empty: 1, fault: 2),
-    StationStock(stationId: 'porter2', stationName: 'Porter2 · Kaloor Hub', ready: 12, charging: 4, empty: 0, fault: 0),
+    StationStock(stationId: 'station3', stationName: 'Station3 · Vyttila Hub', ready: 2, charging: 5, empty: 9, fault: 0),
+    StationStock(stationId: 'station1', stationName: 'Station1 · MG Road', ready: 9, charging: 4, empty: 1, fault: 2),
+    StationStock(stationId: 'station2', stationName: 'Station2 · Kaloor Hub', ready: 12, charging: 4, empty: 0, fault: 0),
     StationStock(
-      stationId: 'porter5',
-      stationName: 'Porter5 · Aluva',
+      stationId: 'station5',
+      stationName: 'Station5 · Aluva',
       ready: 10,
       charging: 0,
       empty: 6,
@@ -668,8 +668,8 @@ class Fixtures {
     PackRequest(
       id: 'REQ-226',
       transferId: 'TR-218',
-      stationId: 'porter3',
-      stationName: 'Porter3',
+      stationId: 'station3',
+      stationName: 'Station3',
       quantity: 4,
       requestedById: People.sneha.id,
       requestedAt: ago(60 * 18),
@@ -688,7 +688,7 @@ class Fixtures {
       id: 'REQ-219',
       transferId: 'TR-214',
       stationId: p1,
-      stationName: 'Porter1',
+      stationName: 'Station1',
       quantity: 6,
       requestedById: People.sneha.id,
       requestedAt: ago(60 * 24 * 11),
@@ -766,7 +766,7 @@ class Fixtures {
     ),
     SwapRecord(
       id: 'SW-5526',
-      stationId: 'porter2',
+      stationId: 'station2',
       riderName: 'Joel M',
       vehicle: 'KL-07-AA-7781',
       at: ago(95),
@@ -786,16 +786,16 @@ class Fixtures {
       AppNotification(
         id: 'n-s1',
         kind: NotificationKind.alert,
-        title: 'Cell over-temperature at Porter1',
+        title: 'Cell over-temperature at Station1',
         body: 'C1 · Bay 4 · 61 °C on PK-127 · BMS_E12',
         createdAt: ago(1),
         tone: 'bad',
-        deepLink: '/stations/porter1/bays/C1/4',
+        deepLink: '/stations/station1/bays/C1/4',
       ),
       AppNotification(
         id: 'n-s2',
         kind: NotificationKind.inventory,
-        title: 'TR-218 is on its way to Porter3',
+        title: 'TR-218 is on its way to Station3',
         body: 'Van KL-07-T-118 · 4 packs',
         createdAt: ago(40),
         tone: 'info',
@@ -805,7 +805,7 @@ class Fixtures {
         id: 'n-s3',
         kind: NotificationKind.workOrder,
         title: 'WO-1039 escalated',
-        body: 'Door lock won’t release · Porter1 · C2 · Bay 6',
+        body: 'Door lock won’t release · Station1 · C2 · Bay 6',
         createdAt: ago(70),
         read: true,
         tone: 'warn',
@@ -814,12 +814,12 @@ class Fixtures {
       AppNotification(
         id: 'n-s4',
         kind: NotificationKind.alert,
-        title: 'Porter5 went offline',
+        title: 'Station5 went offline',
         body: 'No heartbeat for 12 min',
         createdAt: ago(12),
         read: true,
         tone: 'mute',
-        deepLink: '/stations/porter5',
+        deepLink: '/stations/station5',
       ),
     ],
     People.vikram.id: [
@@ -827,7 +827,7 @@ class Fixtures {
         AppNotification(
           id: 'n-v1',
           kind: NotificationKind.workOrder,
-          title: 'New issue at Porter1',
+          title: 'New issue at Station1',
           body: 'C1 · Bay 4 · cell over-temperature · from Sneha',
           createdAt: ago(2),
           tone: 'bad',
@@ -846,7 +846,7 @@ class Fixtures {
         id: 'n-v3',
         kind: NotificationKind.workOrder,
         title: 'WO-1039 is overdue · escalate?',
-        body: 'Door lock won’t release · Porter1',
+        body: 'Door lock won’t release · Station1',
         createdAt: ago(60),
         read: true,
         tone: 'bad',
@@ -856,7 +856,7 @@ class Fixtures {
         id: 'n-v4',
         kind: NotificationKind.workOrder,
         title: 'Joseph resolved WO-1037 · verify',
-        body: 'Charger no output · Porter3',
+        body: 'Charger no output · Station3',
         createdAt: ago(90),
         read: true,
         tone: 'ok',
@@ -877,7 +877,7 @@ class Fixtures {
         id: 'n-r2',
         kind: NotificationKind.workOrder,
         title: 'WO-1029 closed, bay back in service',
-        body: 'Porter2 · C2 · Bay 1',
+        body: 'Station2 · C2 · Bay 1',
         createdAt: ago(60 * 20),
         read: true,
         tone: 'ok',

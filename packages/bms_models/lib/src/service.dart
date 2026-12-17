@@ -43,7 +43,7 @@ abstract class AssetRef with _$AssetRef {
         AssetKind.station => stationName,
       };
 
-  /// `Porter1 · C1 · Bay 4`
+  /// `Station1 · C1 · Bay 4`
   String get label => kind == AssetKind.station ? stationName : '$stationName · $shortLabel';
 }
 

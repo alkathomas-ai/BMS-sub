@@ -17,6 +17,7 @@ workspace:
   - packages/bms_widgets
   - packages/bms_realtime
   - packages/bms_shared
+  - packages/bms_maps
   - apps/station_manager
   - apps/service_app
   - apps/rider_app

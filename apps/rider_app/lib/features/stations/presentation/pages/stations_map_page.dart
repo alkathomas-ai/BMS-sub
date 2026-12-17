@@ -12,8 +12,8 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/rider_widgets.dart';
 import '../../domain/station_models.dart';
 import '../cubit/stations_cubit.dart';
-import '../widgets/kochi_map.dart';
 import '../widgets/station_widgets.dart';
+import '../widgets/stations_map.dart';
 
 /// 04b Full-screen map with search, filter chips, zoom controls and the
 /// selected-station card.
@@ -28,6 +28,7 @@ class StationsMapPage extends StatefulWidget {
 class _StationsMapPageState extends State<StationsMapPage> {
   final _search = TextEditingController();
   double _zoom = 1;
+  int _center = 0;
 
   @override
   void initState() {
@@ -66,12 +67,13 @@ class _StationsMapPageState extends State<StationsMapPage> {
                     opacity: 0.4 + 0.6 * v,
                     child: Transform.scale(scale: 1.15 - 0.15 * v, child: child),
                   ),
-                  child: KochiMap(
+                  child: StationsMap(
                     stations: s.visible,
-                    designHeight: 844,
-                    scaleY: 1.2,
-                    offsetY: 70,
                     zoom: _zoom,
+                    centerRequest: _center,
+                    interactive: true,
+                    // Clear of the search / filter header and the selected card.
+                    mapPadding: EdgeInsets.only(top: top + 104, bottom: selected != null ? 240 : 0),
                     selectedId: selected?.id,
                     showTooltip: true,
                     onPinTap: (st) => cubit.select(st.id),
@@ -126,7 +128,10 @@ class _StationsMapPageState extends State<StationsMapPage> {
                     onIn: () => setState(() => _zoom = (_zoom + 0.25).clamp(1, 2)),
                     onOut: () => setState(() => _zoom = (_zoom - 0.25).clamp(0.75, 2)),
                     onCenter: () {
-                      setState(() => _zoom = 1);
+                      setState(() {
+                        _zoom = 1;
+                        _center++;
+                      });
                       showBmsToast(context, 'Centred on your location');
                     },
                   ),
@@ -399,7 +404,9 @@ class _SelectedCard extends StatelessWidget {
                   icon: canReserve ? RiderIcons.bookmark : RiderIcons.plug,
                   height: 50,
                   radius: 16,
-                  onPressed: () => context.push(canReserve ? Routes.reserve(s.id) : Routes.charging(s.id)),
+                  onPressed: () => canReserve
+                      ? context.push(Routes.reserve(s.id))
+                      : context.go(Routes.chargeStart(stationId: s.id, from: Routes.map)),
                 ),
               ),
             ],

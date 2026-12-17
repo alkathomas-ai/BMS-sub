@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late BmsMockBackend b;
   const bay4 = AssetRef(
-    stationId: 'porter1',
-    stationName: 'Porter1',
+    stationId: 'station1',
+    stationName: 'Station1',
     kind: AssetKind.bay,
     cabinetId: 'C1',
     bayNumber: 4,
@@ -19,7 +19,7 @@ void main() {
   });
   tearDown(() => b.dispose());
 
-  Bay bay() => b.station('porter1')!.bay('C1', 4)!;
+  Bay bay() => b.station('station1')!.bay('C1', 4)!;
 
   T ok<T>(Result<T> r) => r.fold((f) => fail('Expected Ok, got ${f.message}'), (v) => v);
 
@@ -123,7 +123,7 @@ void main() {
       ..offline = false
       ..failNext(const ServerFailure());
     expect(
-      (await b.requestPacks(const PackRequestInput(stationId: 'porter1', quantity: 4))).failureOrNull,
+      (await b.requestPacks(const PackRequestInput(stationId: 'station1', quantity: 4))).failureOrNull,
       isA<ServerFailure>(),
     );
   });
@@ -144,21 +144,21 @@ void main() {
   });
 
   test('pack request → approved → dispatched → received updates stock', () async {
-    final req = ok(await b.requestPacks(const PackRequestInput(stationId: 'porter1', quantity: 2)));
+    final req = ok(await b.requestPacks(const PackRequestInput(stationId: 'station1', quantity: 2)));
     expect(req.id, 'REQ-231');
     ok(await b.approveRequest(req.id));
     final sent = ok(await b.dispatchRequest(req.id));
-    final before = (await b.watchStock().first).firstWhere((s) => s.stationId == 'porter1').charging;
+    final before = (await b.watchStock().first).firstWhere((s) => s.stationId == 'station1').charging;
     final done = ok(await b.confirmReceived(req.id, sent.packs.map((p) => p.packId).toList()));
     expect(done.stage, TransferStage.received);
-    final after = (await b.watchStock().first).firstWhere((s) => s.stationId == 'porter1').charging;
+    final after = (await b.watchStock().first).firstWhere((s) => s.stationId == 'station1').charging;
     expect(after, before + 2);
   });
 
   test('return to service is refused while the work order is open', () async {
     final r = await b.sendCommand(
       type: CommandType.returnToService,
-      stationId: 'porter1',
+      stationId: 'station1',
       cabinetId: 'C2',
       bayNumber: 6,
     );

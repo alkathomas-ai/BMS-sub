@@ -31,7 +31,7 @@ class JobDetailPage extends StatelessWidget {
 }
 
 /// Station host contacts (not modelled by the backend yet).
-const _siteContacts = {'porter1': ('Rahul (station host)', '98470 55120')};
+const _siteContacts = {'station1': ('Rahul (station host)', '98470 55120')};
 
 class _JobView extends StatelessWidget {
   const _JobView();

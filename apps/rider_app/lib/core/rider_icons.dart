@@ -71,4 +71,12 @@ abstract final class RiderIcons {
       'M2 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17l4-7h6l4 7M9 10 7 6H4';
   static const door = 'M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12h.01';
   static const wifiOff = 'M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M3 3l18 18';
+
+  // Charge flow (13a → 13i).
+  static const turnRight = 'M9 18V8h8M13 4l4 4-4 4';
+  static const bag = 'M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0';
+  static const film = 'M4 6h16v12H4zM4 10h16M9 6v4M15 6v4';
+  static const coffee = 'M5 8h11v6a5 5 0 0 1-10 0zM16 10h2a2 2 0 0 1 0 4h-2M8 3v2M11 3v2';
+  static const cash = 'M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 10v4M18 10v4';
+  static const walletAlt = 'M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h1';
 }

@@ -75,7 +75,7 @@ class NewWorkOrderState extends Equatable implements ActionState<NewWorkOrderSta
         : AssetRef(stationId: s.id, stationName: s.name, kind: AssetKind.charger, chargerId: charger);
   }
 
-  /// "Porter1 · C1 · Bay 4" / "Porter1 · AC charger 1".
+  /// "Station1 · C1 · Bay 4" / "Station1 · AC charger 1".
   String get assetLabel {
     final s = station?.name ?? '';
     return kind == AssetChoice.bay ? '$s · $cabinetId · Bay $bay' : '$s · AC ${charger.toLowerCase()}';

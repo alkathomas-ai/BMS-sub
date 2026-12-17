@@ -1,6 +1,7 @@
 import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
+import 'sm_type.dart';
 
 /// Artifact scroll body (`.sc`): token background, 20px sides, column with a
 /// fixed gap; bottom padding clears the nav pill (120) or a sticky bar (130).
@@ -131,7 +132,7 @@ class SmDetailHeader extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: BmsType.title.copyWith(color: t.text, fontSize: titleSize, letterSpacing: 0),
+                  style: SmType.header.copyWith(color: t.text, fontSize: titleSize),
                 ),
               ),
               if (subtitleWidget != null)
@@ -163,20 +164,25 @@ class SmMoreButton extends StatelessWidget {
 
 /// Tab-root title: 13px muted overline + 26px headline.
 class SmRootTitle extends StatelessWidget {
-  const SmRootTitle({super.key, required this.title, this.overline, this.trailing});
+  const SmRootTitle({super.key, required this.title, this.overline, this.subtitle, this.trailing});
   final String title;
   final String? overline;
+
+  /// Muted line under the title (Stations v2: "4 stations · GreenMile Fleet").
+  final String? subtitle;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: subtitle != null ? CrossAxisAlignment.center : CrossAxisAlignment.end,
+      spacing: 12,
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: subtitle != null ? 2 : 0,
             children: [
               if (overline != null)
                 Text(
@@ -185,8 +191,15 @@ class SmRootTitle extends StatelessWidget {
                 ),
               Semantics(
                 header: true,
-                child: Text(title, style: BmsType.title.copyWith(color: t.text, fontSize: 26)),
+                child: Text(title, style: SmType.page.copyWith(color: t.text)),
               ),
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: BmsType.caption.copyWith(color: t.mute, fontSize: 13),
+                ),
             ],
           ),
         ),

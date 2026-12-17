@@ -9,6 +9,7 @@ import '../../../../core/ui/sm_battery.dart';
 import '../../../../core/ui/sm_charts.dart';
 import '../../../../core/ui/sm_states.dart';
 import '../../../../core/ui/sm_tokens.dart';
+import '../../../../core/ui/sm_type.dart';
 import '../../domain/bay_series.dart';
 import '../../domain/bay_view.dart';
 
@@ -100,7 +101,7 @@ class BayHero extends StatelessWidget {
     final caption = BmsType.caption.copyWith(color: t.mute, fontSize: 11);
     if (p == null) {
       return [
-        Text('No pack', style: BmsType.title.copyWith(color: t.text, fontSize: 24)),
+        Text('No pack', style: SmType.section.copyWith(color: t.text)),
         Text('Waiting for a rider to drop a pack', style: caption.copyWith(fontSize: 12)),
       ];
     }
@@ -184,7 +185,7 @@ class _BigValue extends StatelessWidget {
       children: [
         Text(
           value,
-          style: BmsType.title.copyWith(color: color, fontSize: 40, height: 1, fontWeight: FontWeight.w700),
+          style: SmType.heroMetric(38).copyWith(color: color),
         ),
         Text(unit, style: BmsType.meta.copyWith(color: t.mute, fontSize: 14)),
       ],

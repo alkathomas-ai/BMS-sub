@@ -1,6 +1,7 @@
 /// Reusable BMS UI components built on `bms_theme` tokens.
 library;
 
+export 'src/bms_appearance.dart';
 export 'src/bms_button.dart';
 export 'src/bms_card.dart';
 export 'src/bms_chip.dart';

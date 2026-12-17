@@ -70,7 +70,7 @@ class _StationTile extends StatelessWidget {
       label: '${st.name}, ${st.area}, $status',
       excludeSemantics: true,
       child: SizedBox(
-        width: 150,
+        width: 168,
         child: BmsTap(
           onTap: () => unawaited(context.push(Routes.station(st.id))),
           radius: 20,
@@ -82,7 +82,7 @@ class _StationTile extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 10,
+            spacing: 8,
             children: [
               Row(
                 children: [
@@ -117,25 +117,21 @@ class _StationTile extends StatelessWidget {
                   ),
                 ],
               ),
-              GridView.count(
-                crossAxisCount: 4,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                mainAxisSpacing: 4,
-                crossAxisSpacing: 4,
-                childAspectRatio: 0.9,
-                children: [
-                  for (final b in bays)
-                    Center(
-                      child: SmBattery.upright(
+              // All 8 bays in one row keeps the card short.
+              Padding(
+                padding: const EdgeInsets.only(right: 4, bottom: 2),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (final b in bays)
+                      SmBattery.upright(
                         mini: true,
                         status: st.isOnline ? SmPackStatus.ofBay(b.state) : SmPackStatus.offline,
                         level: b.pack?.soc,
                         locked: b.lockedOut,
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
               Text(
                 status,

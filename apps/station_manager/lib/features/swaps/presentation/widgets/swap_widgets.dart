@@ -12,6 +12,7 @@ import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_people.dart';
 import '../../../../core/ui/sm_states.dart';
 import '../../../../core/ui/sm_tokens.dart';
+import '../../../../core/ui/sm_type.dart';
 import '../../domain/swap_summary.dart';
 
 /// Summary hero: swaps + revenue, completion bar and legend.
@@ -44,7 +45,7 @@ class SwapSummaryHero extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(value, style: BmsType.title.copyWith(color: t.text, fontSize: 26, height: 1)),
+                  child: Text(value, style: SmType.metric(28).copyWith(color: t.text)),
                 ),
                 Text(
                   label,

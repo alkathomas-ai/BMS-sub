@@ -62,6 +62,10 @@ void main() {
     final repair = RepairCubit(id, g<WorkOrderRepository>(), g<VanStockRepository>());
     addTearDown(repair.close);
     await until(repair, (s) => s.workOrder?.status == WorkOrderStatus.repairing && s.stock != null);
+    // A8 · Riya opens the bay door herself, on site (Sneha never does).
+    expect(repair.state.canOpenDoor, isTrue);
+    expect(await repair.openDoor(), isNotNull);
+    await until(repair, (s) => s.doorOpened);
     for (var i = 0; i < repairChecklist.length; i++) {
       repair.toggleCheck(i);
     }

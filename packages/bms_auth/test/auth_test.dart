@@ -10,25 +10,25 @@ void main() {
 
   group('MockAuthRepository', () {
     test('Station Manager signs in with the demo code', () async {
-      final r = await repo.verifyOtp(phone: '+91 98470 66120', code: '4821', allowedRoles: {UserRole.stationManager});
+      final r = await repo.verifyOtp(phone: '+91 98470 10000', code: '1234', allowedRoles: {UserRole.stationManager});
       expect(r.valueOrNull?.user.role, UserRole.stationManager);
     });
 
     test('wrong code is a validation failure', () async {
-      final r = await repo.verifyOtp(phone: '9847066120', code: '0000', allowedRoles: {UserRole.stationManager});
+      final r = await repo.verifyOtp(phone: '9847010000', code: '0000', allowedRoles: {UserRole.stationManager});
       expect(r.failureOrNull, isA<ValidationFailure>());
     });
 
     test('Service Engineer is refused by the Station Manager app', () async {
-      final r = await repo.verifyOtp(phone: '+919847011234', code: '4821', allowedRoles: {UserRole.stationManager});
+      final r = await repo.verifyOtp(phone: '+919847020002', code: '4821', allowedRoles: {UserRole.stationManager});
       final f = r.failureOrNull;
       expect(f, isA<RoleNotAllowedFailure>());
       expect(f!.message, 'This number belongs to a Service Engineer account.');
     });
 
     test('Service app accepts both Service Manager and Service Engineer', () async {
-      final sm = await repo.verifyOtp(phone: '+919847000000', code: '4821', allowedRoles: serviceRoles);
-      final se = await repo.verifyOtp(phone: '+919847011234', code: '4821', allowedRoles: serviceRoles);
+      final sm = await repo.verifyOtp(phone: '+919847020001', code: '4821', allowedRoles: serviceRoles);
+      final se = await repo.verifyOtp(phone: '+919847020002', code: '4821', allowedRoles: serviceRoles);
       expect(sm.valueOrNull?.user.role, UserRole.serviceManager);
       expect(se.valueOrNull?.user.role, UserRole.serviceEngineer);
     });
@@ -53,10 +53,10 @@ void main() {
   group('OtpSignInCubit', () {
     blocTest<OtpSignInCubit, OtpSignInState>(
       'phone → code → done',
-      build: () => OtpSignInCubit(repo, allowedRoles: {UserRole.stationManager}, initialPhone: '+91 98470 66120'),
+      build: () => OtpSignInCubit(repo, allowedRoles: {UserRole.stationManager}, initialPhone: '+91 98470 10000'),
       act: (c) async {
         await c.sendOtp();
-        await c.verify('4821');
+        await c.verify('1234');
       },
       expect: () => [
         isA<OtpSignInState>().having((s) => s.step, 'step', OtpStep.sendingOtp),
@@ -77,7 +77,7 @@ void main() {
   group('AuthCubit', () {
     test('restore drops a stored session for a role the app does not accept', () async {
       final store = SessionStore(InMemorySecureStore());
-      final s = (await repo.verifyOtp(phone: '+919847011234', code: '4821', allowedRoles: serviceRoles)).valueOrNull!;
+      final s = (await repo.verifyOtp(phone: '+919847020002', code: '4821', allowedRoles: serviceRoles)).valueOrNull!;
       await store.write(s);
       final cubit = AuthCubit(repository: repo, store: store, allowedRoles: {UserRole.stationManager});
       await cubit.restore();
@@ -89,8 +89,8 @@ void main() {
     test('restore keeps a valid session and signOut clears it', () async {
       final store = SessionStore(InMemorySecureStore());
       final s = (await repo.verifyOtp(
-        phone: '+919847066120',
-        code: '4821',
+        phone: '+919847010000',
+        code: '1234',
         allowedRoles: {UserRole.stationManager},
       )).valueOrNull!;
       await store.write(s);

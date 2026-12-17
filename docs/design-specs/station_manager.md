@@ -196,14 +196,14 @@ Prop knobs exposed by base screens (useful as state variants to support):
 | Alerts | "View" | Station detail |
 | Swaps | Back ("Back to Porter1") | Station detail |
 | Inventory | (sheets only) | — |
-| Account | Service Manager "Call" | `tel:+919847000000` |
+| Account | Service Manager "Call" | `tel:+919847020001` |
 | Account | Notification rows | see list in §3.12 |
 | Account | "Sign out" | Sign in |
 | Work order detail | Back ("Back to alerts") | Alerts |
 | Work order detail | Bay row "Porter1 · C1 · Bay 4" | Bay control |
 | Work order detail | "Reply to Vikram" (A3) | Messages |
 | Work order detail | "Open the door" (A10 banner) | BayControlA10 |
-| Work order detail | Engineer "Call" | `tel:+919847011234` |
+| Work order detail | Engineer "Call" | `tel:+919847020002` |
 | Work order detail | Engineer "Message" | Messages |
 | Work order detail | "Messages · N" (timeline header) | Messages |
 | Work order detail | Bottom bar default button | per step (§4.2) |
@@ -251,7 +251,7 @@ Root column: padding `54 24 32`, gap 22, NOT scrollable (fixed layout).
    - "Live bays" — `I.battery`, bg `t.chip`, fg `t.accText`
    - "Alerts" — `I.bell`, bg `t.badBg`, fg `t.bad`
    - "Inventory" — `I.box`, bg `t.infoBg`, fg `t.info`
-4. **Phone input** (`fu d3`): height 56, radius 16, 1px `t.line`, bg `t.surf`, text `t.text` 16px w600, padding `0 16 0 48`; leading icon `I.phone` 20/1.9 `t.mute` at left 16, top 17. Accessible label "Phone number or customer ID". Prefilled value **"+91 98470 66120"**.
+4. **Phone input** (`fu d3`): height 56, radius 16, 1px `t.line`, bg `t.surf`, text `t.text` 16px w600, padding `0 16 0 48`; leading icon `I.phone` 20/1.9 `t.mute` at left 16, top 17. Accessible label "Phone number or customer ID". Prefilled value **"+91 98470 10000"**.
 5. **Footer** (`fu d4`, pushed to bottom with margin-top auto, column gap 12):
    - Primary button **"Send OTP"** (height 56, radius 18) with leading `I.msg` 18/2.2 → Verify OTP.
    - Caption row centred gap 6: `I.shield` 14/1.9 + "Only Station Managers can sign in" — 12px `t.mute`.
@@ -260,7 +260,7 @@ Root column: padding `54 24 32`, gap 22, NOT scrollable (fixed layout).
 Root column padding `54 24 32`, gap 22, not scrollable.
 1. **Header** (`fu`): Back button → Sign in (aria "Back to sign in"); text "Step 2 of 2" 14px w600 `t.mute`.
 2. **Illustration** (`fu d1`, decorative, height 180, centred): glow circle 180 `radial-gradient(t.glow)`; floating card (`float`) 104×150 radius 22 bg `t.surf` 1px `t.line`, shadow `0 20px 40px rgba(10,12,15,0.10)`, column gap 10: 52×52 r16 `t.acc` tile with `I.msg` 26/2 in `#0A0C0F`; row of 4 dots 10×10 `t.accText` gap 4 popping in (`ty`, staggered d1–d4).
-3. **Title block** (`fu d2`, centred, gap 6): H1 "Enter your code" 700 26px ls −0.02em; "Sent to +91 98470 66120" 14px `t.mute`.
+3. **Title block** (`fu d2`, centred, gap 6): H1 "Enter your code" 700 26px ls −0.02em; "Sent to +91 98470 10000" 14px `t.mute`.
 4. **OTP boxes** (`fu d3`): 4-col grid gap 12, side padding 12. Box: height 68, radius 18, bg `t.surf`, **2px border `t.accText`**, digit 700 30px (pop-in `ty`, staggered d2..d5). Digits: **4 8 2 1**. Accessible group "One-time code".
 5. **Mock chip** (`fu d4`, centred): padding 6 12, radius 999, bg `t.chip`, fg `t.accText`, 12px w700, icon `I.bolt` 13/2.2, text "Filled in for you · mock mode". (Dev/mock affordance — in production this represents SMS auto-fill; show only in mock builds.)
 6. **Result area** (`fu d5`, bottom via margin-top auto, column gap 12) — one of:
@@ -546,9 +546,9 @@ Scroll body padding `54 20 120`, gap 16. Bottom nav, **Inventory** active. Local
 Scroll body padding `54 20 120`, gap 16. Bottom nav, **Account** active. Prop `connection` live|reconnecting. Local state: prefs `faults:true, offline:true, stock:true, transfers:false`, `read:false`.
 1. H1 "Account" (`fu`) 700 26px ls −0.02em.
 2. **Profile hero** (`fu d1`): padding 18 r26 `t.hero` 1px `t.hLine` column gap 14.
-   - Row gap 14: avatar 60 circle `t.acc` "SP" 700 20px `#0A0C0F`; column gap 3: "Sneha Pillai" 19px bold; "Station Manager · +91 98470 66120" 13px `t.hMute`; tag (padding 3 8 r7 `t.hTint` 11px w700, `I.users` 12/2.2) "GreenMile Fleet · Franchise".
+   - Row gap 14: avatar 60 circle `t.acc` "SP" 700 20px `#0A0C0F`; column gap 3: "Sneha Pillai" 19px bold; "Station Manager · +91 98470 10000" 13px `t.hMute`; tag (padding 3 8 r7 `t.hTint` 11px w700, `I.users` 12/2.2) "GreenMile Fleet · Franchise".
    - Horizontal pills (gap 6, scroll): padding 6 10 r999 `t.hTint` 12px w700 with 8px status dot: Porter1 (`t.bad`), Porter2 (`t.hRing`), Porter3 (`t.warn`), Porter5 (`t.mute`).
-3. **Service Manager card** (`fu d2`): padding 14 r22 `t.surf` 1px `t.line` row gap 12: avatar 46 `t.surf2` "VK" 14px w800; "Your Service Manager" 12px `t.mute` / "Vikram · Kochi region" 15px bold; primary compact (46h, padding 0 16, r14) `I.phone` 17/2.2 "Call" → `tel:+919847000000`.
+3. **Service Manager card** (`fu d2`): padding 14 r22 `t.surf` 1px `t.line` row gap 12: avatar 46 `t.surf2` "VK" 14px w800; "Your Service Manager" 12px `t.mute` / "Vikram · Kochi region" 15px bold; primary compact (46h, padding 0 16, r14) `I.phone` 17/2.2 "Call" → `tel:+919847020001`.
 4. **Connection status** (`fu d3`): padding 12 14 r18 row gap 12:
    - live: bg `t.chip`; dot 10 `t.hRing` `pulse`; "Live · connected" 14px bold; "Bays, alerts and notifications update as they happen" 12px `t.mute`; trailing `I.signal` 18/1.9 `t.mute`.
    - reconnecting: bg `t.warnBg`; dot `t.warn` `chg` blink; "Reconnecting…"; "Checking every 15 s · last updated 10:42"; trailing `I.cycle`.
@@ -573,7 +573,7 @@ Step-driven; full per-step table in §4.2. Scroll body padding `54 20 130`, gap 
 3. **Bay row** (`fu d1`, link → Bay control): padding 12 14 r18 `t.surf` 1px `t.line` row gap 12: tile 44 r14 (`t.badBg`/`t.bad`, or `t.chip`/`t.accText` at A13) `I.cabinet` 22/1.9; "Porter1 · C1 · Bay 4" 15px bold; "PK-127 · <bayState>" 12px `t.mute`; trailing `I.chevron` 18/2.2.
 4. **Question banner** (A3 only; role status): padding 14 r20 bg `t.warnBg` column gap 10: avatar 34 `t.surf` "VK" 12px w800; "Vikram asks · 09:14" 14px bold; "“Is the cabinet fan running?”" 13px. Primary compact (44h r14 14px) `I.msg` 16/2.2 "Reply to Vikram" → Messages.
 5. **Door request banner** (A10 only): padding 14 r20 bg `t.chip`: avatar 34 `t.acc` "RN"; "Riya asks · 09:33"; "“Please open the C1 · Bay 4 door.”"; primary `I.latch` "Open the door" → BayControlA10.
-6. **Engineer card** (A6 onward; `fu d2`): padding 14 r20 `t.surf` 1px `t.line` column gap 12. Row gap 12: avatar 44 `t.acc` "RN" 14px w800; "Riya Nair · Engineer" 15px bold; sub 12px `t.mute`; tag padding 4 8 r8 11px w700 nowrap tone. 2-col grid gap 8 of buttons 42h r12 bg `t.surf2` 13px w700 icon 15/1.9: `I.phone` "Call" (`tel:+919847011234`), `I.msg` "Message" → Messages.
+6. **Engineer card** (A6 onward; `fu d2`): padding 14 r20 `t.surf` 1px `t.line` column gap 12. Row gap 12: avatar 44 `t.acc` "RN" 14px w800; "Riya Nair · Engineer" 15px bold; sub 12px `t.mute`; tag padding 4 8 r8 11px w700 nowrap tone. 2-col grid gap 8 of buttons 42h r12 bg `t.surf2` 13px w700 icon 15/1.9: `I.phone` "Call" (`tel:+919847020002`), `I.msg` "Message" → Messages.
 7. **Reopened banner** (after "Not fixed"; role status): padding 14 r20 `t.badBg` row gap 12: tile 44 r14 `t.surf`/`t.bad` `I.cycle` 22/1.9; "Reported as not fixed" 15px bold; "“<reason>” · sent back to Vikram · bay stays locked" 12px `t.mute`.
 8. **Timeline** (`fu d3`): header row: section label "Timeline"; link (32h, 12px w700 `t.accText`, `I.msg` 14/2.2) "Messages · <n>" → Messages. Card padding 14 r20 `t.surf` 1px `t.line`; rows (30px circles, icon 14/2.2, title 13px bold, sub 12px `t.mute`) **newest first**; last row has no rail line. Events are the master list in §4.2 truncated to the current step.
 9. **Sticky bottom bar** (one of):
@@ -712,7 +712,7 @@ Default form already filled for the story (Porter1, Bay, C1, Bay 4, Cell over-te
 
 ### Roles / User
 - `User { id, name, phone, role, org, region? }`
-- Roles seen: **Station Manager** (this app; Sneha Pillai, +91 98470 66120), **Service Manager** (Vikram, Kochi region, phone +919847000000), **Service Engineer** (Riya Nair +919847011234, Anil Kumar, Joseph Mathew), **Inventory Manager** (unnamed), **Super Admin** (escalation target), **Rider** (customer). Only Station Managers may sign in (VerifyOtp refuses other roles: "This number belongs to a Service Engineer account.").
+- Roles seen: **Station Manager** (this app; Sneha Pillai, +91 98470 10000), **Service Manager** (Vikram, Kochi region, phone +919847020001), **Service Engineer** (Riya Nair +919847020002, Anil Kumar, Joseph Mathew), **Inventory Manager** (unnamed), **Super Admin** (escalation target), **Rider** (customer). Only Station Managers may sign in (VerifyOtp refuses other roles: "This number belongs to a Service Engineer account.").
 - Organisation: `Fleet/Franchise { name: 'GreenMile Fleet', type: 'Franchise', stations: 4 }`.
 - Auth: phone number or customer ID → OTP (4 digits).
 

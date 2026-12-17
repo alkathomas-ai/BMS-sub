@@ -98,6 +98,31 @@ void main() {
       expect(c.state.qty(part), 0);
     });
 
+    test('the engineer opens the bay door on site; it is logged', () async {
+      final c = await repairing('WO-1045');
+      expect(c.state.canOpenDoor, isTrue);
+      expect(c.state.doorOpened, isFalse);
+
+      expect(await c.openDoor(), isNotNull);
+      final s = await until(c, (s) => s.doorOpened);
+      expect(s.feedback?.message, 'Door opened · logged');
+      expect(s.lastDoorOpening?.title, 'Door opened on site');
+      expect(s.lastDoorOpening?.actorName, People.riya.name);
+      expect(s.canOpenDoor, isTrue, reason: 'every opening is logged, so it may be opened again');
+    });
+
+    test('the door cannot be opened before the engineer is on site', () async {
+      final job = JobDetailCubit('WO-1045', g<WorkOrderRepository>());
+      addTearDown(job.close);
+      await until(job, (s) => s.status == LoadStatus.ready);
+      final c = RepairCubit('WO-1045', g<WorkOrderRepository>(), g<VanStockRepository>());
+      addTearDown(c.close);
+      final s = await until(c, (s) => s.workOrder != null);
+      expect(s.workOrder!.status, WorkOrderStatus.assigned);
+      expect(s.canOpenDoor, isFalse);
+      expect(await c.openDoor(), isNull);
+    });
+
     test('can’t fix puts the job on hold, resume returns to repairing', () async {
       final c = await repairing('WO-1045');
       expect(await c.putOnHold(holdReasons.first.$1, '   '), isNull);

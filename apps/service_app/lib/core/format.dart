@@ -78,7 +78,7 @@ abstract final class SvcFormat {
 
   static String first(String? name) => (name ?? '').split(' ').first;
 
-  /// `98470 11234` → `+919847011234` dial digits.
+  /// `98470 20002` → `+919847020002` dial digits.
   static String dial(String phone) {
     final d = phone.replaceAll(RegExp(r'\D'), '');
     return d.length == 10 ? '+91$d' : '+$d';

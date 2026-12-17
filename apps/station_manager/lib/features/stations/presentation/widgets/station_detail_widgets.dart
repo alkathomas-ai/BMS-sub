@@ -11,6 +11,7 @@ import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_people.dart';
 import '../../../../core/ui/sm_states.dart';
 import '../../../../core/ui/sm_tokens.dart';
+import '../../../../core/ui/sm_type.dart';
 import '../cubit/station_detail_cubit.dart';
 
 /// "Cabinet 1" for `C1`; other ids are shown as they are.
@@ -375,7 +376,7 @@ class SwapsMiniCard extends StatelessWidget {
               ),
               Text(
                 '${station.swapsToday}',
-                style: BmsType.title.copyWith(color: t.text, fontSize: 20, height: 1),
+                style: SmType.metric(20).copyWith(color: t.text),
               ),
             ],
           ),

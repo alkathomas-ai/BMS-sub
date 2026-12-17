@@ -2,6 +2,7 @@ import 'package:bms_theme/bms_theme.dart';
 import 'package:flutter/material.dart';
 
 import 'motion.dart';
+import 'sm_type.dart';
 
 /// Vertical battery glyph: *mini* (14×22, Stations / ReportFault) or
 /// *medium* (24×40, Station detail bay tile).
@@ -172,9 +173,7 @@ class SmCellStack extends StatelessWidget {
                 ),
                 Text(
                   '$soc%',
-                  style: BmsType.title.copyWith(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                  style: SmType.metric(22).copyWith(
                     color: t.text,
                     shadows: [Shadow(color: t.surf, offset: const Offset(0, 1))],
                   ),

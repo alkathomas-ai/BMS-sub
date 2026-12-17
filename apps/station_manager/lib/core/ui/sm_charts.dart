@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'motion.dart';
 import 'sm_tokens.dart';
+import 'sm_type.dart';
 
 /// One slice of a [SmRing] or [SmStackedBar].
 class SmSlice {
@@ -104,7 +105,7 @@ class SmRingCenter extends StatelessWidget {
       children: [
         Text(
           value,
-          style: BmsType.title.copyWith(color: t.text, fontSize: fontSize, height: 1, fontWeight: FontWeight.w700),
+          style: SmType.metric(fontSize).copyWith(color: t.text),
         ),
         if (caption.isNotEmpty) Text(caption, style: BmsType.caption.copyWith(color: t.mute, fontSize: 11)),
       ],
@@ -561,7 +562,7 @@ class SmStatTile extends StatelessWidget {
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: BmsType.title.copyWith(color: c, fontSize: 22, height: 1, fontWeight: FontWeight.w700),
+                  style: SmType.metric(22).copyWith(color: c),
                 ),
               ),
             ],

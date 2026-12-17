@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bms_auth/bms_auth.dart';
-import 'package:bms_core/bms_core.dart';
 import 'package:bms_shared/bms_shared.dart';
 import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
@@ -13,16 +12,14 @@ import '../../../../core/dialer.dart';
 import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_scaffold.dart';
-import '../../../notifications/presentation/cubit/notifications_cubit.dart';
-import '../../../notifications/presentation/widgets/notification_row.dart';
-import '../../../notifications/presentation/widgets/open_notification.dart';
 import '../../../stations/presentation/cubit/stations_cubit.dart';
 import '../../domain/team_directory.dart';
 import '../cubit/connection_cubit.dart';
 import '../cubit/notification_prefs_cubit.dart';
 import '../widgets/account_widgets.dart';
 
-/// 12 Account — profile, Service Manager, connection, preferences, inbox, sign out.
+/// 12 Account — profile, Service Manager, connection, notification settings,
+/// appearance, sign out. (Notifications themselves live behind the bell.)
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
 
@@ -43,16 +40,30 @@ class AccountPage extends StatelessWidget {
     if (context.mounted) showBmsToast(context, msg);
   }
 
+  /// Rider-style appearance sheet: Dark / Light / System, applied at once.
+  Future<void> _appearance(BuildContext context) {
+    final cubit = context.read<AppearanceCubit>();
+    return showBmsAppearanceSheet(
+      context,
+      builder: (_) => BlocBuilder<AppearanceCubit, ThemeMode>(
+        bloc: cubit,
+        builder: (_, mode) => BmsAppearanceSheet(
+          mode: mode,
+          appName: 'BMS Station',
+          onChanged: (m) => unawaited(cubit.set(m)),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    final now = GetIt.I<Clock>().now();
     final sm = GetIt.I<TeamDirectory>().serviceManager;
     final user = context.select((AuthCubit c) => c.state.user);
     final stations = context.select((StationsCubit c) => c.state.stations);
     final connection = context.watch<ConnectionCubit>().state;
     final prefs = context.watch<NotificationPrefsCubit>().state;
-    final notes = context.watch<NotificationsCubit>().state;
     final theme = context.watch<AppearanceCubit>().state;
     return SmScrollPage(
       bottomPadding: SmScrollPage.navPadding,
@@ -84,52 +95,7 @@ class AccountPage extends StatelessWidget {
         ),
         FadeUp(
           index: 4,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              const SmSectionLabel('Appearance'),
-              SmSegmented<ThemeMode>(
-                height: 44,
-                value: theme,
-                onChanged: (m) => unawaited(context.read<AppearanceCubit>().set(m)),
-                segments: const [
-                  SmSegment(ThemeMode.light, 'Light'),
-                  SmSegment(ThemeMode.dark, 'Dark'),
-                  SmSegment(ThemeMode.system, 'System'),
-                ],
-              ),
-            ],
-          ),
-        ),
-        FadeUp(
-          index: 5,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              SmSectionLabel(
-                notes.unread == 0 ? 'Notifications' : 'Notifications · ${notes.unread} unread',
-                trailing: notes.unread == 0
-                    ? null
-                    : BmsTap(
-                        onTap: () => unawaited(context.read<NotificationsCubit>().markAllRead()),
-                        radius: 8,
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                        child: Text(
-                          'Mark all read',
-                          style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w700),
-                        ),
-                      ),
-              ),
-              NotificationList(
-                items: notes.items.take(4).toList(),
-                now: now,
-                compact: true,
-                onOpen: (n) => openNotification(context, n),
-              ),
-            ],
-          ),
+          child: BmsAppearanceRow(mode: theme, onTap: () => unawaited(_appearance(context))),
         ),
         FadeUp(
           index: 5,

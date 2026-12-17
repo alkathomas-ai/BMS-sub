@@ -10,7 +10,20 @@ import '../../../../core/format.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../notifications/presentation/cubit/notifications_cubit.dart';
 
-/// Appearance: Light / Dark / System (persisted by [AppearanceCubit]).
+/// Rider-style appearance sheet: Dark / Light / System, applied at once.
+Future<void> showAppearance(BuildContext context) {
+  final cubit = di<AppearanceCubit>();
+  return showBmsAppearanceSheet(
+    context,
+    builder: (_) => BlocBuilder<AppearanceCubit, ThemeMode>(
+      bloc: cubit,
+      builder: (_, mode) => BmsAppearanceSheet(mode: mode, appName: 'BMS Service', onChanged: cubit.set),
+    ),
+  );
+}
+
+/// Appearance row (Light / Dark / System, persisted by [AppearanceCubit]);
+/// opens the appearance sheet.
 class AppearanceSection extends StatelessWidget {
   const AppearanceSection({super.key});
 
@@ -18,15 +31,9 @@ class AppearanceSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const SvcSection(label: 'Appearance'),
-      const SizedBox(height: 10),
       BlocBuilder<AppearanceCubit, ThemeMode>(
         bloc: di<AppearanceCubit>(),
-        builder: (_, mode) => SvcSegmented<ThemeMode>(
-          segments: const [(ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark'), (ThemeMode.system, 'System')],
-          value: mode,
-          onChanged: di<AppearanceCubit>().set,
-        ),
+        builder: (context, mode) => BmsAppearanceRow(mode: mode, onTap: () => showAppearance(context)),
       ),
     ],
   );

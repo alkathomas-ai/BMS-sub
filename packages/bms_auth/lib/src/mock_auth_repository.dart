@@ -19,17 +19,17 @@ abstract final class DemoAccounts {
     AppUser(
       id: 'u-sneha',
       name: 'Sneha Pillai',
-      phone: '+919847066120',
+      phone: '+919847010000',
       role: UserRole.stationManager,
       organisation: 'GreenMile Fleet',
     ),
-    '4821',
+    '1234',
   );
   static const vikram = DemoAccount(
     AppUser(
       id: 'u-vikram',
       name: 'Vikram Krishnan',
-      phone: '+919847000000',
+      phone: '+919847020001',
       role: UserRole.serviceManager,
       organisation: 'ICE Service',
       region: 'Kochi',
@@ -40,7 +40,7 @@ abstract final class DemoAccounts {
     AppUser(
       id: 'u-riya',
       name: 'Riya Nair',
-      phone: '+919847011234',
+      phone: '+919847020002',
       role: UserRole.serviceEngineer,
       organisation: 'ICE Service',
       region: 'Kochi',

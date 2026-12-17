@@ -194,8 +194,11 @@ abstract class WorkOrder with _$WorkOrder {
     String? reopenReason,
     String? declineReason,
 
-    /// Engineer asked the Station Manager to open the bay door.
+    /// Legacy, never set: the engineer now opens the bay door themselves
+    /// (docs/app_workflows.md, bay door rule). Kept to avoid regenerating code.
     @Default(false) bool doorRequested,
+
+    /// The bay door was opened on site for this job (logged as an event).
     @Default(false) bool doorOpened,
 
     /// Repair checklist items ticked by the engineer.

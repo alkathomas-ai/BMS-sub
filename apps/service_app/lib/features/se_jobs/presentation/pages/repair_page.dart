@@ -75,7 +75,7 @@ class _RepairViewState extends State<_RepairView> {
               ),
               trailing: [SvcStatusChip(label: s.onHold ? 'On hold' : 'Repairing', tone: BmsTone.warn, header: true)],
             ),
-            if (bay) _DoorStrip(state: s, onAsk: c.requestDoor),
+            if (bay && (s.canOpenDoor || s.doorOpened)) _DoorStrip(state: s, onOpen: () => _openDoor(context, c, wo)),
             SvcSection(label: 'Checklist', trailing: '${s.checks.length} of 5'),
             Column(
               children: [
@@ -150,19 +150,46 @@ class _RepairViewState extends State<_RepairView> {
   }
 }
 
+/// Confirm, then open the bay door (assigned engineer, on site).
+Future<void> _openDoor(BuildContext context, RepairCubit c, WorkOrder wo) async {
+  final ok = await showSvcSheet<bool>(
+    context,
+    builder: (ctx) => SvcSheetBody(
+      title: 'Open ${wo.asset.shortLabel} door?',
+      subtitle:
+          'Only open it while you are at the cabinet. The opening is logged on ${wo.id} and '
+          'Sneha (Station manager) and Vikram (Service manager) are told.',
+      children: [
+        BmsButton(
+          key: const Key('confirm-open-door'),
+          label: 'Open bay door',
+          icon: BmsIcons.latch,
+          height: 54,
+          radius: 16,
+          onPressed: () => Navigator.pop(ctx, true),
+        ),
+        BmsButton.secondary(label: 'Cancel', height: 54, radius: 16, onPressed: () => Navigator.pop(ctx, false)),
+      ],
+    ),
+  );
+  if (ok ?? false) await c.openDoor();
+}
+
 class _DoorStrip extends StatelessWidget {
-  const _DoorStrip({required this.state, required this.onAsk});
+  const _DoorStrip({required this.state, required this.onOpen});
   final RepairState state;
-  final VoidCallback onAsk;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
     final wo = state.workOrder!;
     final opened = state.doorOpened;
-    final waiting = state.doorRequested && !opened;
-    final openedAt = wo.events.where((e) => e.title.startsWith('Door opened')).lastOrNull?.at;
+    final last = state.lastDoorOpening;
+    final remote = last?.title == 'Door opened remotely';
+    final by = remote ? ' · by ${last?.actorName?.split(' ').first ?? 'Vikram'} (remote)' : '';
     return Container(
+      key: const Key('door-strip'),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: opened ? t.chip : t.surf,
@@ -172,7 +199,7 @@ class _DoorStrip extends StatelessWidget {
       child: Row(
         children: [
           BmsIconTile(
-            icon: BmsIcons.latch,
+            icon: opened ? BmsIcons.check : BmsIcons.latch,
             size: 36,
             radius: 12,
             iconSize: 18,
@@ -184,32 +211,37 @@ class _DoorStrip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  opened ? 'Door opened by Sneha' : (waiting ? 'Waiting for Sneha' : 'Bay door closed?'),
-                  style: SvcText.strong(14, t.text),
-                ),
+                Text(opened ? 'Door opened · logged' : 'Bay door closed', style: SvcText.strong(14, t.text)),
                 Text(
                   opened
-                      ? '${wo.asset.label}${openedAt == null ? '' : ' · ${BmsFormat.hm(openedAt)}'} · acknowledged'
-                      : (waiting
-                            ? 'Asked to open ${wo.asset.shortLabel} remotely'
-                            : 'Sneha can open it remotely from her app'),
+                      ? '${wo.asset.shortLabel}${last == null ? '' : ' · ${BmsFormat.hm(last.at)}'}$by'
+                      : 'Open it from here at the cabinet',
                   style: SvcText.s(12, color: t.mute),
                 ),
               ],
             ),
           ),
-          if (waiting)
-            const SvcSpinner(size: 18)
-          else if (!opened)
+          if (!opened && state.canOpenDoor)
             SvcSoftButton(
-              label: 'Ask Sneha',
+              label: 'Open bay door',
+              icon: BmsIcons.latch,
+              iconColor: t.onAcc,
               height: 40,
               radius: 12,
               fontSize: 13,
               background: t.acc,
               color: t.onAcc,
-              onPressed: state.busy ? null : onAsk,
+              onPressed: state.busy ? null : onOpen,
+            )
+          else if (opened && state.canOpenDoor)
+            SvcSoftButton(
+              label: 'Open again',
+              height: 36,
+              radius: 12,
+              fontSize: 12,
+              background: t.surf,
+              bordered: true,
+              onPressed: state.busy ? null : onOpen,
             ),
         ],
       ),

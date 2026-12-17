@@ -84,10 +84,12 @@ state.
 | `reopen`, `escalate` | `{reason}` | SM |
 | `priority` | `{priority}` | SM |
 | `decline` | `{reason}` | SE |
-| `accept`, `start-travel`, `arrive`, `start-repair`, `request-door`, `resume` | | SE |
+| `accept`, `start-travel`, `arrive`, `start-repair`, `resume` | | SE |
+| `open-door` | (assigned engineer, on site; logged, both managers notified) | SE |
+| `remote-open-door` | (backup unlock only) | SvM |
 | `hold` | `{reason, finding}` | SE |
 | `resolve` | `{checklistDone, photoCount, rootCause, parts, notes?, summary?}` (photo upload: see open questions) | SE |
-| `open-door`, `confirm` | | StM |
+| `confirm` | | StM |
 | `not-fixed` | `{reason}` | StM |
 
 `POST /work-orders` takes `{asset, title, priority, kind, description?, lockAsset}` (SM).

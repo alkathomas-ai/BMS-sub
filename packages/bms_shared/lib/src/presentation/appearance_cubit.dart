@@ -5,9 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// Light / dark / system appearance, persisted in shared preferences
 /// (Account → Appearance in every app).
 class AppearanceCubit extends Cubit<ThemeMode> {
-  AppearanceCubit(this._store, {String key = 'appearance'})
-      : _key = key,
-        super(_parse(_store.getString(key)));
+  AppearanceCubit(this._store, {String key = 'appearance'}) : _key = key, super(_parse(_store.getString(key)));
 
   final KeyValueStore _store;
   final String _key;

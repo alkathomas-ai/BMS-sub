@@ -12,6 +12,7 @@ import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_sheet.dart';
 import '../../../../core/ui/sm_states.dart';
 import '../../../../core/ui/sm_tokens.dart';
+import '../../../../core/ui/sm_type.dart';
 import '../../../stations/domain/station_health.dart';
 import '../../domain/home_metrics.dart';
 import '../cubit/home_cubit.dart';
@@ -32,9 +33,10 @@ class BatteriesCard extends StatelessWidget {
       excludeSemantics: true,
       child: SmCard(
         onTap: () => showBatteriesSheet(context, s),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
+          spacing: 8,
           children: [
             Text(
               'Batteries',
@@ -42,10 +44,12 @@ class BatteriesCard extends StatelessWidget {
             ),
             Center(
               child: SmRing(
+                size: 80,
+                thickness: 9,
                 // Empty bays show as track, so the ring reads "how full".
                 total: s.packs + s.empty,
                 slices: [SmSlice(s.ready, sm.ready), SmSlice(s.charging, sm.charging), SmSlice(s.faulted, sm.fault)],
-                center: SmRingCenter('${s.packs}', 'packs'),
+                center: SmRingCenter('${s.packs}', 'packs', fontSize: 20),
               ),
             ),
             SmBatteryKey(
@@ -79,6 +83,7 @@ class SwapsTodayCard extends StatelessWidget {
     final peak = HomeMetrics.hourLabel(series.peakHour);
     return SmCard(
       semanticLabel: '$total swaps today, $changeText vs yesterday, peak at $peak',
+      padding: const EdgeInsets.all(14),
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,7 +100,7 @@ class SwapsTodayCard extends StatelessWidget {
               children: [
                 Text(
                   '$total',
-                  style: BmsType.title.copyWith(color: t.text, fontSize: 28, height: 1, fontWeight: FontWeight.w700),
+                  style: SmType.metric(28).copyWith(color: t.text),
                 ),
                 Text(
                   changeText,
@@ -107,11 +112,11 @@ class SwapsTodayCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             SmBars(
               // A List<num> on purpose: SmBars reduces with math.max, which throws on a List<int>.
               values: <num>[...series.values],
-              height: 92,
+              height: 64,
               startLabel: HomeMetrics.hourLabel(HomeMetrics.firstHour).replaceAll(' ', ''),
               endLabel: 'Now',
             ),

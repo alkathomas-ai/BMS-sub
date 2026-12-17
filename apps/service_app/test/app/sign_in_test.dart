@@ -47,7 +47,7 @@ void main() {
 
   testWidgets('a Station Manager number is refused with the role message', (tester) async {
     await pumpSignIn(tester);
-    await signIn(tester, '+91 98470 66120', '4821');
+    await signIn(tester, '+91 98470 10000', '1234');
     expect(find.text('This number belongs to a Station Manager account.'), findsOneWidget);
     expect(find.text('Use another number'), findsOneWidget);
     expect(find.byType(RoleShell), findsNothing);
@@ -56,7 +56,7 @@ void main() {
 
   testWidgets('a wrong code keeps the user on the code step', (tester) async {
     await pumpSignIn(tester);
-    await signIn(tester, '+91 98470 11234', '0000');
+    await signIn(tester, '+91 98470 20002', '0000');
     expect(find.text('That code is not right. Check the SMS and try again.'), findsOneWidget);
     expect(find.byType(RoleShell), findsNothing);
     await finish(tester);
@@ -64,7 +64,7 @@ void main() {
 
   testWidgets('Riya’s number and code open the engineer shell', (tester) async {
     await pumpSignIn(tester);
-    await signIn(tester, '+91 98470 11234', '4821');
+    await signIn(tester, '+91 98470 20002', '4821');
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }

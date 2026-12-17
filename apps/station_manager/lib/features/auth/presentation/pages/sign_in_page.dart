@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_controls.dart';
+import '../../../../core/ui/sm_type.dart';
 import '../widgets/sign_in_hero.dart';
 
 /// 01 Sign in — phone number, "Send OTP".
@@ -125,7 +126,10 @@ class _Brand extends StatelessWidget {
         ),
         Semantics(
           header: true,
-          child: Text('Run your stations, bay by bay.', style: BmsType.display.copyWith(color: t.text)),
+          child: Text(
+            'Run your stations, bay by bay.',
+            style: SmType.page.copyWith(color: t.text, fontSize: 30, height: 1.1),
+          ),
         ),
       ],
     );

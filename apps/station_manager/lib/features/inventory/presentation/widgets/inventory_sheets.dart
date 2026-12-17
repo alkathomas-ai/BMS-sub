@@ -3,9 +3,12 @@ import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/format.dart';
 import '../../../../core/icons.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_sheet.dart';
+import '../../../../core/ui/sm_tokens.dart';
+import '../../../../core/ui/sm_type.dart';
 import 'stock_card.dart';
 
 const kMinPacks = 1;
@@ -83,12 +86,7 @@ class _RequestBodyState extends State<_RequestBody> {
                     children: [
                       Text(
                         '$_qty',
-                        style: BmsType.title.copyWith(
-                          fontSize: 32,
-                          height: 1,
-                          color: t.text,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: SmType.metric(32).copyWith(color: t.text),
                       ),
                       Text(
                         'packs · fills the empty bays',
@@ -117,7 +115,7 @@ class _RequestBodyState extends State<_RequestBody> {
       selected: selected,
       inMutuallyExclusiveGroup: true,
       button: true,
-      label: '${shortStation(s)}, ${s.empty} empty bays',
+      label: '${shortStation(s)}, ${SmFormat.plural(s.empty, 'empty bay')}',
       excludeSemantics: true,
       child: BmsTap(
         onTap: () => setState(() {
@@ -125,8 +123,8 @@ class _RequestBodyState extends State<_RequestBody> {
           _qty = defaultQuantity(s);
         }),
         radius: 14,
-        color: selected ? t.chip : t.bg,
-        border: Border.all(color: selected ? t.accText : t.line, width: 1.5),
+        color: selected ? context.smTint(t.acc) : context.sm.soft,
+        border: Border.all(color: selected ? context.sm.linkText : Colors.transparent, width: 1.5),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: SizedBox(
           height: 52,
@@ -145,7 +143,7 @@ class _RequestBodyState extends State<_RequestBody> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      '${s.empty} empty bays',
+                      SmFormat.plural(s.empty, 'empty bay'),
                       style: BmsType.caption.copyWith(fontSize: 11, color: t.mute, fontWeight: FontWeight.w500),
                     ),
                   ],

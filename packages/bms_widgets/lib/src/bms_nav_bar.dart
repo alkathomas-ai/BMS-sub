@@ -55,7 +55,9 @@ class BmsNavBar extends StatelessWidget {
                   // screens or large text instead of overflowing the bar.
                   for (var i = 0; i < items.length; i++)
                     if (i == currentIndex)
-                      Flexible(child: _NavTab(item: items[i], selected: true, onTap: () => onTap(i)))
+                      Flexible(
+                        child: _NavTab(item: items[i], selected: true, onTap: () => onTap(i)),
+                      )
                     else
                       _NavTab(item: items[i], selected: false, onTap: () => onTap(i)),
                 ],

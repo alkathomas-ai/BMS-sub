@@ -13,6 +13,7 @@ import '../../../../core/icons.dart';
 import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_scaffold.dart';
+import '../../../../core/ui/sm_type.dart';
 import '../widgets/otp_boxes.dart';
 
 /// 02 Verify OTP — 4-digit code, role gate (Station Managers only).
@@ -78,7 +79,7 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
                                 header: true,
                                 child: Text(
                                   'Enter your code',
-                                  style: BmsType.title.copyWith(color: t.text, fontSize: 26),
+                                  style: SmType.page.copyWith(color: t.text),
                                 ),
                               ),
                               Text('Sent to $phone', style: BmsType.bodySm.copyWith(color: t.mute)),

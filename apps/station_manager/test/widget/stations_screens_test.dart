@@ -23,12 +23,12 @@ void main() {
     expect(card('Porter5'), findsOneWidget);
     expect(find.text('Open door'), findsNothing);
 
-    await tester.tap(find.bySemanticsLabel(RegExp(r'^Offline, ')).last);
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Offline$')).last);
     await settle(tester);
     expect(card('Porter5'), findsOneWidget);
     expect(card('Porter1'), findsNothing);
 
-    await tester.tap(find.bySemanticsLabel(RegExp(r'^Faults, ')).last);
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Faults$')).last);
     await settle(tester);
     expect(card('Porter1'), findsOneWidget);
     expect(card('Porter5'), findsNothing);

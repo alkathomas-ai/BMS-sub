@@ -77,8 +77,15 @@ class RepairState extends Equatable implements ActionState<RepairState> {
   final String? error;
 
   bool get onHold => workOrder?.status == WorkOrderStatus.onHold;
-  bool get doorRequested => workOrder?.doorRequested ?? false;
   bool get doorOpened => workOrder?.doorOpened ?? false;
+
+  /// The assigned engineer may open the bay door once on site (brief §4).
+  bool get canOpenDoor =>
+      workOrder != null && WorkOrderWorkflow.can(workOrder!, WorkOrderAction.openDoor, UserRole.serviceEngineer);
+
+  /// Latest door opening on the work-order log (by the engineer, or the
+  /// Service Manager's backup remote unlock).
+  WorkOrderEvent? get lastDoorOpening => workOrder?.events.where((e) => e.title.startsWith('Door opened')).lastOrNull;
 
   int qty(String part) => parts[part] ?? 0;
   int inVan(String part) => stock?.qtyOf(part) ?? 0;
@@ -148,7 +155,7 @@ class RepairState extends Equatable implements ActionState<RepairState> {
   ];
 }
 
-/// SE 03 Repairing: door request, checklist, photos, parts, root cause,
+/// SE 03 Repairing: open the bay door, checklist, photos, parts, root cause,
 /// can’t-fix (on hold) and mark resolved.
 class RepairCubit extends Cubit<RepairState> with StreamSubscriptions, ActionRunner<RepairState> {
   RepairCubit(this.id, this._repo, this._van) : super(const RepairState()) {
@@ -212,7 +219,9 @@ class RepairCubit extends Cubit<RepairState> with StreamSubscriptions, ActionRun
 
   void setRootCause(String cause) => emit(state.copyWith(rootCause: cause));
 
-  Future<WorkOrder?> requestDoor() => run(() => _repo.requestDoor(id));
+  /// Opens the bay door on site; logged on the work order and both managers
+  /// are notified by the backend.
+  Future<WorkOrder?> openDoor() => run(() => _repo.openDoor(id), success: 'Door opened · logged');
 
   Future<WorkOrder?> putOnHold(String reason, String finding) {
     if (finding.trim().isEmpty) {

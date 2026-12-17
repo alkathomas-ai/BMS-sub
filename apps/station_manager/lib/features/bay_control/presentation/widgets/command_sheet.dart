@@ -11,6 +11,7 @@ import '../../../../core/icons.dart';
 import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_sheet.dart';
+import '../../../../core/ui/sm_type.dart';
 import '../cubit/command_cubit.dart';
 
 /// Opens the confirm → pending → done / failed sheet for a remote command.
@@ -62,7 +63,7 @@ class _CommandBody extends StatelessWidget {
     final t = context.bms;
     final cubit = context.read<CommandCubit>();
     final muted = BmsType.meta.copyWith(color: t.mute, fontWeight: FontWeight.w500);
-    final title = BmsType.headline.copyWith(color: t.text, fontSize: 19, letterSpacing: 0);
+    final title = SmType.section.copyWith(color: t.text);
     switch (state.phase) {
       case CommandPhase.confirm:
         return Column(

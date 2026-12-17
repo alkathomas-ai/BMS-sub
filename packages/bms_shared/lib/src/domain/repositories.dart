@@ -47,19 +47,25 @@ abstract interface class WorkOrderRepository {
   Future<Result<WorkOrder>> escalate(String id, String reason);
   Future<Result<WorkOrder>> changePriority(String id, Priority priority);
 
+  /// Backup remote unlock of the bay door; the engineer normally opens it.
+  Future<Result<WorkOrder>> remoteOpenDoor(String id);
+
   // Service Engineer
   Future<Result<WorkOrder>> decline(String id, String reason);
   Future<Result<WorkOrder>> accept(String id);
   Future<Result<WorkOrder>> startTravel(String id);
   Future<Result<WorkOrder>> arrive(String id);
   Future<Result<WorkOrder>> startRepair(String id);
-  Future<Result<WorkOrder>> requestDoor(String id);
+
+  /// Opens the bay door on site (assigned engineer, On site or later).
+  /// Logged as a work-order event; both managers are notified.
+  Future<Result<WorkOrder>> openDoor(String id);
+
   Future<Result<WorkOrder>> putOnHold(String id, {required String reason, required String finding});
   Future<Result<WorkOrder>> resume(String id);
   Future<Result<WorkOrder>> resolve(String id, ResolveInput input);
 
-  // Station Manager
-  Future<Result<WorkOrder>> openDoor(String id);
+  // Station Manager (never opens the bay door)
   Future<Result<WorkOrder>> confirmResolution(String id);
   Future<Result<WorkOrder>> reportNotFixed(String id, String reason);
 }

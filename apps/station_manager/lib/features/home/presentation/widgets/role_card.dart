@@ -8,6 +8,7 @@ import '../../../../core/ui/sm_battery.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_states.dart';
 import '../../../../core/ui/sm_tokens.dart';
+import '../../../../core/ui/sm_type.dart';
 
 /// White role card (brief §3.1): "Station manager" pill, "You keep N
 /// stations running", the fleet line, a cabinet drawing and the four task
@@ -24,11 +25,11 @@ class RoleCard extends StatelessWidget {
     final sm = context.sm;
     final n = stations.length;
     return SmCard(
-      radius: 28,
-      padding: const EdgeInsets.all(18),
+      radius: 24,
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
+        spacing: 14,
         children: [
           Row(
             spacing: 12,
@@ -36,19 +37,25 @@ class RoleCard extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
+                  spacing: 6,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(color: t.acc, borderRadius: BorderRadius.circular(999)),
                       child: Text(
                         'Station manager',
                         style: BmsType.caption.copyWith(color: t.onAcc, fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                     ),
-                    Text(
-                      'You keep $n ${n == 1 ? 'station' : 'stations'} running',
-                      style: BmsType.title.copyWith(color: t.text, fontSize: 24, height: 28 / 24),
+                    // One line; scales down a touch on narrow phones.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'You keep $n ${n == 1 ? 'station' : 'stations'} running',
+                        maxLines: 1,
+                        style: SmType.header.copyWith(color: t.text, height: 1.2),
+                      ),
                     ),
                     if (fleetLine.isNotEmpty)
                       Text(fleetLine, style: BmsType.meta.copyWith(color: t.mute, fontSize: 13)),
@@ -115,15 +122,15 @@ class _TaskTile extends StatelessWidget {
         excludeSemantics: true,
         child: Container(
           decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(16)),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Column(
-            spacing: 6,
+            spacing: 4,
             children: [
               SmIconTile(
                 icon: icon,
-                size: 36,
-                radius: 12,
-                iconSize: 18,
+                size: 30,
+                radius: 10,
+                iconSize: 16,
                 stroke: 2,
                 background: context.smTint(color),
                 foreground: color,
@@ -165,27 +172,27 @@ class _CabinetArt extends StatelessWidget {
     ];
     final levels = [for (var i = 0; i < 6; i++) i < bays.length ? bays[i].pack?.soc : null];
     Widget slot(int i) => Container(
-      width: 28,
-      height: 17,
+      width: 22,
+      height: 13,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         border: Border.all(color: sm.track, width: 1.5),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: SmBattery.sideways(status: statuses[i], level: levels[i], scale: 1.3),
+      child: SmBattery.sideways(status: statuses[i], level: levels[i]),
     );
     return Semantics(
       label: 'Swap cabinet with ${bays.isEmpty ? 6 : bays.length} bays',
       excludeSemantics: true,
       child: SizedBox(
-        width: 96,
-        height: 108,
+        width: 72,
+        height: 84,
         child: Column(
           children: [
             Container(
-              width: 76,
-              height: 96,
-              padding: const EdgeInsets.fromLTRB(7, 7, 7, 6),
+              width: 60,
+              height: 76,
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 5),
               decoration: BoxDecoration(
                 color: sm.soft,
                 borderRadius: BorderRadius.circular(10),
@@ -195,7 +202,7 @@ class _CabinetArt extends StatelessWidget {
                 spacing: 3,
                 children: [
                   Container(
-                    height: 5,
+                    height: 4,
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(color: sm.ready, borderRadius: BorderRadius.circular(3)),
                   ),
@@ -203,8 +210,8 @@ class _CabinetArt extends StatelessWidget {
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [slot(r * 2), slot(r * 2 + 1)]),
                   const Spacer(),
                   Container(
-                    height: 5,
-                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    height: 4,
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(color: sm.track, borderRadius: BorderRadius.circular(3)),
                   ),
                 ],

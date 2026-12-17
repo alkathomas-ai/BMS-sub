@@ -57,8 +57,6 @@ class ScenarioDirector {
     _timers.add(t);
   }
 
-  bool _isMe(AppUser u) => backend.currentUser?.id == u.id;
-
   void _on(BackendEvent e) {
     switch (app) {
       case ScenarioApp.stationManager:
@@ -94,11 +92,6 @@ class ScenarioDirector {
             await backend.assign(id, People.riya.id, actor: People.vikram);
           });
         });
-      // A9: door opened → Riya repairs.
-      case 'wo.openDoor':
-        _after(4, () async {
-          await backend.startRepair(e.id, actor: People.riya);
-        });
       // Not fixed → Riya picks it back up.
       case 'wo.reportNotFixed':
         _after(6, () async {
@@ -108,7 +101,7 @@ class ScenarioDirector {
   }
 
   /// Engineer progress for jobs the director owns: accept → travel → arrive
-  /// → ask for the door; once repairing → resolve; once resolved → Vikram
+  /// → open the bay door on site (bays only) → repair; once repairing → resolve; once resolved → Vikram
   /// verifies and closes.
   void _engineerChain(BackendEvent e, {required AppUser engineer}) {
     final wo = backend.workOrder(e.id);
@@ -126,23 +119,33 @@ class ScenarioDirector {
         _after(10, () async {
           await backend.arrive(e.id, actor: engineer);
         });
+      // A8: the engineer opens the bay door from the Service app once on
+      // site; the Station Manager never does (brief §4).
       case 'wo.arrive':
-        final needsDoor = wo.asset.kind == AssetKind.bay && _sneha(wo);
         _after(3, () async {
-          if (needsDoor && !_isMe(People.sneha) && app == ScenarioApp.service) {
-            await backend.startRepair(e.id, actor: engineer);
-          } else if (needsDoor) {
-            await backend.requestDoor(e.id, actor: engineer);
+          if (wo.asset.kind == AssetKind.bay) {
+            await backend.openDoor(e.id, actor: engineer);
           } else {
             await backend.startRepair(e.id, actor: engineer);
           }
+        });
+      // A9: door open → repair.
+      case 'wo.openDoor' when wo.status == WorkOrderStatus.onSite:
+        _after(4, () async {
+          await backend.startRepair(e.id, actor: engineer);
         });
       case 'wo.startRepair':
         _after(12, () async {
           await backend.resolve(
             e.id,
             const ResolveInput(
-              checklistDone: ['Isolate the bay', 'Check fan and filter', 'Read the BMS log', 'Check charger output', 'Run a 10-minute charge test'],
+              checklistDone: [
+                'Isolate the bay',
+                'Check fan and filter',
+                'Read the BMS log',
+                'Check charger output',
+                'Run a 10-minute charge test',
+              ],
               photoCount: 3,
               rootCause: 'Fan failure',
               parts: ['Cabinet fan 92 mm × 1'],
@@ -182,13 +185,6 @@ class ScenarioDirector {
       case 'issue.asked' when e.actor.role == UserRole.serviceManager:
         _after(6, () async {
           await backend.reply(e.id, 'Fan is silent. Photo attached.', photo: 'fan.jpg', actor: People.sneha);
-        });
-      // Sneha opens the bay door for whichever engineer asked (A9).
-      case 'wo.requestDoor':
-        final wo = backend.workOrder(e.id);
-        if (wo == null || !_sneha(wo)) return;
-        _after(5, () async {
-          await backend.openDoor(e.id, actor: People.sneha);
         });
       // Sneha confirms the fix after the SM closes (A13).
       case 'wo.approveAndClose':

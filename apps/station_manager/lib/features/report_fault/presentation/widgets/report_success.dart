@@ -7,6 +7,7 @@ import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_people.dart';
 import '../../../../core/ui/sm_tokens.dart';
+import '../../../../core/ui/sm_type.dart';
 
 /// Full-screen "C1 · Bay 4 is locked" confirmation.
 class ReportSuccess extends StatelessWidget {
@@ -50,7 +51,7 @@ class ReportSuccess extends StatelessWidget {
                   Text(
                     '$assetLabel is locked',
                     textAlign: TextAlign.center,
-                    style: BmsType.title.copyWith(color: t.text, fontSize: 26),
+                    style: SmType.page.copyWith(color: t.text),
                   ),
                   Text(
                     'Riders can’t use it now. $first, your service manager, has your report and will assign an engineer.',

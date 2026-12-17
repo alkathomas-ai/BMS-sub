@@ -9,8 +9,14 @@ enum WorkOrderAction {
   startTravel,
   arrive,
   startRepair,
-  requestDoor,
+
+  /// The assigned engineer opens the bay door from the Service app once on
+  /// site. The Station Manager never opens it (brief §4).
   openDoor,
+
+  /// Service Manager remote unlock: backup only, for when the engineer's
+  /// app cannot reach the cabinet.
+  remoteOpenDoor,
   putOnHold,
   resume,
   orderPart,
@@ -31,6 +37,9 @@ abstract final class WorkOrderWorkflow {
   static const _se = UserRole.serviceEngineer;
   static const _st = UserRole.stationManager;
 
+  /// Checked in on site, or later in the repair.
+  static const _onSite = {WorkOrderStatus.onSite, WorkOrderStatus.repairing, WorkOrderStatus.onHold};
+
   static const _open = {
     WorkOrderStatus.unassigned,
     WorkOrderStatus.assigned,
@@ -49,7 +58,13 @@ abstract final class WorkOrderWorkflow {
     WorkOrderAction.assign: (_sm, {WorkOrderStatus.unassigned}, WorkOrderStatus.assigned),
     WorkOrderAction.reassign: (
       _sm,
-      {WorkOrderStatus.assigned, WorkOrderStatus.accepted, WorkOrderStatus.onHold, WorkOrderStatus.reopened, WorkOrderStatus.escalated},
+      {
+        WorkOrderStatus.assigned,
+        WorkOrderStatus.accepted,
+        WorkOrderStatus.onHold,
+        WorkOrderStatus.reopened,
+        WorkOrderStatus.escalated,
+      },
       WorkOrderStatus.assigned,
     ),
     WorkOrderAction.decline: (_se, {WorkOrderStatus.assigned}, WorkOrderStatus.unassigned),
@@ -57,8 +72,8 @@ abstract final class WorkOrderWorkflow {
     WorkOrderAction.startTravel: (_se, {WorkOrderStatus.accepted}, WorkOrderStatus.enRoute),
     WorkOrderAction.arrive: (_se, {WorkOrderStatus.enRoute}, WorkOrderStatus.onSite),
     WorkOrderAction.startRepair: (_se, {WorkOrderStatus.onSite}, WorkOrderStatus.repairing),
-    WorkOrderAction.requestDoor: (_se, {WorkOrderStatus.onSite, WorkOrderStatus.repairing}, null),
-    WorkOrderAction.openDoor: (_st, {WorkOrderStatus.onSite, WorkOrderStatus.repairing}, null),
+    WorkOrderAction.openDoor: (_se, _onSite, null),
+    WorkOrderAction.remoteOpenDoor: (_sm, _onSite, null),
     WorkOrderAction.putOnHold: (_se, {WorkOrderStatus.repairing}, WorkOrderStatus.onHold),
     WorkOrderAction.resume: (_se, {WorkOrderStatus.onHold}, WorkOrderStatus.repairing),
     WorkOrderAction.orderPart: (_sm, {WorkOrderStatus.onHold}, null),
@@ -76,8 +91,8 @@ abstract final class WorkOrderWorkflow {
     if (rule.$1 != role || !rule.$2.contains(wo.status)) return false;
     return switch (action) {
       WorkOrderAction.orderPart => !wo.partRequested,
-      WorkOrderAction.openDoor => wo.doorRequested && !wo.doorOpened,
-      WorkOrderAction.requestDoor => !wo.doorRequested,
+      // Bay doors only; every opening is logged, so it may happen again.
+      WorkOrderAction.openDoor || WorkOrderAction.remoteOpenDoor => wo.asset.kind == AssetKind.bay,
       _ => true,
     };
   }
@@ -88,52 +103,53 @@ abstract final class WorkOrderWorkflow {
 
   static WorkOrderStatus next(WorkOrder wo, WorkOrderAction action) => _rules[action]!.$3 ?? wo.status;
 
-  static Set<WorkOrderAction> available(WorkOrder wo, UserRole role) =>
-      {for (final a in WorkOrderAction.values) if (can(wo, a, role)) a};
+  static Set<WorkOrderAction> available(WorkOrder wo, UserRole role) => {
+    for (final a in WorkOrderAction.values)
+      if (can(wo, a, role)) a,
+  };
 
   /// SM list grouping ("Assigned" groups Accepted / En route / Reopened…).
   static String smGroup(WorkOrderStatus s) => switch (s) {
-        WorkOrderStatus.unassigned => 'Unassigned',
-        WorkOrderStatus.assigned ||
-        WorkOrderStatus.accepted ||
-        WorkOrderStatus.enRoute ||
-        WorkOrderStatus.onSite ||
-        WorkOrderStatus.reopened =>
-          'Assigned',
-        WorkOrderStatus.repairing || WorkOrderStatus.onHold => 'Repairing',
-        WorkOrderStatus.escalated => 'Escalated',
-        WorkOrderStatus.resolved => 'To verify',
-        WorkOrderStatus.closed || WorkOrderStatus.confirmed || WorkOrderStatus.cancelled => 'Closed',
-      };
+    WorkOrderStatus.unassigned => 'Unassigned',
+    WorkOrderStatus.assigned ||
+    WorkOrderStatus.accepted ||
+    WorkOrderStatus.enRoute ||
+    WorkOrderStatus.onSite ||
+    WorkOrderStatus.reopened => 'Assigned',
+    WorkOrderStatus.repairing || WorkOrderStatus.onHold => 'Repairing',
+    WorkOrderStatus.escalated => 'Escalated',
+    WorkOrderStatus.resolved => 'To verify',
+    WorkOrderStatus.closed || WorkOrderStatus.confirmed || WorkOrderStatus.cancelled => 'Closed',
+  };
 
   /// SM 8-step progress (1-based): New, Assigned, Accepted, En route, On site,
   /// Repairing/On hold, Resolved, Closed.
   static int smStep(WorkOrderStatus s) => switch (s) {
-        WorkOrderStatus.unassigned => 1,
-        WorkOrderStatus.assigned || WorkOrderStatus.reopened => 2,
-        WorkOrderStatus.accepted => 3,
-        WorkOrderStatus.enRoute => 4,
-        WorkOrderStatus.onSite => 5,
-        WorkOrderStatus.repairing || WorkOrderStatus.onHold || WorkOrderStatus.escalated => 6,
-        WorkOrderStatus.resolved => 7,
-        WorkOrderStatus.closed || WorkOrderStatus.confirmed || WorkOrderStatus.cancelled => 8,
-      };
+    WorkOrderStatus.unassigned => 1,
+    WorkOrderStatus.assigned || WorkOrderStatus.reopened => 2,
+    WorkOrderStatus.accepted => 3,
+    WorkOrderStatus.enRoute => 4,
+    WorkOrderStatus.onSite => 5,
+    WorkOrderStatus.repairing || WorkOrderStatus.onHold || WorkOrderStatus.escalated => 6,
+    WorkOrderStatus.resolved => 7,
+    WorkOrderStatus.closed || WorkOrderStatus.confirmed || WorkOrderStatus.cancelled => 8,
+  };
 
   /// SE-facing label ("New" for an assigned-but-not-accepted job).
   static String engineerLabel(WorkOrderStatus s) => switch (s) {
-        WorkOrderStatus.assigned => 'New',
-        WorkOrderStatus.resolved => 'Awaiting verify',
-        _ => s.label,
-      };
+    WorkOrderStatus.assigned => 'New',
+    WorkOrderStatus.resolved => 'Awaiting verify',
+    _ => s.label,
+  };
 
   /// Status → tone key (`ok|warn|bad|info|mute`) per the designs' tone map.
   static String tone(WorkOrderStatus s) => switch (s) {
-        WorkOrderStatus.unassigned || WorkOrderStatus.escalated => 'bad',
-        WorkOrderStatus.assigned || WorkOrderStatus.accepted || WorkOrderStatus.enRoute || WorkOrderStatus.onSite => 'info',
-        WorkOrderStatus.repairing || WorkOrderStatus.onHold || WorkOrderStatus.reopened => 'warn',
-        WorkOrderStatus.resolved || WorkOrderStatus.confirmed => 'ok',
-        WorkOrderStatus.closed || WorkOrderStatus.cancelled => 'mute',
-      };
+    WorkOrderStatus.unassigned || WorkOrderStatus.escalated => 'bad',
+    WorkOrderStatus.assigned || WorkOrderStatus.accepted || WorkOrderStatus.enRoute || WorkOrderStatus.onSite => 'info',
+    WorkOrderStatus.repairing || WorkOrderStatus.onHold || WorkOrderStatus.reopened => 'warn',
+    WorkOrderStatus.resolved || WorkOrderStatus.confirmed => 'ok',
+    WorkOrderStatus.closed || WorkOrderStatus.cancelled => 'mute',
+  };
 
   /// Bay is locked for riders from report until the Station Manager
   /// confirms the fix (closing alone does not unlock).

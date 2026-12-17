@@ -1,6 +1,7 @@
 import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
+import 'sm_type.dart';
 
 /// Artifact bottom sheet: `t.surf`, 28px top radius, padding 12 20 30,
 /// 40×5 grabber, column gap 14, `t.scrim` barrier (tap closes).
@@ -71,7 +72,7 @@ class SmSheetTitle extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 2,
             children: [
-              Text(title, style: BmsType.headline.copyWith(color: t.text, fontSize: 19, letterSpacing: 0)),
+              Text(title, style: SmType.section.copyWith(color: t.text)),
               if (subtitle != null)
                 Text(
                   subtitle!,
@@ -110,7 +111,7 @@ class SmSheetHeader extends StatelessWidget {
                 header: true,
                 child: Text(
                   title,
-                  style: BmsType.headline.copyWith(color: t.text, fontSize: 20, letterSpacing: 0),
+                  style: SmType.section.copyWith(color: t.text),
                 ),
               ),
               if (subtitle != null) Text(subtitle!, style: BmsType.meta.copyWith(color: t.mute, fontSize: 13)),

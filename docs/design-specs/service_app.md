@@ -5,7 +5,7 @@ Source: `design/artifacts/service_app/` (canvas `SM-UI-v1`). The `*Light.dc.html
 Two roles share one app binary:
 
 * **SM = Service Manager.** Persona **Vikram** (initials `VK`), "Service Manager · Kochi region", `vikram@iceswap.in`.
-* **SE = Service Engineer.** Persona **Riya Nair** (initials `RN`), "Service Engineer · Kochi region", `98470 11234`.
+* **SE = Service Engineer.** Persona **Riya Nair** (initials `RN`), "Service Engineer · Kochi region", `98470 20002`.
 
 Other people in the story:
 
@@ -698,7 +698,7 @@ Layout, top to bottom:
 
    | Ini | Name | Sub | Status (color) | Km | Tel |
    |---|---|---|---|---|---|
-   | RN | Riya Nair | Base: Kaloor depot | Free (`t.accText`) | 1.2 km | 9847011234 |
+   | RN | Riya Nair | Base: Kaloor depot | Free (`t.accText`) | 1.2 km | 9847020002 |
    | AK | Anil Kumar | On WO-1035 · Comms loss | Busy (`t.warn`) | 0.4 km | 9847022871 |
    | JM | Joseph Mathew | On WO-1040 · Pack not detected | Busy | 6.8 km | 9847035560 |
    | SP | Sanjay P | Back on shift at 14:00 | Off shift (`t.mute`), disabled | 9.1 km | — |
@@ -1083,7 +1083,7 @@ Scroll padding `54 20 120`, gap 16. Nav: Team active.
 
    | Ini | Name | Base | Phone | Status | Open | Closed 30 d | Avg | Job |
    |---|---|---|---|---|---|---|---|---|
-   | RN | Riya Nair | Kaloor depot | 98470 11234 | Free | 0 | 21 | 58 m | — |
+   | RN | Riya Nair | Kaloor depot | 98470 20002 | Free | 0 | 21 | 58 m | — |
    | AK | Anil Kumar | Vyttila depot | 98470 22871 | Busy | 2 | 26 | 1 h 12 m | WO-1035 · Comms loss · Porter1 |
    | JM | Joseph Mathew | Kaloor depot | 98470 35560 | Busy | 1 | 19 | 1 h 05 m | WO-1040 · Pack not detected · Porter4 |
    | SP | Sanjay P | Aluva depot | 98470 48802 | Off shift | 0 | 14 | 1 h 20 m | — |
@@ -1376,7 +1376,7 @@ Scroll padding `54 20 120`, gap 16. Nav: Account active.
 1. H1 "Account".
 2. **Hero** (radius 28, padding 18, gap 14):
    * 56 `#C8F560` "RN".
-   * "Riya Nair" / "Service Engineer · Kochi region" / "98470 11234".
+   * "Riya Nair" / "Service Engineer · Kochi region" / "98470 20002".
    * Skill pills (padding 5×10, radius 999, `t.hTint`, 12/600): BMS diagnostics, Cabinet electrical, Door locks, AC chargers.
 3. **Details card** (padding 4×14; rows padding 12, 14px, bottom border except the last):
    * Reports to — Vikram
@@ -1446,7 +1446,7 @@ Scroll padding `54 20 150`, gap 16. Install checks start `[✓, ✓, ✓, ✗, �
    4. Load and scan 24 batteries
    5. Test swap on every bay
 5. **Hand over to the Station Manager** card:
-   * 44 `t.acc` "SP". "Sneha Pillai" / "GreenMile Fleet · +91 98470 66120".
+   * 44 `t.acc` "SP". "Sneha Pillai" / "GreenMile Fleet · +91 98470 10000".
    * Divider, then 3 items, each with a 22 circle: filled `t.acc` + check when install is ready, else `t.surf2` with an invisible tick.
      * Station Manager login created
      * App link sent by SMS
@@ -1667,7 +1667,7 @@ SM assign installation:
 SE installation:
 
 * 5 install/test checks.
-* Handover card for Sneha Pillai (GreenMile Fleet · +91 98470 66120) with 3 auto-ticks once ready: login created, app link sent by SMS, station shown in her app.
+* Handover card for Sneha Pillai (GreenMile Fleet · +91 98470 10000) with 3 auto-ticks once ready: login created, app link sent by SMS, station shown in her app.
 * "Send login and app to Sneha" → "Porter7 handed over … Vikram and Admin are told the station is live." Bays tested 16 of 16.
 
 ---
@@ -1678,7 +1678,7 @@ SE installation:
 
 **User**
 * `name`, `initials`, `role` ∈ {Service Manager, Service Engineer}
-* `region` ("Kochi region"), `email` (`vikram@iceswap.in`), `phone` ("98470 11234")
+* `region` ("Kochi region"), `email` (`vikram@iceswap.in`), `phone` ("98470 20002")
 * SM: `escalationContact` (Super Admin name/phone)
 * SE: `reportsTo`, `stations` ("Porter1 – Porter5"), `base` (depot), `shift` ("08:00 – 17:00, Mon – Sat"), `skills[]`, `availability`
 
@@ -1788,12 +1788,12 @@ SE installation:
 
 | Person | Role | Phone |
 |---|---|---|
-| Riya Nair | Engineer | 98470 11234 |
+| Riya Nair | Engineer | 98470 20002 |
 | Anil Kumar | Engineer | 98470 22871 |
 | Joseph Mathew | Engineer | 98470 35560 |
 | Sanjay P | Engineer | 98470 48802 |
 | Rahul | Station host, Porter1 | 98470 55120 |
-| Sneha Pillai | Station Manager (Porter7 handover) | +91 98470 66120 |
+| Sneha Pillai | Station Manager (Porter7 handover) | +91 98470 10000 |
 
 Dial strings are `tel:+91` followed by the digits.
 

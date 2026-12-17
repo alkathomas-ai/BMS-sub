@@ -22,8 +22,8 @@ The fault: **BMS_E12** cell over-temperature on **Porter1 · C1 · Bay 4**, pack
 | A5 | Vikram · Service (SM) | **Create work order** `WO-1042`, High, due +4 h | WO Unassigned · Issue Converted |
 | A6 | Vikram · Service (SM) | **Assign** Riya (Free, 1.2 km) | WO Assigned (Riya sees "New") |
 | A7 | Riya · Service (SE) | **Accept** → **Start travel** (ETA 6 min, 1.2 km) → **Arrived** | Accepted → En route → On site |
-| A8 | Riya · Service (SE) | **Ask station to open the door** | `doorRequested` |
-| A9 | Sneha · Station | **Open door** | `doorOpened`, bay door open |
+| A8 | Riya · Service (SE) | On site: **Open bay door** on the repair screen (confirm first). Logged as *Door opened on site*; Sneha and Vikram get *"C1 · Bay 4 door opened by Riya"* | `doorOpened`, bay door open |
+| A9 | Sneha · Station | Sees *"Riya (Engineer) opened Bay 4 on site · 09:33"* in the timeline and the notification. **The Station Manager never opens the door** | — |
 | A10 | Riya · Service (SE) | Repair checklist (5 items) → **Mark resolved**: fan 92 mm × 1, 3 photos, root cause *Fan failure* | Resolved (SE sees "Awaiting verify") |
 | A11 | Vikram · Service (SM) | **Verify**: 4 safety checks → **Approve & close** (or **Reopen** with a reason) | Closed (or Reopened → back to Riya) |
 | A12 | Sneha · Station | Sees *"WO-1042 fixed · please confirm"*. The bay **stays locked** | Closed |
@@ -32,8 +32,8 @@ The fault: **BMS_E12** cell over-temperature on **Porter1 · C1 · Bay 4**, pack
 How to run it on a device (mock mode):
 
 * **Station app.** Sign in as Sneha, open the alert and report it. The director
-  then plays A3 and A5 to A8 and A10 to A11, with short delays. Open the door
-  when asked, and confirm the fix at the end.
+  then plays A3 and A5 to A8 and A10 to A11, with short delays (Riya opens
+  the bay door herself). Confirm the fix at the end.
 * **Service app.** Sign in as Vikram and work through IS-0042; the director
   answers as Sneha. Then sign out and sign in as Riya to do A7 to A10, and sign
   back in as Vikram to verify. The director then confirms as Sneha.
@@ -49,8 +49,8 @@ How to run it on a device (mock mode):
 | startTravel | SE | Accepted | En route |
 | arrive | SE | En route | On site |
 | startRepair | SE | On site | Repairing |
-| requestDoor (once) | SE | On site, Repairing | — |
-| openDoor (after a request) | Station Manager | On site, Repairing | — |
+| openDoor (bay assets; every opening logged, may repeat) | SE (assigned engineer) | On site, Repairing, On hold | — |
+| remoteOpenDoor (backup only; no UI yet) | SM | On site, Repairing, On hold | — |
 | putOnHold (Needs a part / Needs help / Unsafe to continue / Something else + finding) | SE | Repairing | On hold |
 | resume | SE | On hold | Repairing |
 | orderPart (once) | SM | On hold | — |
@@ -75,6 +75,17 @@ SM list grouping:
 Bay lock rule: from the report until the Station Manager **confirms**.
 Closing a work order alone never unlocks the bay, and *Return to service* is
 refused while the work order is open.
+
+### Bay door rule
+
+The Service Engineer opens the bay door from the Service app once checked in
+on site (On site or later, assigned engineer only). The Station Manager never
+opens it and has no Open door button. Every opening is a work-order event
+(*Door opened on site*, detail *"C1 · Bay 4 · from the Service app"*) and both
+managers are notified: *"C1 · Bay 4 door opened by Riya"*. The Service Manager
+keeps `remoteOpenDoor` as a backup (*Door opened remotely*). The old
+"ask the station to open the door" step is gone; `WorkOrder.doorRequested`
+stays in the model only to avoid regenerating code and is never set.
 
 ## 3. Issue lifecycle
 

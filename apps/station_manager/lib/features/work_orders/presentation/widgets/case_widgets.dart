@@ -9,6 +9,7 @@ import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_people.dart';
 import '../../../../core/ui/sm_states.dart';
+import '../../../../core/ui/sm_type.dart';
 import '../../domain/case_view.dart';
 
 /// Status card: 5-step progress (with labels) on top, then tone tile,
@@ -46,7 +47,7 @@ class CaseHero extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      Text(headline, style: BmsType.headline.copyWith(color: t.text, letterSpacing: 0)),
+                      Text(headline, style: SmType.header.copyWith(color: t.text)),
                       if (sub.isNotEmpty)
                         Text(
                           sub,

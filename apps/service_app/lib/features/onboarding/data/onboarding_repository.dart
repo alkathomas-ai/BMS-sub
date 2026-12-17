@@ -68,7 +68,7 @@ class OnboardingRequest extends Equatable {
     this.rejectedReason,
     this.liveAt,
     this.handoverTo = 'Sneha Pillai',
-    this.handoverPhone = '+91 98470 66120',
+    this.handoverPhone = '+91 98470 10000',
   });
 
   final String id;

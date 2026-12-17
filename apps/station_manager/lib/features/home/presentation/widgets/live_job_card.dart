@@ -90,11 +90,11 @@ class LiveJobCard extends StatelessWidget {
     final eng = w.assigneeName;
     final latest = _latest();
     return SmCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       onTap: () => unawaited(context.push(Routes.workOrder(w.id))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: 10,
         children: [
           Row(
             spacing: 8,
@@ -117,13 +117,14 @@ class LiveJobCard extends StatelessWidget {
           ),
           Text(
             'Who is working on your fault',
-            style: BmsType.body.copyWith(color: t.text, fontSize: 16, fontWeight: FontWeight.w700),
+            style: BmsType.body.copyWith(color: t.text, fontSize: 15, fontWeight: FontWeight.w700),
           ),
           SmPeopleTracker.forWorkOrder(
             progress: progress,
             serviceManagerInitials: SmRoles.initials(serviceManagerName),
             engineerInitials: eng == null ? null : SmRoles.initials(eng),
             times: _times(),
+            avatar: 36,
           ),
           SmPeopleKey(
             people: [
@@ -138,8 +139,8 @@ class LiveJobCard extends StatelessWidget {
           ),
           if (latest != null)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(12)),
               child: Row(
                 spacing: 8,
                 children: [
@@ -155,6 +156,8 @@ class LiveJobCard extends StatelessWidget {
                           TextSpan(text: latest.$2),
                         ],
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: BmsType.caption.copyWith(color: t.mute, fontSize: 12),
                     ),
                   ),

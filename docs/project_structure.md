@@ -17,9 +17,11 @@ bms-mobile-apps/
 │   ├── bms_theme/            # tokens (artifact T.dark/T.light), type scale, ThemeData, Urbanist
 │   ├── bms_widgets/          # design-system components (buttons, cards, nav pill, sheets…)
 │   ├── bms_realtime/         # realtime abstraction, MQTT-ready transport, simulator
-│   └── bms_shared/           # repository contracts, work-order workflow rules,
-│                             # mock backend + fixtures + scenario director,
-│                             # REST implementations, DI bootstrap, AppearanceCubit
+│   ├── bms_shared/           # repository contracts, work-order workflow rules,
+│   │                         # mock backend + fixtures + scenario director,
+│   │                         # REST implementations, DI bootstrap, AppearanceCubit
+│   └── bms_maps/             # Google Maps building blocks (map widget, marker/route
+│                             # types, controller, marker icons); Rider only so far
 └── apps/
     ├── station_manager/      # Android app 1 — Station Manager
     ├── service_app/          # Android app 2 — Service Manager + Service Engineer (role-based)
@@ -32,7 +34,8 @@ bms-mobile-apps/
 apps ──► bms_shared ──► bms_auth ──► bms_network ──► bms_core
    │          │            └──────► bms_models ────┘
    │          └──► bms_realtime ──► bms_models
-   └──► bms_widgets ──► bms_theme
+   ├──► bms_widgets ──► bms_theme
+   └──► bms_maps ──► google_maps_flutter   (Rider only; no theme/widgets/app imports)
 ```
 
 Packages never import apps. `bms_widgets` knows nothing about repositories;

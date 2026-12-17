@@ -302,10 +302,12 @@ class _CodeField extends StatelessWidget {
                 style: SvcText.s(13, color: t.mute),
               ),
             ),
-            TextButton(
+            SvcSoftButton(
+              label: 'Change number',
               onPressed: onChangeNumber,
-              style: TextButton.styleFrom(minimumSize: const Size(0, 44), foregroundColor: t.accText),
-              child: Text('Change number', style: SvcText.strong(13, t.accText)),
+              fontSize: 13,
+              color: t.accText,
+              background: Colors.transparent,
             ),
           ],
         ),

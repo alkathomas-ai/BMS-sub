@@ -67,7 +67,8 @@ class MapButton extends StatelessWidget {
     child: MapGlass(
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: BmsPressable(
+          borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: Semantics(
             button: true,
@@ -177,7 +178,7 @@ class StationRow extends StatelessWidget {
                         child: Text(
                           s.name,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                         ),
                       ),
                       if (s.isBest) ...[const SizedBox(width: 6), const BestBadge(padding: 7)],
@@ -188,7 +189,7 @@ class StationRow extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     '● ${s.reach.label}',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: reach),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: reach),
                   ),
                 ],
               ),
@@ -214,7 +215,7 @@ class StationRow extends StatelessWidget {
         children: [
           TextSpan(
             text: '$n ',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: t.text),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.text),
           ),
           TextSpan(text: label),
         ],
@@ -237,7 +238,7 @@ class BestBadge extends StatelessWidget {
       decoration: BoxDecoration(color: t.chip, borderRadius: BorderRadius.circular(6)),
       child: Text(
         'BEST',
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: t.accText),
+        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.4, color: t.accText),
       ),
     );
   }

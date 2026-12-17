@@ -1,7 +1,7 @@
 import 'package:bms_theme/bms_theme.dart';
 import 'package:flutter/material.dart';
 
-import 'bms_pressable.dart';
+import 'bms_tap.dart';
 
 /// Segmented control: `t.surf2` track, selected segment uses `t.hSel`
 /// with `t.hSelShadow` (artifact pattern for tabs like "Today · Week").
@@ -34,10 +34,11 @@ class BmsSegmented<T> extends StatelessWidget {
                 selected: v == value,
                 button: true,
                 child: BmsPressable(
-                  behavior: HitTestBehavior.opaque,
+                  style: BmsPressStyle.filter, // filters keep their established press
+                  key: ValueKey(v),
+                  borderRadius: BorderRadius.circular(10),
                   onTap: () => onChanged(v),
-                  child: AnimatedContainer(
-                    duration: BmsMotion.fast,
+                  child: Container(
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: v == value ? t.hSel : Colors.transparent,

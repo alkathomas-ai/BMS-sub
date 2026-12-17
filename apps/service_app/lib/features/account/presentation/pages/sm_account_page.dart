@@ -132,21 +132,18 @@ class _HeroTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    return Material(
-      color: t.hTint,
+    return BmsPressable(
+      onTap: onTap,
       borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(value, style: SvcText.h1(22, t.hText)),
-              Text(label, style: SvcText.s(12, color: t.hSub)),
-            ],
-          ),
+      decoration: BoxDecoration(color: t.hTint),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(value, style: SvcText.h1(22, t.hText)),
+            Text(label, style: SvcText.s(12, color: t.hSub)),
+          ],
         ),
       ),
     );

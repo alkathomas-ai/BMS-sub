@@ -2,18 +2,24 @@ import 'package:bms_maps/bms_maps.dart';
 
 import '../../features/stations/domain/station_models.dart';
 
-// Every rider map is a Google map. The key is never committed: pass the
-// git-ignored config/env/<env>.local.json with --dart-define-from-file, and
-// android/app/build.gradle.kts puts its RIDER_GOOGLE_MAPS_API_KEY or
-// GOOGLE_MAPS_API_KEY into the manifest. Without a key the maps stay blank.
+/// True when this build was given a Google Maps key, either the Rider-only
+/// `RIDER_GOOGLE_MAPS_API_KEY` or the shared `GOOGLE_MAPS_API_KEY`
+/// (normally from the git-ignored `config/env/<env>.local.json`).
+///
+/// `android/app/build.gradle.kts` resolves the same two names, in the same
+/// order, into the manifest, so Dart and Android always agree. Without a key
+/// the Rider app keeps its stylised Kochi map. See docs/maps.md.
+const riderGoogleMapsEnabled =
+    String.fromEnvironment('RIDER_GOOGLE_MAPS_API_KEY') != '' || BmsMapsConfig.sharedKeyPresent;
 
 /// Where the rider is on the Google map. A fixed demo position (Town Hall,
-/// Ernakulam North) until device location is wired in.
+/// Ernakulam North, the same spot as the user dot on the stylised map) until
+/// device location is wired in.
 const riderDemoLocation = LatLng(9.9918, 76.2885);
 
 /// Road path from [riderDemoLocation] to the recommended mock station
-/// (Town Hall → Banerji Road → Kaloor junction → Stadium Link Road). Real
-/// road routes need the
+/// (Town Hall → Banerji Road → Kaloor junction → Stadium Link Road), the
+/// Google-map counterpart of the stylised map's route. Real routes need the
 /// Directions API; until then other stations get a straight line.
 const _demoRoutes = <String, List<LatLng>>{
   'kaloor-hub': [

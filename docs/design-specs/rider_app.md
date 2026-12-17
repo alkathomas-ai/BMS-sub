@@ -96,7 +96,7 @@ Each tab: height 48, min-width 48, radius 18, centred row, gap 8, fs 13/600. Ico
 - Bell (notifications, 3 unread) → 10 Support.
 - "SnapGo S1 ⌄" button = switch vehicle (no destination; would open a vehicle picker).
 - Whole vehicle hero card (full-bleed overlay link) → 03a Battery details.
-- Stat tiles: "54 km range" → 04 Stations; "96% health" → 09 Impact; "14/mo swaps" → 09 Impact; "₹1,240 wallet" → 08 Wallet.
+- Stat tiles: information only (no links) — navigation lives in the quick actions and the bottom tabs. *(Changed from the artifact, where each tile linked to Stations / Impact / Wallet.)*
 - "See all 3 ›" → 04 Stations.
 - Nearby card "Navigate" → 05 Station detail; "Reserve" → 06 Reservation.
 - Quick actions: Reserve → 06 Reservation; Charge → 12 Charging; Scan → 07a Swap; Stations → 04 Stations.
@@ -238,17 +238,19 @@ Root: padding 54 20 0, column gap 14.
      - Ring 96×96 (viewBox 108, r 50, stroke 8, rotated −90°): track (light `t.surf2`, dark rgba(255,255,255,0.08)), progress #C8F560 round cap, dasharray 314.2, dashoffset 100.5 (=68%). Animates from 0 (`ring` 1.8 s, delay .4 s).
      - Centre: "68" + "%" (600 28/1, ls −0.04em; "%" 14) and "Good" fs 11/600 (light `t.accText`, dark #C8F560), margin-top 3.
      - Caption: "Pack PK-2041" fs 11, ls .04em (light `t.mute`, dark #A3ABB4).
-   - **Stat tiles**: 2×2 grid gap 10; each tile link: padding 10 12, radius 18, card, column centred gap 4. Value 600 18 (nowrap); label row fs 11 `t.mute` with 13 px icon stroke `t.accText` 2.2, gap 5.
-     | Value | Label | Icon key | Link |
+   - **Stat tiles** (read-only status summary, not tappable): 2×2 grid gap 10; each tile: padding 10 12, radius 18, card, column centred gap 4. Value 600 18 (nowrap); label row fs 11 `t.mute` with 13 px icon stroke `t.accText` 2.2, gap 5. Values follow the vehicle in view.
+     | Value | Label | Icon key | Source |
      |---|---|---|---|
-     | 54 km | range | `road` | Stations |
-     | 96% | health | `heart` | Impact |
-     | 14/mo | swaps | `swap` | Impact |
-     | ₹1,240 | wallet | `wallet` | Wallet |
+     | 54 km | range | `road` | pack `rangeKm` |
+     | 96% | health | `heart` | pack `healthPct` |
+     | 2 h ago | last swap | `swap` | pack `lastSwapAt` ("None" if never swapped) |
+     | ₹1,240 | wallet | `wallet` | wallet balance |
+
+     *(The artifact's "14/mo swaps" tile was replaced by "last swap": time since the pack in the scooter was swapped in tells the rider whether a swap is due.)*
 4. **Nearby swaps** (fu d3), full-bleed (margin 0 −20), column gap 8:
    - Header (padding 0 20): kicker "NEARBY SWAPS" (`t.accText`) | link "See all 3" fs 12/600 `t.mute` + `chevronRight` 14.
    - Stacked card deck (padding 0 20 10): two "peek" layers behind the card — layer 2: left/right 44, bottom 0, height 40, radius 0 0 18 18, `t.stack2`, border `t.line`; layer 1: left/right 32, bottom 5, height 40, radius 0 0 19 19, `t.stack1`, border `t.line`.
-   - Front card: padding 12, radius 20, `t.surf`, border 1 colour = `t.accText` when best, column gap 10. When best: a 60×2 `t.acc` bar sweeps across the top edge (`sweep` 2.8 s infinite).
+   - Front card: padding 12, radius 20, `t.surf`, border 1 colour = `t.accText` when best, column gap 10. When best: a 60×2 `t.acc` segment travels round the card's whole rounded border, on top of the 1px border (one lap every 5.2 s, linear, infinite). *(The artifact's bar crossed the top edge only.)*
      - Row gap 10: icon tile 36×36 radius 12 bg `t.acc` with filled `bolt` 16 #0A0C0F | name "Kaloor Hub" 600 15 (ellipsis) + "1.8 km · 6 min" fs 12 `t.mute` | badge "BEST" (padding 3 7, radius 6, bg `t.chip`, `t.accText`, 10/700, ls .04em).
      - Chips row gap 6, fs 12/600: [filled `bolt` 12 + "6"] (padding 5 8, radius 10, `t.surf2`), [`plug` 12 + "2"], then reach indicator: 6×6 dot + "Reachable" in `t.accText`.
      - Buttons grid 2 cols gap 8, height 38 radius 12, fs 13/600, gap 6: "Navigate" (`t.surf2`, icon `navigate` 14) | "Reserve" (bg `t.acc`, fg #0A0C0F, icon `bookmark` 14).
@@ -534,7 +536,7 @@ Root: padding 54 20 0, column gap 14.
 1. **Header** (fu) space-between: H1 "Wallet" 600 28 ls −0.03em | chip "No dues · swaps unlocked" (padding 7 12, radius 999, `t.chip`, `t.accText` 12/600).
 2. **Balance card** (fu d1): radius 28, bg **#C8F560** (both themes), text #0A0C0F, padding 22, column gap 18, clip.
    - Decorative wave SVG (360×100 bottom-anchored, #0A0C0F at 25% opacity) morphing between two wave paths over 6 s.
-   - Shine bar 60×260 white 35% rotated 20°, sweeping left→right 3.5 s infinite (delay 1 s).
+   - Shine: soft white gradient band (transparent → 28% → transparent) sliding left→right 3.5 s, ease-in-out, 1.2 s pause. *(Replaces the artifact's hard-edged rotated bar.)*
    - Row: "Available balance" 13/600 opacity .75 | logo 24×24 radius 7 + "SNAPGO" italic 900 14/1 (gap 6).
    - Balance "₹1,240" + ".00" (600 46/1, ls −0.04em; ".00" 22).
    - Buttons 2 cols gap 10, height 48 radius 16 600 14: "+ Top up" (bg #0A0C0F, text #F3F5F6) | "Pay dues" (transparent, 1.5 px rgba(10,12,15,0.35) border, #0A0C0F).
@@ -593,6 +595,13 @@ Root: padding 54 20 0, column gap 14.
    | Payment problem | `card` | `t.accText` |
    | Battery overheating | `thermometer` | `t.crit` |
    | Something else | `dots` | `t.accText` |
+   - **Report sheet** (tap a tile; *added — not in the artifact*): title = category, one-line hint, then single-choice chips (selected: `t.chip` fill, 1.5 px `t.accText` border, check icon):
+     - **Station**: nearby stations, pre-picked to where the rider last swapped.
+     - **Cabinet** (required for "Door did not open"; "Not sure" allowed otherwise; hidden for "Station offline" / "Payment problem"), then **Bay** (optional, "Not sure").
+     - **Battery**: the rider's packs with their vehicle (required for "Wrong charge level" / "Battery overheating"; "Not about a battery" otherwise).
+     - Optional note (280 chars); a pin line summarising `Station · C1 · Bay 2 · PK-2041`.
+     - Cancel | **Send report** (spinner → "Sent" ✓ → sheet closes). Send is disabled with a hint ("Pick the cabinet to send this report") until required fields are set.
+     - The ticket card shows `Ticket #VT-… · Station · C1 · Bay 2 · PK-2041`. The report reaches the station manager as a Station Manager **Alert** (`source: rider`) — see `docs/api_contracts.md`.
 5. **Open ticket card** (fu d4): padding 14 16, radius 22, card, column gap 12:
    - Row: "Door did not open" 14 bold; "Ticket #VT-48213 · Kaloor Hub" fs 12 `t.mute` | status "In progress" 12/600 `t.warn` with blinking 7 px `t.warn` dot.
    - Progress bar height 6 radius 3 track `t.surf2`, fill `t.warnFill` 55% (grows from left).
@@ -936,7 +945,7 @@ Per-file notes: tab icons (home, pin, activity, wallet, headset) defined in JS `
 | glowp | pedestal glow opacity .55↔1, scale 1↔1.05, 3.2 s | Splash, Home |
 | ring | SoC ring draw from 0, 1.8 s | Home, Charging |
 | dot | opacity 1↔.3, 1.4 s | status dots (Parked, Open now, In progress) |
-| sweep | lime bar across "best" card top, 2.8 s | Home |
+| sweep | lime segment circling the "best" card border, 5.2 s lap | Home |
 | pulse / drop / draw | map user pulse 2.2 s, ETA bubble drop .8 s, route draw 1.6 s | Stations, Map |
 | hubcard | tooltip fade/slide .2–.25 s on hover/focus | map pins |
 | zoomin / fd | map zoom 1.15→1 1.2 s; controls fade-down .8 s | Full-screen map |

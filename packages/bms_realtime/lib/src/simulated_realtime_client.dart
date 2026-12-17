@@ -93,7 +93,8 @@ class SimulatedRealtimeClient implements RealtimeClient {
   }
 
   void publishCommandAck(String commandId, {required bool success, String? error}) {
-    if (!_events.isClosed) _events.add(('commands/$commandId', CommandAckEvent(commandId, success: success, error: error)));
+    if (!_events.isClosed)
+      _events.add(('commands/$commandId', CommandAckEvent(commandId, success: success, error: error)));
   }
 
   void _emitTick() {

@@ -14,8 +14,8 @@ import '../../../account/domain/profile_models.dart';
 /// primary vehicle's pack).
 Future<void> showBatterySheet(BuildContext context, RiderProfile profile, {BatteryPack? pack}) => showRiderSheet<void>(
   context,
-  maxHeightFactor: 0.4,
-  overNavBar: true,
+  scrollable: false,
+  maxHeightFactor: 0.8,
   builder: (ctx) => BatterySheet(profile: profile, pack: pack),
 );
 
@@ -49,7 +49,7 @@ class BatterySheet extends StatelessWidget {
                       header: true,
                       child: Text(
                         'Battery · Pack ${pack.id}',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.mute),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: t.mute),
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -61,7 +61,7 @@ class BatterySheet extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 38,
                         height: 1,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w900,
                         letterSpacing: -1.1,
                         color: t.text,
                       ),
@@ -69,7 +69,7 @@ class BatterySheet extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       '${pack.socLabel} · about ${pack.rangeKm} km left',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.accText),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: t.accText),
                     ),
                     if (last != null) ...[
                       const SizedBox(height: 3),
@@ -96,13 +96,10 @@ class BatterySheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 2.4,
+          // 2×2 metrics. Rows size to their content (equal height per row), so
+          // tiles never clip on narrow phones or with larger system text; the
+          // old fixed 2.4:1 grid cells overflowed by 1px at 360dp wide.
+          _MetricGrid(
             children: [
               _Metric(
                 icon: RiderIcons.heart,
@@ -145,7 +142,7 @@ class BatterySheet extends StatelessWidget {
                   },
                   child: Text(
                     'Edit',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.accText),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: t.accText),
                   ),
                 ),
               ),
@@ -229,6 +226,29 @@ class _Glyph extends StatelessWidget {
   }
 }
 
+class _MetricGrid extends StatelessWidget {
+  const _MetricGrid({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 8,
+    children: [
+      for (var i = 0; i < children.length; i += 2)
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              Expanded(child: children[i]),
+              Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox()),
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
 class _Metric extends StatelessWidget {
   const _Metric({required this.icon, required this.label, required this.value, this.suffix, this.bar});
   final String icon;
@@ -242,6 +262,8 @@ class _Metric extends StatelessWidget {
     final t = context.bms;
     final r = context.rider;
     return Container(
+      // Same height as the original grid cell on a 390dp phone.
+      constraints: const BoxConstraints(minHeight: 71),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: r.surf2s,
@@ -267,7 +289,7 @@ class _Metric extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: t.mute),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: t.mute),
                 ),
                 const SizedBox(height: 3),
                 Text.rich(
@@ -277,11 +299,11 @@ class _Metric extends StatelessWidget {
                       if (suffix != null)
                         TextSpan(
                           text: suffix,
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: t.mute),
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: t.mute),
                         ),
                     ],
                   ),
-                  style: TextStyle(fontSize: 17, height: 1, fontWeight: FontWeight.w800, color: t.text),
+                  style: TextStyle(fontSize: 17, height: 1, fontWeight: FontWeight.w900, color: t.text),
                 ),
                 if (bar != null) ...[
                   const SizedBox(height: 5),

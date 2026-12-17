@@ -90,13 +90,14 @@ class WalletPage extends StatelessWidget {
 
   Future<void> _allTransactions(BuildContext context, List<WalletTxn> txns) => showRiderSheet<void>(
     context,
+    scrollable: false,
     builder: (ctx) => ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
         Text(
           'All transactions',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: ctx.bms.text),
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ctx.bms.text),
         ),
         const SizedBox(height: 10),
         for (final tx in txns) TransactionRow(txn: tx),
@@ -120,7 +121,7 @@ class _Header extends StatelessWidget {
             header: true,
             child: Text(
               'Wallet',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: -0.84, color: t.text),
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.84, color: t.text),
             ),
           ),
         ),
@@ -202,7 +203,7 @@ class _BalanceCard extends StatelessWidget {
                           'Available balance',
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             color: RiderColors.ink.withValues(alpha: 0.75),
                           ),
                         ),
@@ -213,7 +214,7 @@ class _BalanceCard extends StatelessWidget {
                         'SNAPGO',
                         style: TextStyle(
                           fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w900,
                           fontSize: 14,
                           height: 1,
                           color: RiderColors.ink,
@@ -235,7 +236,7 @@ class _BalanceCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 46,
                         height: 1,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -1.84,
                         color: RiderColors.ink,
                       ),
@@ -308,7 +309,7 @@ class _CardButton extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: filled ? RiderColors.nearWhite : RiderColors.ink,
           ),
         ),
@@ -365,7 +366,7 @@ class _PlanRow extends StatelessWidget {
               children: [
                 Text(
                   plan.name,
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                 ),
                 Text(
                   'Renews ${RiderFormat.dayMonth(plan.renewsOn)}${plan.unlimitedSwaps ? ' · unlimited swaps' : ''}',
@@ -385,7 +386,7 @@ class _PlanRow extends StatelessWidget {
               child: Center(
                 child: Text(
                   'Switch',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.text),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.text),
                 ),
               ),
             ),
@@ -416,7 +417,7 @@ class _PlanRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                     ),
                     Text(sub, style: TextStyle(fontSize: 12, color: t.mute)),
                   ],
@@ -435,7 +436,7 @@ class _PlanRow extends StatelessWidget {
           children: [
             Text(
               'Choose a plan',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: t.text),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.text),
             ),
             const SizedBox(height: 14),
             option(plan.name, 'Unlimited swaps · renews ${RiderFormat.dayMonth(plan.renewsOn)}', selected: true),
@@ -488,7 +489,7 @@ class TransactionRow extends StatelessWidget {
                 children: [
                   Text(
                     txn.title,
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
                   ),
                   Text(sub, style: TextStyle(fontSize: 12, color: t.mute)),
                 ],
@@ -496,7 +497,7 @@ class TransactionRow extends StatelessWidget {
             ),
             Text(
               amount,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: fg),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: fg),
             ),
           ],
         ),

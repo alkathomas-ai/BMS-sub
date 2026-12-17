@@ -1,3 +1,4 @@
+
 import 'package:bms_core/bms_core.dart';
 import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
@@ -15,6 +16,7 @@ import '../../../../core/widgets/rider_widgets.dart';
 import '../../../../core/widgets/scooter_art.dart';
 import '../../../account/domain/profile_models.dart';
 import '../../../stations/domain/station_models.dart';
+import '../../../stations/presentation/widgets/navigate_to_station.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/battery_sheet.dart';
 import '../widgets/soc_ring.dart';
@@ -92,7 +94,10 @@ class _HomeContent extends StatelessWidget {
             child: _NearbySwaps(best: best, total: state.stations.where((s) => s.hasSwap).length),
           ),
           const SizedBox(height: 14),
-          FadeUp(step: 4, child: _QuickActions(stationId: stationId)),
+          FadeUp(
+            step: 4,
+            child: _QuickActions(stationId: stationId, stations: state.stations, pack: state.selectedPack),
+          ),
         ],
       ),
     );
@@ -115,6 +120,7 @@ class _Greeting extends StatelessWidget {
           label: 'Account, ${rider.fullName}',
           excludeSemantics: true,
           child: BmsPressable(
+            circle: true,
             onTap: () => context.push(Routes.account),
             child: BmsAvatar(initials: rider.initials, background: t.surf2, foreground: t.text),
           ),
@@ -128,7 +134,7 @@ class _Greeting extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 rider.firstName,
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: t.text),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: t.text),
               ),
             ],
           ),
@@ -203,64 +209,77 @@ class _VehicleHeroState extends State<_VehicleHero> {
     final profile = widget.state.profile!;
     final vehicles = profile.vehicles;
     final current = widget.state.vehicleIndex.clamp(0, vehicles.length - 1);
-    return Container(
+    final shown = vehicles[current];
+    // The whole card is the tap target (battery details) and presses in as
+    // one surface; the switch-vehicle chip inside keeps its own press.
+    return SizedBox(
       height: 200,
-      decoration: BoxDecoration(
-        color: t.surf,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: t.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          PageView.builder(
-            controller: _pages,
-            itemCount: vehicles.length,
-            onPageChanged: (i) => context.read<HomeCubit>().selectVehicle(i),
-            itemBuilder: (context, i) => _VehiclePage(
-              profile: profile,
-              vehicle: vehicles[i],
-              onTap: () => showBatterySheet(context, profile, pack: profile.packFor(vehicles[i])),
-              onSwitch: () => _switchVehicle(context, profile, current),
+      child: Semantics(
+        button: true,
+        label: '${shown.model}, ${shown.registration}. Battery details',
+        child: BmsPressable(
+          pressedScale: 0.98,
+          borderRadius: BorderRadius.circular(28),
+          decoration: BoxDecoration(
+            color: t.surf,
+            border: Border.all(color: t.line),
+          ),
+          onTap: () => showBatterySheet(context, profile, pack: profile.packFor(shown)),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Stack(
+              children: [
+                PageView.builder(
+                  controller: _pages,
+                  itemCount: vehicles.length,
+                  onPageChanged: (i) => context.read<HomeCubit>().selectVehicle(i),
+                  itemBuilder: (context, i) => _VehiclePage(
+                    profile: profile,
+                    vehicle: vehicles[i],
+                    onSwitch: () => _switchVehicle(context, profile, current),
+                  ),
+                ),
+                if (vehicles.length > 1)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 10,
+                    child: Semantics(
+                      label: 'Vehicle ${current + 1} of ${vehicles.length}. Swipe to change',
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < vehicles.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 5),
+                            BmsPressable(
+                              key: ValueKey(vehicles[i].id),
+                              borderRadius: BorderRadius.circular(3),
+                              onTap: () => _goTo(i),
+                              child: AnimatedContainer(
+                                duration: BmsMotion.fast,
+                                width: i == current ? 16 : 5,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: i == current ? t.text : t.surf2,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
-          if (vehicles.length > 1)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 10,
-              child: Semantics(
-                label: 'Vehicle ${current + 1} of ${vehicles.length}. Swipe to change',
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < vehicles.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 5),
-                      BmsPressable(
-                        onTap: () => _goTo(i),
-                        child: AnimatedContainer(
-                          duration: BmsMotion.fast,
-                          width: i == current ? 16 : 5,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: i == current ? t.text : t.surf2,
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
 
   void _switchVehicle(BuildContext context, RiderProfile profile, int current) => showRiderSheet<void>(
     context,
-    overNavBar: true,
     builder: (ctx) {
       final t = ctx.bms;
       return Padding(
@@ -271,7 +290,7 @@ class _VehicleHeroState extends State<_VehicleHero> {
           children: [
             Text(
               'Your vehicles',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: t.text),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.text),
             ),
             const SizedBox(height: 12),
             for (final (i, v) in profile.vehicles.indexed) ...[
@@ -290,7 +309,7 @@ class _VehicleHeroState extends State<_VehicleHero> {
                     Expanded(
                       child: Text(
                         '${v.model} · ${v.registration}',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                       ),
                     ),
                     if (i == current) BmsIcon(RiderIcons.check, size: 18, color: t.accText, strokeWidth: 2.4),
@@ -312,10 +331,9 @@ class _VehicleHeroState extends State<_VehicleHero> {
 
 /// One vehicle in the hero carousel.
 class _VehiclePage extends StatelessWidget {
-  const _VehiclePage({required this.profile, required this.vehicle, required this.onTap, required this.onSwitch});
+  const _VehiclePage({required this.profile, required this.vehicle, required this.onSwitch});
   final RiderProfile profile;
   final Vehicle vehicle;
-  final VoidCallback onTap;
   final VoidCallback onSwitch;
 
   @override
@@ -349,23 +367,12 @@ class _VehiclePage extends StatelessWidget {
           right: 0,
           top: t.isDark ? 2 : 18,
           child: Center(
-            child: Bob(
-              distance: t.isDark ? -5 : -8,
-              duration: Duration(milliseconds: t.isDark ? 2000 : 1100),
-              child: ScooterArt(width: t.isDark ? 156 : 142, view: ScooterView.hero),
-            ),
-          ),
-        ),
-        // Full-card tap target → battery details.
-        Positioned.fill(
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onTap,
-              child: Semantics(
-                button: true,
-                label: '${v.model}, ${v.registration}. Battery details',
-                child: const SizedBox.expand(),
+            // Rides in from the right (artifact `ride`), then keeps bobbing.
+            child: RideIn(
+              child: Bob(
+                distance: t.isDark ? -5 : -8,
+                duration: Duration(milliseconds: t.isDark ? 2000 : 1100),
+                child: ScooterArt(width: t.isDark ? 156 : 142, view: ScooterView.hero),
               ),
             ),
           ),
@@ -386,7 +393,7 @@ class _VehiclePage extends StatelessWidget {
                     children: [
                       Text(
                         v.model,
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: t.text),
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: t.text),
                       ),
                       const SizedBox(width: 4),
                       BmsIcon(RiderIcons.chevronDown, size: 16, color: t.text),
@@ -423,13 +430,16 @@ class _BatteryAndStats extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.bms;
     final pack = state.selectedPack!;
+    final lastSwap = pack.lastSwapAt;
     final dark = t.isDark;
     final fg = dark ? RiderColors.nearWhite : t.text;
     final tiles = [
-      ('${pack.rangeKm} km', 'range', RiderIcons.road, Routes.stations),
-      ('${pack.healthPct}%', 'health', RiderIcons.heart, Routes.activity),
-      ('${state.swapsThisMonth}/mo', 'swaps', RiderIcons.swap, Routes.activity),
-      (BmsFormat.inr(state.wallet?.balanceInr ?? 0), 'wallet', RiderIcons.wallet, Routes.wallet),
+      ('${pack.rangeKm} km', 'range', RiderIcons.road),
+      ('${pack.healthPct}%', 'health', RiderIcons.heart),
+      // How long since this pack was swapped in: tells the rider at a glance
+      // whether a swap is due (was "14/mo", which said little).
+      (lastSwap == null ? 'None' : BmsFormat.ago(lastSwap, DateTime.now()), 'last swap', RiderIcons.swap),
+      (BmsFormat.inr(state.wallet?.balanceInr ?? 0), 'wallet', RiderIcons.wallet),
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -465,7 +475,7 @@ class _BatteryAndStats extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 28,
                           height: 1,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -1.1,
                           color: fg,
                         ),
@@ -475,7 +485,7 @@ class _BatteryAndStats extends StatelessWidget {
                         pack.socLabel,
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: dark ? RiderColors.lime : t.accText,
                         ),
                       ),
@@ -518,29 +528,33 @@ class _BatteryAndStats extends StatelessWidget {
   }
 }
 
+/// Read-only status tile (range / health / swaps / wallet). Deliberately not
+/// tappable: navigation lives in the quick actions and the bottom tabs.
 class _StatTile extends StatelessWidget {
   const _StatTile({required this.data});
-  final (String, String, String, String) data;
+  final (String, String, String) data;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    final (value, label, icon, route) = data;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 70),
-      child: BmsTap(
-        onTap: () => context.go(route),
-        radius: 18,
-        color: t.surf,
-        border: Border.all(color: t.line),
-        semanticLabel: '$value $label',
+    final (value, label, icon) = data;
+    return Semantics(
+      label: '$label $value',
+      excludeSemantics: true,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 70),
+        decoration: BoxDecoration(
+          color: t.surf,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: t.line),
+        ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               value,
               maxLines: 1,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: t.text),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.text),
             ),
             const SizedBox(height: 4),
             Row(
@@ -583,7 +597,7 @@ class _NearbySwaps extends StatelessWidget {
                   children: [
                     Text(
                       'See all $total',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: t.mute),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.mute),
                     ),
                     BmsIcon(RiderIcons.chevronRight, size: 14, color: t.mute),
                   ],
@@ -656,7 +670,7 @@ class _BestCard extends StatelessWidget {
       Reachability.tight => t.warn,
       Reachability.outOfRange => context.rider.critText,
     };
-    return Container(
+    final card = Container(
       decoration: BoxDecoration(
         color: t.surf,
         borderRadius: BorderRadius.circular(20),
@@ -665,20 +679,6 @@ class _BestCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          if (s.isBest)
-            Positioned.fill(
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: LoopAnimation(
-                  duration: const Duration(milliseconds: 2800),
-                  still: 0,
-                  builder: (_, v, _) => FractionalTranslation(
-                    translation: Offset(-1 + v * 8, 0),
-                    child: Container(width: 60, height: 2, color: t.acc),
-                  ),
-                ),
-              ),
-            ),
           Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -701,7 +701,7 @@ class _BestCard extends StatelessWidget {
                           Text(
                             s.name,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: t.text),
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
                           ),
                           Text(s.distanceLabel, style: TextStyle(fontSize: 12, color: t.mute)),
                         ],
@@ -715,7 +715,7 @@ class _BestCard extends StatelessWidget {
                           'BEST',
                           style: TextStyle(
                             fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                             letterSpacing: 0.4,
                             color: t.accText,
                           ),
@@ -746,7 +746,7 @@ class _BestCard extends StatelessWidget {
                     const SizedBox(width: 5),
                     Text(
                       s.reach.label,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: reachColor),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: reachColor),
                     ),
                   ],
                 ),
@@ -759,7 +759,7 @@ class _BestCard extends StatelessWidget {
                         icon: RiderIcons.navigate,
                         background: t.surf2,
                         foreground: t.text,
-                        onTap: () => context.push(Routes.station(s.id)),
+                        onTap: () => navigateToStation(context, s),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -780,7 +780,61 @@ class _BestCard extends StatelessWidget {
         ],
       ),
     );
+    if (!s.isBest) return card;
+    // Artifact `sweep`: a 60×2 lime segment. It now travels the card's whole
+    // rounded border (one continuous lap) instead of running off the top edge.
+    return LoopAnimation(
+      duration: const Duration(milliseconds: 5200),
+      builder: (_, v, child) => CustomPaint(
+        foregroundPainter: BorderSweepPainter(progress: v, color: t.acc, radius: 20),
+        child: child,
+      ),
+      child: card,
+    );
   }
+}
+
+/// Paints a [length]-long segment travelling round a rounded-rect border.
+/// The segment sits exactly on the card's 1px border (inset by half its own
+/// stroke), so it never crosses the edge or touches neighbouring widgets.
+class BorderSweepPainter extends CustomPainter {
+  BorderSweepPainter({
+    required this.progress,
+    required this.color,
+    required this.radius,
+    this.length = 60,
+    this.strokeWidth = 2,
+  });
+
+  final double progress;
+  final Color color;
+  final double radius;
+  final double length;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final inset = strokeWidth / 2;
+    final rect = (Offset.zero & size).deflate(inset);
+    final path = Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius - inset)));
+    final metric = path.computeMetrics().first;
+    final total = metric.length;
+    final start = progress * total;
+    final end = start + length;
+    final segment = metric.extractPath(start, end.clamp(0, total));
+    if (end > total) segment.addPath(metric.extractPath(0, end - total), Offset.zero);
+    canvas.drawPath(
+      segment,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(BorderSweepPainter old) => old.progress != progress || old.color != color || old.radius != radius;
 }
 
 class _Chip extends StatelessWidget {
@@ -804,7 +858,7 @@ class _Chip extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               label,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: t.text),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.text),
             ),
           ],
         ),
@@ -835,6 +889,8 @@ class _CardButton extends StatelessWidget {
       onTap: onTap,
       radius: 12,
       color: background,
+      // Lime "Reserve" is the card's primary action; "Navigate" stays flat.
+      glow: background == context.bms.acc,
       semanticLabel: label,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -843,7 +899,7 @@ class _CardButton extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: foreground),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: foreground),
           ),
         ],
       ),
@@ -851,9 +907,15 @@ class _CardButton extends StatelessWidget {
   );
 }
 
+/// Route icon: two stops joined by an S-shaped path.
+const _tripIcon =
+    'M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17h8a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h8';
+
 class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.stationId});
+  const _QuickActions({required this.stationId, required this.stations, required this.pack});
   final String stationId;
+  final List<RiderStation> stations;
+  final BatteryPack? pack;
 
   @override
   Widget build(BuildContext context) {
@@ -862,7 +924,7 @@ class _QuickActions extends StatelessWidget {
       ('Reserve', RiderIcons.bookmark, () => context.push(Routes.reserve(stationId))),
       ('Charge', RiderIcons.plug, () => context.go(Routes.chargeStart(from: Routes.home))),
       ('Scan', RiderIcons.scan, () => context.go(Routes.swapStart(stationId, from: Routes.home))),
-      ('Plan trip', RiderIcons.navigate, () => context.go(Routes.tripStart(from: Routes.home))),
+      ('Plan trip', _tripIcon, () => context.go(Routes.tripStart(from: Routes.home))),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -875,8 +937,8 @@ class _QuickActions extends StatelessWidget {
               label: label,
               excludeSemantics: true,
               child: BmsPressable(
+                key: ValueKey(label),
                 onTap: onTap,
-                behavior: HitTestBehavior.opaque,
                 child: SizedBox(
                   width: 64,
                   child: Column(

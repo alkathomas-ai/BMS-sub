@@ -62,7 +62,7 @@ class SwapIntroPage extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       'Use card, NFC or OTP',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.text),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
                     ),
                   ],
                 ),

@@ -14,14 +14,22 @@ DioException _bad(int status, [Object? data]) {
 
 void main() {
   test('timeouts map to NetworkException', () {
-    final e = DioException(requestOptions: RequestOptions(path: '/'), type: DioExceptionType.connectionTimeout);
+    final e = DioException(
+      requestOptions: RequestOptions(path: '/'),
+      type: DioExceptionType.connectionTimeout,
+    );
     expect(mapDioException(e), isA<NetworkException>());
   });
 
   test('422 carries field errors from the error envelope', () {
-    final ex = mapDioException(_bad(422, {
-      'error': {'message': 'Invalid', 'fields': {'title': 'Required'}},
-    }));
+    final ex = mapDioException(
+      _bad(422, {
+        'error': {
+          'message': 'Invalid',
+          'fields': {'title': 'Required'},
+        },
+      }),
+    );
     expect(ex, isA<ValidationException>());
     expect((ex as ValidationException).fieldErrors['title'], 'Required');
   });
@@ -30,7 +38,14 @@ void main() {
     expect(mapDioException(_bad(401)), isA<UnauthorizedException>());
     expect(mapDioException(_bad(403)), isA<ForbiddenException>());
     expect(mapDioException(_bad(404)), isA<NotFoundException>());
-    expect(mapDioException(_bad(409, {'error': {'message': 'Already assigned'}})), isA<ConflictException>());
+    expect(
+      mapDioException(
+        _bad(409, {
+          'error': {'message': 'Already assigned'},
+        }),
+      ),
+      isA<ConflictException>(),
+    );
     expect(mapDioException(_bad(503)), isA<ServerException>());
   });
 

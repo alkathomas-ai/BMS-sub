@@ -13,6 +13,7 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/rider_widgets.dart';
 import '../../domain/support_models.dart';
 import '../cubit/support_cubit.dart';
+import '../widgets/report_issue_sheet.dart';
 
 /// 10 Support: call / call-back, report an issue, open ticket.
 class SupportPage extends StatelessWidget {
@@ -45,7 +46,7 @@ class SupportPage extends StatelessWidget {
                           'How can we help?',
                           style: TextStyle(
                             fontSize: 28,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: -0.84,
                             color: t.text,
                           ),
@@ -82,7 +83,7 @@ class SupportPage extends StatelessWidget {
         step: 3,
         child: Text(
           'Report an issue',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.text),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.text),
         ),
       ),
       const SizedBox(height: 10),
@@ -123,7 +124,7 @@ class _ContactCard extends StatelessWidget {
                   children: [
                     Text(
                       'Talk to rider support',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.text),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.text),
                     ),
                     Text(contact.hours, style: TextStyle(fontSize: 12, color: t.mute)),
                   ],
@@ -145,6 +146,7 @@ class _ContactCard extends StatelessWidget {
                       onTap: () => _callSheet(context, contact),
                       radius: 23,
                       color: t.acc,
+                      glow: true,
                       semanticLabel: 'Call rider support',
                       child: const SizedBox.square(
                         dimension: 46,
@@ -168,7 +170,7 @@ class _ContactCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Or get a call back',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
                 ),
               ),
               Text('on ${contact.riderPhone}', style: TextStyle(fontSize: 12, color: t.mute)),
@@ -209,7 +211,7 @@ class _ContactCard extends StatelessWidget {
           children: [
             Text(
               'Call rider support',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: t.text),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.text),
             ),
             const SizedBox(height: 4),
             Text(contact.hours, style: TextStyle(fontSize: 13, color: t.mute)),
@@ -217,7 +219,7 @@ class _ContactCard extends StatelessWidget {
             Text(
               contact.supportPhone,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: t.text),
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 0.6, color: t.text),
             ),
             const SizedBox(height: 6),
             Text(
@@ -341,7 +343,7 @@ class _IssueGrid extends StatelessWidget {
             Text(
               c.label,
               maxLines: 2,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.3, color: t.text),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, height: 1.3, color: t.text),
             ),
           ],
         ),
@@ -349,64 +351,7 @@ class _IssueGrid extends StatelessWidget {
     );
   }
 
-  Future<void> _report(BuildContext context, IssueCategory c) async {
-    final cubit = context.read<SupportCubit>();
-    final note = TextEditingController();
-    final send = await showRiderSheet<bool>(
-      context,
-      builder: (ctx) {
-        final t = ctx.bms;
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                c.label,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: t.text),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                c == IssueCategory.batteryOverheating
-                    ? 'Move away from the pack and keep others clear. We’ll prioritise this ticket.'
-                    : 'We’ll open a ticket and keep you posted here.',
-                style: TextStyle(fontSize: 13, color: t.mute),
-              ),
-              const SizedBox(height: 14),
-              BmsTextField(
-                label: 'Add a note (optional)',
-                showLabel: true,
-                controller: note,
-                maxLines: 3,
-                minLines: 2,
-                maxLength: 280,
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: BmsButton.secondary(
-                      label: 'Cancel',
-                      height: 50,
-                      onPressed: () => Navigator.of(ctx).pop(false),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: BmsButton(label: 'Send report', height: 50, onPressed: () => Navigator.of(ctx).pop(true)),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
-    final text = note.text.trim();
-    note.dispose();
-    if (send ?? false) await cubit.report(c, note: text.isEmpty ? null : text);
-  }
+  Future<void> _report(BuildContext context, IssueCategory c) => showReportIssueSheet(context, c);
 }
 
 class _TicketCard extends StatelessWidget {
@@ -429,10 +374,10 @@ class _TicketCard extends StatelessWidget {
                   children: [
                     Text(
                       ticket.category.label,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
                     ),
                     Text(
-                      'Ticket ${ticket.id} · ${ticket.stationName}',
+                      'Ticket ${ticket.id} · ${ticket.whereLabel}',
                       style: TextStyle(fontSize: 12, color: t.mute),
                     ),
                   ],
@@ -442,7 +387,7 @@ class _TicketCard extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 ticket.status.label,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: t.warn),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.warn),
               ),
             ],
           ),
@@ -468,7 +413,7 @@ class _TicketCard extends StatelessWidget {
                   s.label,
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: s == ticket.status ? FontWeight.w600 : FontWeight.w400,
+                    fontWeight: s == ticket.status ? FontWeight.w700 : FontWeight.w400,
                     color: s == ticket.status ? t.text : t.mute,
                   ),
                 ),

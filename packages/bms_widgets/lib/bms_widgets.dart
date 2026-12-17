@@ -10,7 +10,6 @@ export 'src/bms_icon.dart';
 export 'src/bms_icons.dart';
 export 'src/bms_nav_bar.dart';
 export 'src/bms_otp_field.dart';
-export 'src/bms_pressable.dart';
 export 'src/bms_progress.dart';
 export 'src/bms_rows.dart';
 export 'src/bms_scaffold.dart';

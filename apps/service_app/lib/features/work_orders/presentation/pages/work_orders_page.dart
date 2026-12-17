@@ -125,11 +125,12 @@ class _MainTabs extends StatelessWidget {
                 button: true,
                 label: '${tab.label}, ${state.count(tab)}',
                 excludeSemantics: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                child: BmsPressable(
+                  style: BmsPressStyle.filter, // filters keep their established press
+                  key: ValueKey(tab),
                   onTap: () => onTap(tab),
-                  child: AnimatedContainer(
-                    duration: BmsMotion.fast,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
                     constraints: const BoxConstraints(minHeight: 58),
                     padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
                     decoration: BoxDecoration(
@@ -224,32 +225,32 @@ class _SubChip extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      child: Material(
-        color: selected ? t.acc : t.surf,
-        shape: StadiumBorder(side: BorderSide(color: selected ? t.acc : t.line)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            height: 38,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvcSwatch(color: selected ? t.onAcc : dot),
-                  const SizedBox(width: 6),
-                  Text(
-                    label,
-                    style: SvcText.s(13, color: selected ? t.onAcc : t.text, weight: FontWeight.w600),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '$count',
-                    style: SvcText.s(12, color: selected ? t.onAcc : t.mute, weight: FontWeight.w800),
-                  ),
-                ],
-              ),
+      child: BmsPressable(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        decoration: BoxDecoration(
+          color: selected ? t.acc : t.surf,
+          border: Border.fromBorderSide(BorderSide(color: selected ? t.acc : t.line)),
+        ),
+        child: SizedBox(
+          height: 38,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvcSwatch(color: selected ? t.onAcc : dot),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: SvcText.s(13, color: selected ? t.onAcc : t.text, weight: FontWeight.w600),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '$count',
+                  style: SvcText.s(12, color: selected ? t.onAcc : t.mute, weight: FontWeight.w800),
+                ),
+              ],
             ),
           ),
         ),

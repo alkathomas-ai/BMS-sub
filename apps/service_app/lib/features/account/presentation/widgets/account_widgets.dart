@@ -101,10 +101,14 @@ class AccountNotifications extends StatelessWidget {
                 label: 'Notifications · ${s.unread} unread',
                 trailingWidget: s.unread == 0
                     ? null
-                    : TextButton(
+                    : SvcSoftButton(
+                        label: 'Mark all read',
                         onPressed: c.markAllRead,
-                        style: TextButton.styleFrom(minimumSize: const Size(0, 32), foregroundColor: t.accText),
-                        child: Text('Mark all read', style: SvcText.strong(12, t.accText)),
+                        height: 32,
+                        radius: 10,
+                        fontSize: 12,
+                        color: t.accText,
+                        background: Colors.transparent,
                       ),
               ),
               const SizedBox(height: 10),
@@ -120,7 +124,9 @@ class AccountNotifications extends StatelessWidget {
                         child: Column(
                           children: [
                             for (final (i, n) in items.indexed)
-                              InkWell(
+                              BmsPressable(
+                                pressedScale: 0.98,
+                                key: ValueKey(n.id),
                                 onTap: () {
                                   c.markRead(n.id);
                                   onOpen(n.deepLink);

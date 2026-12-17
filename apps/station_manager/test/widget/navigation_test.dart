@@ -81,7 +81,7 @@ void main() {
       await tester.tap(find.text('Sign out'));
       await settle(tester);
       await tester.tap(find.text('Sign out').last);
-      await settle(tester);
+      await settle(tester, const Duration(milliseconds: 1500));
       expect(find.text('Send OTP'), findsOneWidget);
       expect(find.byType(BmsNavBar), findsNothing);
     });

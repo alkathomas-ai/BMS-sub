@@ -229,7 +229,7 @@ class _DestinationRow extends StatelessWidget {
       excludeSemantics: true,
       child: BmsPressable(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
+        borderRadius: BorderRadius.circular(14),
         child: Container(
           height: 54,
           decoration: BoxDecoration(

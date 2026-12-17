@@ -59,7 +59,7 @@ class SwapReturnPage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Text(
                     'Cancel swap',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.bad),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.bad),
                   ),
                 ),
               ),

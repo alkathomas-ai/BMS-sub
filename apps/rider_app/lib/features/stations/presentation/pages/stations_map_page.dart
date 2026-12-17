@@ -12,6 +12,7 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/rider_widgets.dart';
 import '../../domain/station_models.dart';
 import '../cubit/stations_cubit.dart';
+import '../widgets/navigate_to_station.dart';
 import '../widgets/station_widgets.dart';
 import '../widgets/stations_map.dart';
 
@@ -28,6 +29,9 @@ class StationsMapPage extends StatefulWidget {
 class _StationsMapPageState extends State<StationsMapPage> {
   final _search = TextEditingController();
   double _zoom = 1;
+
+  /// Bumped by the "centre" control so the Google map re-centres even when
+  /// the zoom is already 1.
   int _center = 0;
 
   @override
@@ -193,7 +197,10 @@ class _FilterChip extends StatelessWidget {
           color: selected ? r.chipOn : r.bar,
           child: Material(
             type: MaterialType.transparency,
-            child: InkWell(
+            child: BmsPressable(
+              style: BmsPressStyle.filter, // filters keep their established press
+              key: ValueKey(filter),
+              borderRadius: BorderRadius.circular(18),
               onTap: onTap,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -204,7 +211,7 @@ class _FilterChip extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       filter.label,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg),
                     ),
                   ],
                 ),
@@ -230,7 +237,7 @@ class _ZoomStack extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: InkWell(
+      child: BmsPressable(
         onTap: onTap,
         child: SizedBox.square(
           dimension: 46,
@@ -307,7 +314,7 @@ class _SelectedCard extends StatelessWidget {
                     Text(
                       s.name,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: r.cardText),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: r.cardText),
                     ),
                     const SizedBox(height: 2),
                     Row(
@@ -357,7 +364,7 @@ class _SelectedCard extends StatelessWidget {
                           const SizedBox(height: 5),
                           Text(
                             features[i].$2,
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: r.cardText),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: r.cardText),
                           ),
                         ],
                       ),
@@ -375,7 +382,7 @@ class _SelectedCard extends StatelessWidget {
                 child: SizedBox(
                   height: 50,
                   child: BmsTap(
-                    onTap: () => context.push(Routes.station(s.id)),
+                    onTap: () => navigateToStation(context, s),
                     radius: 16,
                     color: r.cardTint,
                     semanticLabel: 'Navigate',
@@ -388,7 +395,7 @@ class _SelectedCard extends StatelessWidget {
                           child: Text(
                             'Navigate',
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: r.cardText),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: r.cardText),
                           ),
                         ),
                       ],

@@ -204,7 +204,7 @@ class RiderStation extends Equatable {
   final double mapY;
 
   /// Real-world position (WGS84) for the Google map. Null when the backend
-  /// hasn't sent one.
+  /// has not sent one; such stations only show on the stylised map and list.
   final double? lat;
   final double? lng;
   final bool isBest;

@@ -30,7 +30,8 @@ enum TransferStage {
   approved('Approved'),
   onTheWay('On the way'),
   received('Received'),
-  rejected('Rejected');
+  rejected('Rejected')
+  ;
 
   const TransferStage(this.label);
   final String label;

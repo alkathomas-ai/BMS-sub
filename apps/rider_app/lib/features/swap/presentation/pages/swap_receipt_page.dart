@@ -58,7 +58,7 @@ class SwapReceiptPage extends StatelessWidget {
                         header: true,
                         child: Text(
                           'Swap complete',
-                          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: t.text),
+                          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: t.text),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -93,7 +93,7 @@ class SwapReceiptPage extends StatelessWidget {
                                   children: [
                                     Text(
                                       '${receipt.vehicleName} · ${receipt.registration}',
-                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
                                     ),
                                     Text(
                                       '${receipt.taken.id} fitted · ${receipt.taken.soc}%',
@@ -121,12 +121,12 @@ class SwapReceiptPage extends StatelessWidget {
                             children: [
                               Text(
                                 'Total',
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                               ),
                               const Spacer(),
                               Text(
                                 BmsFormat.inr(receipt.amountInr, decimals: true),
-                                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: t.text),
+                                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: t.text),
                               ),
                             ],
                           ),
@@ -166,7 +166,7 @@ class SwapReceiptPage extends StatelessWidget {
           children: [
             Text(
               'Invoice',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: t.text),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.text),
             ),
             Text('Swap ${r.swapId.toUpperCase()}', style: TextStyle(fontSize: 13, color: t.mute)),
             const SizedBox(height: 14),
@@ -201,7 +201,7 @@ class _Row extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
             ),
           ),
         ],
@@ -240,7 +240,7 @@ class _ImpactLink extends StatelessWidget {
               children: [
                 Text(
                   'You saved ${RiderFormat.kg(receipt.co2SavedKg)} CO₂',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                 ),
                 Text(
                   'On this swap · ${RiderFormat.kg(receipt.co2TotalKg)} in total',
@@ -251,7 +251,7 @@ class _ImpactLink extends StatelessWidget {
           ),
           Text(
             'See your impact',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.accText),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: t.accText),
           ),
           BmsIcon(RiderIcons.chevronRight, size: 14, color: t.accText),
         ],
@@ -314,7 +314,7 @@ class _CompleteToastState extends State<_CompleteToast> with SingleTickerProvide
               const SizedBox(width: 6),
               Text(
                 'Swap complete',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.bg),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: t.bg),
               ),
             ],
           ),

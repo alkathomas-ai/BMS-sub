@@ -323,6 +323,11 @@ abstract final class RiderTheme {
     final base = BmsTheme.build(t);
     return base.copyWith(
       extensions: <ThemeExtension<dynamic>>[t, r],
+      // Rider type runs one step heavier than the shared scale; BmsButton reads
+      // its label weight from labelLarge.
+      textTheme: base.textTheme.copyWith(
+        labelLarge: base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+      ),
       bottomSheetTheme: base.bottomSheetTheme.copyWith(backgroundColor: r.sheet, modalBackgroundColor: r.sheet),
     );
   }

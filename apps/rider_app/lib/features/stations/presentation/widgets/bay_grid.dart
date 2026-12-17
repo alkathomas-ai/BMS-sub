@@ -95,7 +95,7 @@ class BayTile extends StatelessWidget {
               bay.label,
               style: TextStyle(
                 fontSize: 10,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w900,
                 letterSpacing: 0.4,
                 color: bay.state == BayState.empty ? t.mute : t.text,
               ),
@@ -171,7 +171,7 @@ class BayLegend extends StatelessWidget {
       children: [
         Text(
           'Station total',
-          style: style.copyWith(fontWeight: FontWeight.w700, color: t.text),
+          style: style.copyWith(fontWeight: FontWeight.w800, color: t.text),
         ),
         for (final (sw, label, n) in items)
           Row(

@@ -33,8 +33,8 @@ class _InspectViewState extends State<_InspectView> {
     super.dispose();
   }
 
-  void _record(BuildContext context, InspectCubit c) {
-    c.record();
+  /// Shown once the button's check has been seen: confirm, then leave.
+  void _recorded(BuildContext context, InspectCubit c) {
     final s = c.state;
     showBmsToast(
       context,
@@ -50,11 +50,16 @@ class _InspectViewState extends State<_InspectView> {
       builder: (context, s) {
         final c = context.read<InspectCubit>();
         return SvcScreen(
-          bottomBar: BmsButton(
+          bottomBar: BmsActionButton(
             label: 'Record inspection',
+            successLabel: 'Recorded',
             height: 54,
             radius: 16,
-            onPressed: () => _record(context, c),
+            onPressed: () async {
+              c.record();
+              return true;
+            },
+            onSuccess: () => _recorded(context, c),
           ),
           children: [
             SvcHeaderRow(
@@ -220,26 +225,24 @@ class _VerdictOption extends StatelessWidget {
       button: true,
       label: verdict.label,
       excludeSemantics: true,
-      child: Material(
-        color: selected ? t.surf2 : t.surf,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: selected ? t.text : t.line, width: 1.5),
+      child: BmsPressable(
+        key: ValueKey(verdict),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        decoration: BoxDecoration(
+          color: selected ? t.surf2 : t.surf,
+          border: Border.fromBorderSide(BorderSide(color: selected ? t.text : t.line, width: 1.5)),
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: SizedBox(
-            height: 52,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Row(
-                children: [
-                  SvcDot(color: dot),
-                  const SizedBox(width: 8),
-                  Flexible(child: Text(verdict.label, style: SvcText.strong(14, t.text))),
-                ],
-              ),
+        child: SizedBox(
+          height: 52,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                SvcDot(color: dot),
+                const SizedBox(width: 8),
+                Flexible(child: Text(verdict.label, style: SvcText.strong(14, t.text))),
+              ],
             ),
           ),
         ),

@@ -145,7 +145,11 @@ GoRouter buildRouter(GetIt g, {String? initialLocation}) {
               GoRoute(
                 path: Routes.support,
                 builder: (_, _) => BlocProvider(
-                  create: (_) => SupportCubit(g<SupportRepository>())..load(),
+                  create: (_) => SupportCubit(
+                    g<SupportRepository>(),
+                    stations: g<RiderStationRepository>(),
+                    profile: g<RiderProfileRepository>(),
+                  )..load(),
                   child: const SupportPage(),
                 ),
               ),

@@ -40,7 +40,9 @@ class NotificationRow extends StatelessWidget {
       button: true,
       label: '${unread ? 'Unread. ' : ''}${item.title}. $sub',
       excludeSemantics: true,
-      child: InkWell(
+      // Rows are plain links in the design, so they take the standard 0.965
+      // press (0.98 is only for cards with a full-surface overlay link).
+      child: BmsPressable(
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 14, vertical: compact ? 12 : 13),

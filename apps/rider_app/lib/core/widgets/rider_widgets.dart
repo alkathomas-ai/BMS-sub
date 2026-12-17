@@ -126,7 +126,7 @@ class Kicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text.toUpperCase(),
-    style: BmsType.overline.copyWith(color: color ?? context.bms.accText, fontWeight: FontWeight.w600),
+    style: BmsType.overline.copyWith(color: color ?? context.bms.accText, fontWeight: FontWeight.w700),
   );
 }
 
@@ -141,7 +141,7 @@ class RiderPill extends StatelessWidget {
     this.blink = false,
     this.icon,
     this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-    this.weight = FontWeight.w600,
+    this.weight = FontWeight.w700,
   });
 
   final String label;
@@ -288,10 +288,10 @@ class RiderSegmented<T> extends StatelessWidget {
       label: s.sub == null ? s.label : '${s.label}, ${s.sub}',
       excludeSemantics: true,
       child: BmsPressable(
-        behavior: HitTestBehavior.opaque,
+        style: BmsPressStyle.filter, // filters keep their established press
+        key: ValueKey(s.value),
         onTap: () => onChanged(s.value),
-        child: AnimatedContainer(
-          duration: BmsMotion.fast,
+        child: Container(
           height: height,
           padding: EdgeInsets.symmetric(horizontal: labelPadding),
           alignment: Alignment.center,
@@ -320,7 +320,7 @@ class RiderSegmented<T> extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: fontSize,
-                          fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                          fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
                           color: fg,
                         ),
                       ),
@@ -334,7 +334,7 @@ class RiderSegmented<T> extends StatelessWidget {
                       s.label,
                       style: TextStyle(
                         fontSize: fontSize,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                        fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
                         color: fg,
                       ),
                     ),
@@ -342,7 +342,7 @@ class RiderSegmented<T> extends StatelessWidget {
                       s.sub!,
                       style: TextStyle(
                         fontSize: 10,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: selected ? (selectedText == null ? t.mute : selFg.withValues(alpha: 0.7)) : t.mute,
                       ),
                     ),
@@ -364,32 +364,55 @@ Future<T?> showRiderSheet<T>(
   required WidgetBuilder builder,
   bool dismissible = true,
   double? maxHeightFactor,
-  bool overNavBar = false,
+  bool overNavBar = true,
+  bool scrollable = true,
 }) {
-  final r = context.rider;
-  return showModalBottomSheet<T>(
-    context: context,
-    // On the root navigator the sheet covers the tab shell's floating nav bar.
-    useRootNavigator: overNavBar,
-    constraints: maxHeightFactor == null
-        ? null
-        : BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor),
-    isScrollControlled: true,
-    useSafeArea: true,
-    isDismissible: dismissible,
-    backgroundColor: r.sheet,
-    barrierColor: RiderColors.scrim,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
-    builder: (ctx) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 10),
-          const SheetHandle(),
-          Flexible(child: builder(ctx)),
-        ],
+  // Pushed directly (not via showModalBottomSheet) so the sheet does NOT
+  // capture the opener's theme: it follows the app's live theme, so switching
+  // Light / Dark / System inside a sheet (Appearance) restyles it at once.
+  final navigator = Navigator.of(context, rootNavigator: overNavBar);
+  final maxHeight = maxHeightFactor == null ? null : MediaQuery.sizeOf(context).height * maxHeightFactor;
+  const radius = BorderRadius.vertical(top: Radius.circular(30));
+  return navigator.push<T>(
+    ModalBottomSheetRoute<T>(
+      // On the root navigator the sheet sits above the tab shell's floating
+      // nav bar, so its action buttons are never hidden behind it.
+      constraints: maxHeight == null ? null : BoxConstraints(maxHeight: maxHeight),
+      isScrollControlled: true,
+      useSafeArea: true,
+      isDismissible: dismissible,
+      enableDrag: dismissible,
+      barrierLabel: MaterialLocalizations.of(context).scrimOnTapHint(
+        MaterialLocalizations.of(context).bottomSheetLabel,
       ),
+      modalBarrierColor: RiderColors.scrim,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(borderRadius: radius),
+      clipBehavior: Clip.antiAlias,
+      builder: (ctx) {
+        // Keyboard when open, otherwise the device's bottom safe area (gesture
+        // bar / 3-button nav), plus a little breathing room under the actions.
+        final keyboard = MediaQuery.viewInsetsOf(ctx).bottom;
+        final safe = MediaQuery.viewPaddingOf(ctx).bottom;
+        final body = builder(ctx);
+        return AnimatedContainer(
+          // Colour follows the live theme; blends with the app's theme change.
+          duration: kThemeAnimationDuration,
+          decoration: BoxDecoration(color: ctx.rider.sheet, borderRadius: radius),
+          padding: EdgeInsets.only(bottom: (keyboard > safe ? keyboard : safe) + 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 10),
+              const SheetHandle(),
+              // Sheets taller than the screen scroll instead of clipping their
+              // buttons. Sheets that build their own list pass scrollable: false.
+              Flexible(child: scrollable ? SingleChildScrollView(child: body) : body),
+            ],
+          ),
+        );
+      },
     ),
   );
 }
@@ -574,7 +597,7 @@ class RichCopy extends StatelessWidget {
             TextSpan(
               text: parts[i],
               style: i.isOdd
-                  ? style.copyWith(fontWeight: FontWeight.w700, color: boldColor ?? context.bms.text)
+                  ? style.copyWith(fontWeight: FontWeight.w800, color: boldColor ?? context.bms.text)
                   : style,
             ),
         ],

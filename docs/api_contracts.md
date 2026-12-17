@@ -115,6 +115,22 @@ reservations, swap sessions (scan → verify → return → check → pickup →
 receipt), wallet (balance, dues, top-up, transactions), activity and impact,
 and support.
 
+### Rider issue reports → Station Manager
+
+| Method | Path | Body / notes |
+|---|---|---|
+| POST | `/rider/support/tickets` | `{category, stationId, cabinetId?, bayNumber?, packId?, note?}` → `SupportTicket` (echoes the location). `cabinetId` is required for `doorDidNotOpen`; `packId` for `wrongChargeLevel` and `batteryOverheating`. |
+| PATCH | `/rider/me` | `{fullName}` → `RiderProfile` |
+
+When the backend accepts a rider report, it also raises an `Alert` for that
+station with `source: "rider"`. The alert carries `cabinetId`, `bayNumber`,
+`packId`, `detail` (the rider's note) and `reportedBy` (name and phone). The
+station's manager receives it like any other alert: through `GET /alerts`,
+pushed over `bms/users/{id}/events`, and shown in the Station Manager app's
+Alerts tab, where they can raise a work order from it. The mock apps can't
+share data across devices, so the Station Manager mock seeds one example rider
+report (`AL-898`).
+
 ## Realtime (backend-mediated MQTT, proposed)
 
 | Topic | Payload |

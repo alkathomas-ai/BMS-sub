@@ -43,9 +43,7 @@ _Issue _$IssueFromJson(Map<String, dynamic> json) => _Issue(
   createdAt: DateTime.parse(json['createdAt'] as String),
   status: $enumDecode(_$IssueStatusEnumMap, json['status']),
   note: json['note'] as String? ?? '',
-  photos:
-      (json['photos'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-      const [],
+  photos: (json['photos'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
   alertId: json['alertId'] as String?,
   workOrderId: json['workOrderId'] as String?,
   threadId: json['threadId'] as String?,
@@ -89,23 +87,21 @@ const _$IssueStatusEnumMap = {
   IssueStatus.returned: 'returned',
 };
 
-_WorkOrderEvent _$WorkOrderEventFromJson(Map<String, dynamic> json) =>
-    _WorkOrderEvent(
-      at: DateTime.parse(json['at'] as String),
-      title: json['title'] as String,
-      detail: json['detail'] as String?,
-      actorName: json['actorName'] as String?,
-      status: $enumDecodeNullable(_$WorkOrderStatusEnumMap, json['status']),
-    );
+_WorkOrderEvent _$WorkOrderEventFromJson(Map<String, dynamic> json) => _WorkOrderEvent(
+  at: DateTime.parse(json['at'] as String),
+  title: json['title'] as String,
+  detail: json['detail'] as String?,
+  actorName: json['actorName'] as String?,
+  status: $enumDecodeNullable(_$WorkOrderStatusEnumMap, json['status']),
+);
 
-Map<String, dynamic> _$WorkOrderEventToJson(_WorkOrderEvent instance) =>
-    <String, dynamic>{
-      'at': instance.at.toIso8601String(),
-      'title': instance.title,
-      'detail': ?instance.detail,
-      'actorName': ?instance.actorName,
-      'status': ?_$WorkOrderStatusEnumMap[instance.status],
-    };
+Map<String, dynamic> _$WorkOrderEventToJson(_WorkOrderEvent instance) => <String, dynamic>{
+  'at': instance.at.toIso8601String(),
+  'title': instance.title,
+  'detail': ?instance.detail,
+  'actorName': ?instance.actorName,
+  'status': ?_$WorkOrderStatusEnumMap[instance.status],
+};
 
 const _$WorkOrderStatusEnumMap = {
   WorkOrderStatus.unassigned: 'unassigned',
@@ -125,30 +121,23 @@ const _$WorkOrderStatusEnumMap = {
 
 _Resolution _$ResolutionFromJson(Map<String, dynamic> json) => _Resolution(
   summary: json['summary'] as String,
-  parts:
-      (json['parts'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-      const [],
+  parts: (json['parts'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
   photoCount: (json['photoCount'] as num?)?.toInt() ?? 0,
   minutes: (json['minutes'] as num).toInt(),
   rootCause: json['rootCause'] as String?,
   notes: json['notes'] as String?,
-  safetyChecksPassed:
-      (json['safetyChecksPassed'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList() ??
-      const [],
+  safetyChecksPassed: (json['safetyChecksPassed'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
 );
 
-Map<String, dynamic> _$ResolutionToJson(_Resolution instance) =>
-    <String, dynamic>{
-      'summary': instance.summary,
-      'parts': instance.parts,
-      'photoCount': instance.photoCount,
-      'minutes': instance.minutes,
-      'rootCause': ?instance.rootCause,
-      'notes': ?instance.notes,
-      'safetyChecksPassed': instance.safetyChecksPassed,
-    };
+Map<String, dynamic> _$ResolutionToJson(_Resolution instance) => <String, dynamic>{
+  'summary': instance.summary,
+  'parts': instance.parts,
+  'photoCount': instance.photoCount,
+  'minutes': instance.minutes,
+  'rootCause': ?instance.rootCause,
+  'notes': ?instance.notes,
+  'safetyChecksPassed': instance.safetyChecksPassed,
+};
 
 _WorkOrder _$WorkOrderFromJson(Map<String, dynamic> json) => _WorkOrder(
   id: json['id'] as String,
@@ -159,9 +148,7 @@ _WorkOrder _$WorkOrderFromJson(Map<String, dynamic> json) => _WorkOrder(
   createdAt: DateTime.parse(json['createdAt'] as String),
   dueAt: DateTime.parse(json['dueAt'] as String),
   createdById: json['createdById'] as String,
-  kind:
-      $enumDecodeNullable(_$WorkOrderKindEnumMap, json['kind']) ??
-      WorkOrderKind.repair,
+  kind: $enumDecodeNullable(_$WorkOrderKindEnumMap, json['kind']) ?? WorkOrderKind.repair,
   issueId: json['issueId'] as String?,
   threadId: json['threadId'] as String?,
   description: json['description'] as String?,
@@ -170,13 +157,9 @@ _WorkOrder _$WorkOrderFromJson(Map<String, dynamic> json) => _WorkOrder(
   etaMinutes: (json['etaMinutes'] as num?)?.toInt(),
   distanceKm: (json['distanceKm'] as num?)?.toDouble(),
   events:
-      (json['events'] as List<dynamic>?)
-          ?.map((e) => WorkOrderEvent.fromJson(e as Map<String, dynamic>))
-          .toList() ??
+      (json['events'] as List<dynamic>?)?.map((e) => WorkOrderEvent.fromJson(e as Map<String, dynamic>)).toList() ??
       const [],
-  resolution: json['resolution'] == null
-      ? null
-      : Resolution.fromJson(json['resolution'] as Map<String, dynamic>),
+  resolution: json['resolution'] == null ? null : Resolution.fromJson(json['resolution'] as Map<String, dynamic>),
   holdReason: json['holdReason'] as String?,
   holdFinding: json['holdFinding'] as String?,
   partRequested: json['partRequested'] as bool? ?? false,
@@ -185,47 +168,40 @@ _WorkOrder _$WorkOrderFromJson(Map<String, dynamic> json) => _WorkOrder(
   declineReason: json['declineReason'] as String?,
   doorRequested: json['doorRequested'] as bool? ?? false,
   doorOpened: json['doorOpened'] as bool? ?? false,
-  checklistDone:
-      (json['checklistDone'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList() ??
-      const [],
-  confirmedAt: json['confirmedAt'] == null
-      ? null
-      : DateTime.parse(json['confirmedAt'] as String),
+  checklistDone: (json['checklistDone'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
+  confirmedAt: json['confirmedAt'] == null ? null : DateTime.parse(json['confirmedAt'] as String),
 );
 
-Map<String, dynamic> _$WorkOrderToJson(_WorkOrder instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'title': instance.title,
-      'asset': instance.asset.toJson(),
-      'priority': _$PriorityEnumMap[instance.priority]!,
-      'status': _$WorkOrderStatusEnumMap[instance.status]!,
-      'createdAt': instance.createdAt.toIso8601String(),
-      'dueAt': instance.dueAt.toIso8601String(),
-      'createdById': instance.createdById,
-      'kind': _$WorkOrderKindEnumMap[instance.kind]!,
-      'issueId': ?instance.issueId,
-      'threadId': ?instance.threadId,
-      'description': ?instance.description,
-      'assigneeId': ?instance.assigneeId,
-      'assigneeName': ?instance.assigneeName,
-      'etaMinutes': ?instance.etaMinutes,
-      'distanceKm': ?instance.distanceKm,
-      'events': instance.events.map((e) => e.toJson()).toList(),
-      'resolution': ?instance.resolution?.toJson(),
-      'holdReason': ?instance.holdReason,
-      'holdFinding': ?instance.holdFinding,
-      'partRequested': instance.partRequested,
-      'escalationReason': ?instance.escalationReason,
-      'reopenReason': ?instance.reopenReason,
-      'declineReason': ?instance.declineReason,
-      'doorRequested': instance.doorRequested,
-      'doorOpened': instance.doorOpened,
-      'checklistDone': instance.checklistDone,
-      'confirmedAt': ?instance.confirmedAt?.toIso8601String(),
-    };
+Map<String, dynamic> _$WorkOrderToJson(_WorkOrder instance) => <String, dynamic>{
+  'id': instance.id,
+  'title': instance.title,
+  'asset': instance.asset.toJson(),
+  'priority': _$PriorityEnumMap[instance.priority]!,
+  'status': _$WorkOrderStatusEnumMap[instance.status]!,
+  'createdAt': instance.createdAt.toIso8601String(),
+  'dueAt': instance.dueAt.toIso8601String(),
+  'createdById': instance.createdById,
+  'kind': _$WorkOrderKindEnumMap[instance.kind]!,
+  'issueId': ?instance.issueId,
+  'threadId': ?instance.threadId,
+  'description': ?instance.description,
+  'assigneeId': ?instance.assigneeId,
+  'assigneeName': ?instance.assigneeName,
+  'etaMinutes': ?instance.etaMinutes,
+  'distanceKm': ?instance.distanceKm,
+  'events': instance.events.map((e) => e.toJson()).toList(),
+  'resolution': ?instance.resolution?.toJson(),
+  'holdReason': ?instance.holdReason,
+  'holdFinding': ?instance.holdFinding,
+  'partRequested': instance.partRequested,
+  'escalationReason': ?instance.escalationReason,
+  'reopenReason': ?instance.reopenReason,
+  'declineReason': ?instance.declineReason,
+  'doorRequested': instance.doorRequested,
+  'doorOpened': instance.doorOpened,
+  'checklistDone': instance.checklistDone,
+  'confirmedAt': ?instance.confirmedAt?.toIso8601String(),
+};
 
 const _$WorkOrderKindEnumMap = {
   WorkOrderKind.repair: 'repair',
@@ -243,23 +219,20 @@ _ChatMessage _$ChatMessageFromJson(Map<String, dynamic> json) => _ChatMessage(
   senderId: json['senderId'] as String?,
   senderName: json['senderName'] as String?,
   photo: json['photo'] as String?,
-  receipt:
-      $enumDecodeNullable(_$MessageReceiptEnumMap, json['receipt']) ??
-      MessageReceipt.sent,
+  receipt: $enumDecodeNullable(_$MessageReceiptEnumMap, json['receipt']) ?? MessageReceipt.sent,
 );
 
-Map<String, dynamic> _$ChatMessageToJson(_ChatMessage instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'threadId': instance.threadId,
-      'kind': _$MessageKindEnumMap[instance.kind]!,
-      'sentAt': instance.sentAt.toIso8601String(),
-      'text': instance.text,
-      'senderId': ?instance.senderId,
-      'senderName': ?instance.senderName,
-      'photo': ?instance.photo,
-      'receipt': _$MessageReceiptEnumMap[instance.receipt]!,
-    };
+Map<String, dynamic> _$ChatMessageToJson(_ChatMessage instance) => <String, dynamic>{
+  'id': instance.id,
+  'threadId': instance.threadId,
+  'kind': _$MessageKindEnumMap[instance.kind]!,
+  'sentAt': instance.sentAt.toIso8601String(),
+  'text': instance.text,
+  'senderId': ?instance.senderId,
+  'senderName': ?instance.senderName,
+  'photo': ?instance.photo,
+  'receipt': _$MessageReceiptEnumMap[instance.receipt]!,
+};
 
 const _$MessageKindEnumMap = {
   MessageKind.user: 'user',
@@ -280,9 +253,7 @@ _Engineer _$EngineerFromJson(Map<String, dynamic> json) => _Engineer(
     _$EngineerAvailabilityEnumMap,
     json['availability'],
   ),
-  skills:
-      (json['skills'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-      const [],
+  skills: (json['skills'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
   activeJobs: (json['activeJobs'] as num?)?.toInt() ?? 0,
   distanceKm: (json['distanceKm'] as num?)?.toDouble(),
   base: json['base'] as String?,

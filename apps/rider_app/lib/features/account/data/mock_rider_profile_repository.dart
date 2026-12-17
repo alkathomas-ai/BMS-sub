@@ -26,4 +26,14 @@ class MockRiderProfileRepository implements RiderProfileRepository {
       ..notify();
     return Result.ok(_store.profile);
   }, latencyFactor: 0.4);
+
+  @override
+  Future<Result<RiderProfile>> updateName(String fullName) => _ctl.run('profile.name', () {
+    final error = ProfileRules.nameError(fullName);
+    if (error != null) return Result.err(ValidationFailure(error));
+    _store
+      ..rider = _store.rider.copyWith(fullName: fullName.trim().replaceAll(RegExp(r'\s+'), ' '))
+      ..notify();
+    return Result.ok(_store.profile);
+  }, latencyFactor: 0.4);
 }

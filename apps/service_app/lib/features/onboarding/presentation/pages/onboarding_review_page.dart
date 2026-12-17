@@ -40,10 +40,6 @@ enum _Done { approved, rejected }
 class _ReviewViewState extends State<_ReviewView> {
   _Done? _done;
 
-  Future<void> _approve(OnboardingCubit c) async {
-    if (await c.approve() && mounted) setState(() => _done = _Done.approved);
-  }
-
   Future<void> _reject(OnboardingCubit c, OnboardingRequest r) async {
     final reason = await showReasonSheet(
       context,
@@ -75,14 +71,15 @@ class _ReviewViewState extends State<_ReviewView> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    BmsButton(
+                    BmsActionButton(
                       key: const Key('onboarding-approve'),
                       label: 'Approve and send to Admin',
+                      successLabel: 'Sent to Admin',
                       icon: SvcIcons.arrowRight,
                       height: 54,
                       radius: 16,
-                      loading: s.busy,
-                      onPressed: () => _approve(c),
+                      onPressed: s.busy ? null : c.approve,
+                      onSuccess: () => setState(() => _done = _Done.approved),
                     ),
                     const SizedBox(height: 8),
                     SvcSoftButton(

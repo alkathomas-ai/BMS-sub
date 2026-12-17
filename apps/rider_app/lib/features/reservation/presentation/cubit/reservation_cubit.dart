@@ -79,6 +79,9 @@ class ReservationCubit extends Cubit<ReservationState> {
     });
   }
 
+  /// The held station (for directions); null when it can't be loaded.
+  Future<RiderStation?> station() async => (await _repo.station(stationId)).valueOrNull;
+
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());

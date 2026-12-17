@@ -176,14 +176,12 @@ class _DashedCard extends StatelessWidget {
     final t = context.bms;
     return CustomPaint(
       foregroundPainter: DashedBorderPainter(color: t.accLine, radius: radius),
-      child: Material(
-        color: t.surf,
+      child: BmsPressable(
+        pressedScale: 0.98,
+        onTap: onTap,
         borderRadius: BorderRadius.circular(radius),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(radius),
-          onTap: onTap,
-          child: Padding(padding: const EdgeInsets.all(14), child: child),
-        ),
+        decoration: BoxDecoration(color: t.surf),
+        child: Padding(padding: const EdgeInsets.all(14), child: child),
       ),
     );
   }

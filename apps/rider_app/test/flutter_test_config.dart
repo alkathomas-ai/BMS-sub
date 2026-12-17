@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// overflow checks meaningless).
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const faces = ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'];
+  const faces = ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black'];
   for (final family in const ['packages/bms_theme/Urbanist', 'Urbanist']) {
     final loader = FontLoader(family);
     for (final face in faces) {

@@ -1,4 +1,5 @@
 import 'package:bms_theme/bms_theme.dart';
+import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 
 import 'svc_screen.dart';
@@ -80,16 +81,13 @@ class SvcDangerButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: enabled ? t.bad : t.surf2,
+      child: BmsPressable(
+        onTap: onPressed,
         borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onPressed,
-          child: SizedBox(
-            height: 52,
-            child: Center(child: Text(label, style: SvcText.strong(15, enabled ? t.onBad : t.mute))),
-          ),
+        decoration: BoxDecoration(color: enabled ? t.bad : t.surf2),
+        child: SizedBox(
+          height: 52,
+          child: Center(child: Text(label, style: SvcText.strong(15, enabled ? t.onBad : t.mute))),
         ),
       ),
     );

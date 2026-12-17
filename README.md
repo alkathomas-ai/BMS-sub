@@ -21,6 +21,7 @@ The shared packages are in `packages/`:
 | `bms_widgets` | UI kit |
 | `bms_realtime` | MQTT-ready realtime and simulator |
 | `bms_shared` | Repositories, workflow rules, mock backend, DI bootstrap |
+| `bms_maps` | Google Maps building blocks (map widget, markers, controller); used by Rider |
 
 The UI reproduces the three design artifacts. Their copies are in
 `design/artifacts`, and the extracted specs are in `docs/design-specs`.
@@ -48,6 +49,7 @@ accounts and the build commands.
 * [Design system](docs/design_system.md)
 * [API contracts (proposed)](docs/api_contracts.md)
 * [Setup guide](docs/setup_guide.md)
+* [Maps](docs/maps.md): `bms_maps`, Google Maps keys, Android setup.
 
 ## Status
 

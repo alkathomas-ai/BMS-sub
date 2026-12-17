@@ -35,13 +35,22 @@ void main() {
   });
 
   test('Station counts bays by state', () {
-    const s = Station(id: 'p', name: 'P', area: 'A', cabinets: [
-      Cabinet(id: 'C1', stationId: 'p', bays: [
-        Bay(cabinetId: 'C1', number: 1, state: BayState.ready),
-        Bay(cabinetId: 'C1', number: 2, state: BayState.faulted),
-        Bay(cabinetId: 'C1', number: 3, state: BayState.ready),
-      ]),
-    ]);
+    const s = Station(
+      id: 'p',
+      name: 'P',
+      area: 'A',
+      cabinets: [
+        Cabinet(
+          id: 'C1',
+          stationId: 'p',
+          bays: [
+            Bay(cabinetId: 'C1', number: 1, state: BayState.ready),
+            Bay(cabinetId: 'C1', number: 2, state: BayState.faulted),
+            Bay(cabinetId: 'C1', number: 3, state: BayState.ready),
+          ],
+        ),
+      ],
+    );
     expect(s.ready, 2);
     expect(s.faulted, 1);
     expect(s.bay('C1', 2)!.label, 'C1 · Bay 2');

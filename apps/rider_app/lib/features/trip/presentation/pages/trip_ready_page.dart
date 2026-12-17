@@ -334,7 +334,7 @@ class _Toggle extends StatelessWidget {
       onTap: onTap,
       child: BmsPressable(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
+        borderRadius: BorderRadius.circular(14),
         child: Container(
           height: 56,
           decoration: BoxDecoration(

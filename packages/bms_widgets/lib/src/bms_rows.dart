@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'bms_chip.dart';
 import 'bms_icon.dart';
 import 'bms_icons.dart';
-import 'bms_pressable.dart';
+import 'bms_tap.dart';
 
 /// Small KPI tile: icon tile, big value, caption (artifacts' 4-up KPI grid).
 class BmsKpiTile extends StatelessWidget {
@@ -29,35 +29,29 @@ class BmsKpiTile extends StatelessWidget {
       label: '$value $label',
       button: onTap != null,
       excludeSemantics: true,
-      child: Material(
-        color: t.surf,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: t.line),
+      child: BmsPressable(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        decoration: BoxDecoration(
+          color: t.surf,
+          border: Border.all(color: t.line),
         ),
-        child: BmsPressable(
-          enabled: onTap != null,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  BmsIconTile(icon: icon, tone: tone, size: 28, iconSize: 15, radius: 9, strokeWidth: 2.2),
-                  const SizedBox(height: 6),
-                  Text(value, style: BmsType.headline.copyWith(fontSize: 20, height: 1, color: t.text)),
-                  const SizedBox(height: 6),
-                  Text(
-                    label,
-                    style: BmsType.overline.copyWith(letterSpacing: 0, fontWeight: FontWeight.w500, color: t.mute),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BmsIconTile(icon: icon, tone: tone, size: 28, iconSize: 15, radius: 9, strokeWidth: 2.2),
+              const SizedBox(height: 6),
+              Text(value, style: BmsType.headline.copyWith(fontSize: 20, height: 1, color: t.text)),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: BmsType.overline.copyWith(letterSpacing: 0, fontWeight: FontWeight.w500, color: t.mute),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -128,46 +122,44 @@ class BmsListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.bms;
     return BmsPressable(
-      enabled: onTap != null,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(
-            children: [
-              if (leading != null) ...[
-                leading!,
-                const SizedBox(width: 12),
-              ] else if (icon != null) ...[
-                BmsIconTile(icon: icon!, tone: tone, size: 40),
-                const SizedBox(width: 12),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: BmsType.body.copyWith(color: t.text, fontWeight: FontWeight.w700),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle!,
-                        style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-              if (onTap != null && showChevron) ...[
-                const SizedBox(width: 6),
-                BmsIcon(BmsIcons.chevron, size: 18, color: t.mute),
-              ],
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      pressedScale: 0.98,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            if (leading != null) ...[
+              leading!,
+              const SizedBox(width: 12),
+            ] else if (icon != null) ...[
+              BmsIconTile(icon: icon!, tone: tone, size: 40),
+              const SizedBox(width: 12),
             ],
-          ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: BmsType.body.copyWith(color: t.text, fontWeight: FontWeight.w700),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+            if (onTap != null && showChevron) ...[
+              const SizedBox(width: 6),
+              BmsIcon(BmsIcons.chevron, size: 18, color: t.mute),
+            ],
+          ],
         ),
       ),
     );
@@ -314,44 +306,42 @@ class BmsCheckRow extends StatelessWidget {
     final t = context.bms;
     return MergeSemantics(
       child: BmsPressable(
-        enabled: onChanged != null,
-        child: InkWell(
-          onTap: onChanged == null ? null : () => onChanged!(!checked),
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                AnimatedContainer(
-                  duration: BmsMotion.fast,
-                  width: 26,
-                  height: 26,
-                  decoration: BoxDecoration(
-                    color: checked ? t.acc : Colors.transparent,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: checked ? t.acc : t.line2, width: 1.5),
-                  ),
-                  child: checked
-                      ? Center(child: BmsIcon(BmsIcons.check, size: 16, color: t.onAcc, strokeWidth: 2.6))
-                      : null,
+        onTap: onChanged == null ? null : () => onChanged!(!checked),
+        borderRadius: BorderRadius.circular(14),
+        pressedScale: 0.98,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              AnimatedContainer(
+                duration: BmsMotion.fast,
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: checked ? t.acc : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: checked ? t.acc : t.line2, width: 1.5),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label, style: BmsType.body.copyWith(color: t.text)),
-                      if (subtitle != null)
-                        Text(
-                          subtitle!,
-                          style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
-                        ),
-                    ],
-                  ),
+                child: checked
+                    ? Center(child: BmsIcon(BmsIcons.check, size: 16, color: t.onAcc, strokeWidth: 2.6))
+                    : null,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: BmsType.body.copyWith(color: t.text)),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
+                      ),
+                  ],
                 ),
-                Semantics(checked: checked, child: const SizedBox.shrink()),
-              ],
-            ),
+              ),
+              Semantics(checked: checked, child: const SizedBox.shrink()),
+            ],
           ),
         ),
       ),

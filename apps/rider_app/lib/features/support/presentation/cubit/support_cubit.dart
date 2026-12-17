@@ -3,6 +3,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui_state.dart';
+import '../../../account/domain/profile_models.dart';
+import '../../../account/domain/rider_profile_repository.dart';
+import '../../../stations/domain/rider_station_repository.dart';
+import '../../../stations/domain/station_models.dart';
 import '../../domain/support_models.dart';
 import '../../domain/support_repository.dart';
 
@@ -56,9 +60,50 @@ class SupportState extends Equatable {
   List<Object?> get props => [status, contact, tickets, slot, requesting, reporting, error, message];
 }
 
+/// What the rider can pick from when reporting an issue.
+class ReportOptions extends Equatable {
+  const ReportOptions({required this.stations, required this.packs, this.initialStationId});
+  final List<RiderStation> stations;
+
+  /// Pack id → vehicle it is in (`SnapGo S1 · KL-07 EV 2041`).
+  final Map<String, String> packs;
+  final String? initialStationId;
+
+  @override
+  List<Object?> get props => [stations, packs, initialStationId];
+}
+
 class SupportCubit extends Cubit<SupportState> {
-  SupportCubit(this._repo) : super(const SupportState());
+  SupportCubit(this._repo, {RiderStationRepository? stations, RiderProfileRepository? profile})
+    : _stations = stations,
+      _profile = profile,
+      super(const SupportState());
   final SupportRepository _repo;
+  final RiderStationRepository? _stations;
+  final RiderProfileRepository? _profile;
+
+  /// Choices for the report form: nearby stations (with their cabinets and
+  /// bays) and the rider's packs, pre-selecting where they last swapped.
+  Future<Result<ReportOptions>> reportOptions() async {
+    final stations = await (_stations?.nearbyStations() ?? Future.value(const Result.ok(<RiderStation>[])));
+    final profile = await (_profile?.profile() ?? Future.value(const Result<RiderProfile?>.ok(null)));
+    final f = stations.failureOrNull ?? profile.failureOrNull;
+    if (f != null) return Result.err(f);
+    final list = stations.valueOrNull!;
+    final p = profile.valueOrNull;
+    final packs = <(String, String)>[
+      if (p != null)
+        for (final v in p.vehicles) (p.packFor(v).id, '${v.model} · ${v.registration}'),
+    ];
+    final lastStation = p?.pack.lastSwapStation;
+    final initial =
+        list.where((s) => s.name == lastStation).firstOrNull ??
+        list.where((s) => s.isBest).firstOrNull ??
+        list.firstOrNull;
+    return Result.ok(
+      ReportOptions(stations: list, packs: {for (final (id, label) in packs) id: label}, initialStationId: initial?.id),
+    );
+  }
 
   Future<void> load() async {
     emit(state.copyWith(status: LoadStatus.loading));
@@ -92,10 +137,10 @@ class SupportCubit extends Cubit<SupportState> {
     );
   }
 
-  Future<SupportTicket?> report(IssueCategory c, {String? note}) async {
+  Future<SupportTicket?> report(IssueReport report) async {
     if (state.reporting != null) return null;
-    emit(state.copyWith(reporting: c));
-    final r = await _repo.reportIssue(c, note: note);
+    emit(state.copyWith(reporting: report.category));
+    final r = await _repo.reportIssue(report);
     if (isClosed) return null;
     return r.fold(
       (f) {

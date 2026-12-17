@@ -22,22 +22,21 @@ _SwapRecord _$SwapRecordFromJson(Map<String, dynamic> json) => _SwapRecord(
   bayLabel: json['bayLabel'] as String?,
 );
 
-Map<String, dynamic> _$SwapRecordToJson(_SwapRecord instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'stationId': instance.stationId,
-      'riderName': instance.riderName,
-      'vehicle': instance.vehicle,
-      'at': instance.at.toIso8601String(),
-      'status': _$SwapStatusEnumMap[instance.status]!,
-      'packInId': instance.packInId,
-      'packInSoc': instance.packInSoc,
-      'packOutId': ?instance.packOutId,
-      'packOutSoc': ?instance.packOutSoc,
-      'amount': instance.amount,
-      'reason': ?instance.reason,
-      'bayLabel': ?instance.bayLabel,
-    };
+Map<String, dynamic> _$SwapRecordToJson(_SwapRecord instance) => <String, dynamic>{
+  'id': instance.id,
+  'stationId': instance.stationId,
+  'riderName': instance.riderName,
+  'vehicle': instance.vehicle,
+  'at': instance.at.toIso8601String(),
+  'status': _$SwapStatusEnumMap[instance.status]!,
+  'packInId': instance.packInId,
+  'packInSoc': instance.packInSoc,
+  'packOutId': ?instance.packOutId,
+  'packOutSoc': ?instance.packOutSoc,
+  'amount': instance.amount,
+  'reason': ?instance.reason,
+  'bayLabel': ?instance.bayLabel,
+};
 
 const _$SwapStatusEnumMap = {
   SwapStatus.completed: 'completed',
@@ -45,33 +44,29 @@ const _$SwapStatusEnumMap = {
   SwapStatus.interrupted: 'interrupted',
 };
 
-_DeviceCommand _$DeviceCommandFromJson(Map<String, dynamic> json) =>
-    _DeviceCommand(
-      id: json['id'] as String,
-      type: $enumDecode(_$CommandTypeEnumMap, json['type']),
-      stationId: json['stationId'] as String,
-      cabinetId: json['cabinetId'] as String?,
-      bayNumber: (json['bayNumber'] as num?)?.toInt(),
-      status: $enumDecode(_$CommandStatusEnumMap, json['status']),
-      issuedAt: DateTime.parse(json['issuedAt'] as String),
-      completedAt: json['completedAt'] == null
-          ? null
-          : DateTime.parse(json['completedAt'] as String),
-      error: json['error'] as String?,
-    );
+_DeviceCommand _$DeviceCommandFromJson(Map<String, dynamic> json) => _DeviceCommand(
+  id: json['id'] as String,
+  type: $enumDecode(_$CommandTypeEnumMap, json['type']),
+  stationId: json['stationId'] as String,
+  cabinetId: json['cabinetId'] as String?,
+  bayNumber: (json['bayNumber'] as num?)?.toInt(),
+  status: $enumDecode(_$CommandStatusEnumMap, json['status']),
+  issuedAt: DateTime.parse(json['issuedAt'] as String),
+  completedAt: json['completedAt'] == null ? null : DateTime.parse(json['completedAt'] as String),
+  error: json['error'] as String?,
+);
 
-Map<String, dynamic> _$DeviceCommandToJson(_DeviceCommand instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'type': _$CommandTypeEnumMap[instance.type]!,
-      'stationId': instance.stationId,
-      'cabinetId': ?instance.cabinetId,
-      'bayNumber': ?instance.bayNumber,
-      'status': _$CommandStatusEnumMap[instance.status]!,
-      'issuedAt': instance.issuedAt.toIso8601String(),
-      'completedAt': ?instance.completedAt?.toIso8601String(),
-      'error': ?instance.error,
-    };
+Map<String, dynamic> _$DeviceCommandToJson(_DeviceCommand instance) => <String, dynamic>{
+  'id': instance.id,
+  'type': _$CommandTypeEnumMap[instance.type]!,
+  'stationId': instance.stationId,
+  'cabinetId': ?instance.cabinetId,
+  'bayNumber': ?instance.bayNumber,
+  'status': _$CommandStatusEnumMap[instance.status]!,
+  'issuedAt': instance.issuedAt.toIso8601String(),
+  'completedAt': ?instance.completedAt?.toIso8601String(),
+  'error': ?instance.error,
+};
 
 const _$CommandTypeEnumMap = {
   CommandType.lockOut: 'lock_out',
@@ -94,29 +89,27 @@ const _$CommandStatusEnumMap = {
   CommandStatus.failed: 'failed',
 };
 
-_AppNotification _$AppNotificationFromJson(Map<String, dynamic> json) =>
-    _AppNotification(
-      id: json['id'] as String,
-      kind: $enumDecode(_$NotificationKindEnumMap, json['kind']),
-      title: json['title'] as String,
-      body: json['body'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      read: json['read'] as bool? ?? false,
-      deepLink: json['deepLink'] as String?,
-      tone: json['tone'] as String? ?? 'info',
-    );
+_AppNotification _$AppNotificationFromJson(Map<String, dynamic> json) => _AppNotification(
+  id: json['id'] as String,
+  kind: $enumDecode(_$NotificationKindEnumMap, json['kind']),
+  title: json['title'] as String,
+  body: json['body'] as String,
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  read: json['read'] as bool? ?? false,
+  deepLink: json['deepLink'] as String?,
+  tone: json['tone'] as String? ?? 'info',
+);
 
-Map<String, dynamic> _$AppNotificationToJson(_AppNotification instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'kind': _$NotificationKindEnumMap[instance.kind]!,
-      'title': instance.title,
-      'body': instance.body,
-      'createdAt': instance.createdAt.toIso8601String(),
-      'read': instance.read,
-      'deepLink': ?instance.deepLink,
-      'tone': instance.tone,
-    };
+Map<String, dynamic> _$AppNotificationToJson(_AppNotification instance) => <String, dynamic>{
+  'id': instance.id,
+  'kind': _$NotificationKindEnumMap[instance.kind]!,
+  'title': instance.title,
+  'body': instance.body,
+  'createdAt': instance.createdAt.toIso8601String(),
+  'read': instance.read,
+  'deepLink': ?instance.deepLink,
+  'tone': instance.tone,
+};
 
 const _$NotificationKindEnumMap = {
   NotificationKind.workOrder: 'work_order',

@@ -18,6 +18,7 @@ import '../../../../core/widgets/scooter_art.dart';
 import '../../domain/profile_models.dart';
 import '../cubit/account_cubit.dart';
 import '../widgets/appearance_sheet.dart';
+import '../widgets/profile_sheets.dart';
 
 /// 11 Account: profile, vehicle, plan, low-battery alerts, settings, sign out.
 class AccountPage extends StatelessWidget {
@@ -49,7 +50,7 @@ class AccountPage extends StatelessWidget {
                             child: Text(
                               'Account',
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: t.text),
+                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.text),
                             ),
                           ),
                         ),
@@ -57,7 +58,7 @@ class AccountPage extends StatelessWidget {
                           icon: RiderIcons.pencil,
                           label: 'Edit profile',
                           strokeWidth: 2,
-                          onTap: () => showBmsToast(context, 'Profile editing is coming soon'),
+                          onTap: p == null ? null : () => showEditProfileSheet(context),
                         ),
                       ],
                     ),
@@ -131,7 +132,7 @@ class _ProfileCard extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Text(
                     rider.initials,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: RiderColors.ink),
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: RiderColors.ink),
                   ),
                 ),
               ],
@@ -144,7 +145,7 @@ class _ProfileCard extends StatelessWidget {
               children: [
                 Text(
                   rider.fullName,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: t.text),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: t.text),
                 ),
                 const SizedBox(height: 4),
                 Text(rider.phone, style: TextStyle(fontSize: 13, color: t.mute)),
@@ -201,7 +202,7 @@ class _VehicleCard extends StatelessWidget {
     return RiderCard(
       radius: 24,
       padding: const EdgeInsets.fromLTRB(8, 6, 14, 6),
-      onTap: () => showBmsToast(context, 'Vehicle details are coming soon'),
+      onTap: () => showVehicleDetailsSheet(context, profile),
       semanticLabel: 'My vehicle, ${v.model}, ${v.registration}',
       child: Row(
         children: [
@@ -220,7 +221,7 @@ class _VehicleCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   v.model,
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: t.text),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: t.text),
                 ),
                 const SizedBox(height: 3),
                 Text(
@@ -264,7 +265,7 @@ class _PlanCard extends StatelessWidget {
               children: [
                 Text(
                   'Monthly plan',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.text),
                 ),
                 Text('Unlimited swaps · renews monthly', style: TextStyle(fontSize: 12, color: t.mute)),
               ],
@@ -275,7 +276,7 @@ class _PlanCard extends StatelessWidget {
             decoration: BoxDecoration(color: t.acc, borderRadius: BorderRadius.circular(12)),
             child: const Text(
               'Switch',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: RiderColors.ink),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: RiderColors.ink),
             ),
           ),
         ],
@@ -313,7 +314,7 @@ class _AlertsCard extends StatelessWidget {
                   children: [
                     Text(
                       'Low-battery alerts',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: t.text),
                     ),
                     Text(
                       'Pick up to ${Rider.maxAlertLevels} levels',
@@ -379,7 +380,7 @@ class _AlertsCard extends StatelessWidget {
           child: Center(
             child: Text(
               text,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? RiderColors.ink : t.mute),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? RiderColors.ink : t.mute),
             ),
           ),
         ),
@@ -417,7 +418,9 @@ class _SettingsRows extends StatelessWidget {
               button: true,
               label: [rows[i].$2, ?rows[i].$3, if ((rows[i].$4 ?? 0) > 0) '${rows[i].$4} unread'].join(', '),
               excludeSemantics: true,
-              child: InkWell(
+              child: BmsPressable(
+                pressedScale: 0.98,
+                key: ValueKey(rows[i].$2),
                 onTap: rows[i].$5,
                 child: SizedBox(
                   height: 52,
@@ -444,7 +447,7 @@ class _SettingsRows extends StatelessWidget {
                           alignment: Alignment.center,
                           child: Text(
                             '${rows[i].$4}',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: RiderColors.ink),
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: RiderColors.ink),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -492,7 +495,7 @@ class _SignOut extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               'Sign out',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: t.bad),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.bad),
             ),
           ],
         ),

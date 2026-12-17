@@ -69,7 +69,11 @@ class AlertCard extends StatelessWidget {
                         SmTag(
                           label: a.source.label,
                           tone: BmsTone.mute,
-                          icon: a.source == AlertSource.heartbeat ? SmIcons.wifiOff : BmsIcons.cpu,
+                          icon: switch (a.source) {
+                            AlertSource.heartbeat => SmIcons.wifiOff,
+                            AlertSource.rider => BmsIcons.user,
+                            AlertSource.controller => BmsIcons.cpu,
+                          },
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           background: t.surf2,
                         ),
@@ -100,6 +104,7 @@ class AlertCard extends StatelessWidget {
               ),
             ],
           ),
+          if (a.source == AlertSource.rider) _RiderReport(alert: a),
           if (w != null)
             _Panel(
               initials: w.assigneeName == null ? '?' : SmFormat.initials(w.assigneeName!),
@@ -210,6 +215,65 @@ class _Panel extends StatelessWidget {
           ?progress,
         ],
       ),
+    );
+  }
+}
+
+/// What a rider told us: their words, the pack and who to call back.
+class _RiderReport extends StatelessWidget {
+  const _RiderReport({required this.alert});
+  final Alert alert;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    final a = alert;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: t.surf2, borderRadius: BorderRadius.circular(14)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          if (a.detail != null)
+            Text(
+              '“${a.detail}”',
+              style: BmsType.bodySm.copyWith(color: t.text, fontWeight: FontWeight.w500),
+            ),
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            children: [
+              if (a.packId != null) _Fact(icon: BmsIcons.battery, text: 'Pack ${a.packId}'),
+              if (a.reportedBy != null) _Fact(icon: BmsIcons.user, text: a.reportedBy!),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.text});
+  final String icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        BmsIcon(icon, size: 13, color: t.mute, strokeWidth: 2),
+        Flexible(
+          child: Text(
+            text,
+            style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
     );
   }
 }

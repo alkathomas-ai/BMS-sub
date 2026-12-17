@@ -298,6 +298,7 @@ class SmSegmented<T> extends StatelessWidget {
       ].join(', '),
       excludeSemantics: true,
       child: BmsTap(
+        style: BmsPressStyle.filter, // filters keep their established press
         onTap: () => onChanged(s.value),
         radius: 11,
         child: pill,
@@ -365,6 +366,7 @@ class SmPillRow<T> extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: BmsTap(
+        style: BmsPressStyle.filter, // filters keep their established press
         onTap: () => onChanged(v),
         radius: 999,
         color: selected ? t.acc : t.surf,

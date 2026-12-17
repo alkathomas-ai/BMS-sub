@@ -192,7 +192,7 @@ class SvcSection extends StatelessWidget {
         if (trailing != null)
           onTrailing == null
               ? Text(trailing!, style: SvcText.s(12, color: t.mute))
-              : InkWell(
+              : BmsPressable(
                   onTap: onTrailing,
                   borderRadius: BorderRadius.circular(8),
                   child: ConstrainedBox(

@@ -167,7 +167,8 @@ class _PastRow extends StatelessWidget {
     final t = context.bms;
     final (label, tone) = historyChip(job);
     final mins = job.resolution?.minutes;
-    return InkWell(
+    return BmsPressable(
+      pressedScale: 0.98,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(14),

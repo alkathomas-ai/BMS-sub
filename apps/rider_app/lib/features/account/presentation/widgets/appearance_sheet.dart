@@ -14,6 +14,7 @@ Future<void> showAppearanceSheet(BuildContext context) {
   final cubit = context.read<AppearanceCubit>();
   return showRiderSheet<void>(
     context,
+    scrollable: false,
     builder: (_) => BlocProvider.value(value: cubit, child: const AppearanceSheet()),
   );
 }
@@ -46,7 +47,7 @@ class AppearanceSheet extends StatelessWidget {
                   children: [
                     Text(
                       'Appearance',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: t.text),
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.text),
                     ),
                     const SizedBox(height: 4),
                     Text('Choose how SnapGo looks on this phone.', style: TextStyle(fontSize: 13, color: t.mute)),
@@ -112,9 +113,9 @@ class AppearanceSheet extends StatelessWidget {
       label: '$label theme',
       excludeSemantics: true,
       child: BmsPressable(
+        key: ValueKey(mode),
         onTap: () => context.read<AppearanceCubit>().set(mode),
-        child: AnimatedContainer(
-          duration: BmsMotion.fast,
+        child: Container(
           padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
           decoration: BoxDecoration(
             color: t.surf,
@@ -132,7 +133,7 @@ class AppearanceSheet extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     label,
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.text),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.text),
                   ),
                 ],
               ),

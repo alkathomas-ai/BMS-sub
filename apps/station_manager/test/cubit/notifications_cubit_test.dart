@@ -59,7 +59,7 @@ void main() {
     );
     expect(notificationTarget(n('/inventory')), ('/inventory', true));
     expect(notificationTarget(n('/work-orders/WO-1042')), ('/work-orders/WO-1042', false));
-    expect(notificationTarget(n('/stations/porter1/bays/C1/4')), ('/stations/porter1/bays/C1/4', false));
+    expect(notificationTarget(n('/stations/station1/bays/C1/4')), ('/stations/station1/bays/C1/4', false));
     expect(notificationTarget(n(null)), isNull);
   });
 }

@@ -29,7 +29,7 @@ void main() {
     build: () => InventoryCubit(backend),
     act: (c) async {
       await flush();
-      expect(await c.requestPacks('porter2', 4), isTrue);
+      expect(await c.requestPacks('station2', 4), isTrue);
     },
     wait: const Duration(milliseconds: 20),
     verify: (c) {
@@ -46,8 +46,8 @@ void main() {
     build: () => InventoryCubit(backend),
     act: (c) async {
       await flush();
-      await c.requestPacks('porter2', 4);
-      expect(await c.requestPacks('porter2', 2), isFalse);
+      await c.requestPacks('station2', 4);
+      expect(await c.requestPacks('station2', 2), isFalse);
     },
     verify: (c) => expect(c.state.error, 'This station already has a pending request.'),
   );

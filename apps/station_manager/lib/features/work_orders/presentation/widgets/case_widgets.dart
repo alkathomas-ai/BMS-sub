@@ -65,7 +65,7 @@ class CaseHero extends StatelessWidget {
   }
 }
 
-/// "Porter1 · C1 · Bay 4" row → Bay control.
+/// "Station1 · C1 · Bay 4" row → Bay control.
 class AssetRow extends StatelessWidget {
   const AssetRow({super.key, required this.view, required this.onTap});
   final CaseView view;

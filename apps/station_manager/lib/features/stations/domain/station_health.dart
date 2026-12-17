@@ -89,7 +89,7 @@ class FleetKpis {
   final int offline;
 }
 
-/// Alert banner sub-line, e.g. `2 bay faults at Porter1 · 1 station offline`.
+/// Alert banner sub-line, e.g. `2 bay faults at Station1 · 1 station offline`.
 String alertSummary(List<Alert> alerts, Map<String, String> stationNames) {
   final bay = alerts.where((a) => a.bayNumber != null).toList();
   final offline = alerts.where((a) => a.source == AlertSource.heartbeat).length;

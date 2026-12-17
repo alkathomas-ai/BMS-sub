@@ -25,10 +25,10 @@ void main() {
     verify: (c) {
       final s = c.state;
       expect(s.status, ViewStatus.ready);
-      expect(s.stations.map((x) => x.id), containsAll(['porter1', 'porter2', 'porter3', 'porter5']));
+      expect(s.stations.map((x) => x.id), containsAll(['station1', 'station2', 'station3', 'station5']));
       expect(s.alerts, isNotEmpty);
       expect(s.alerts.every((a) => !a.resolved), isTrue);
-      expect(s.stationNames['porter1'], 'Porter1');
+      expect(s.stationNames['station1'], 'Station1');
     },
   );
 
@@ -39,8 +39,8 @@ void main() {
     final online = c.state.stations.where((s) => s.isOnline);
     final kpis = FleetKpis.of(c.state.stations);
     expect(kpis.ready, online.fold<int>(0, (a, s) => a + s.ready));
-    expect(StationHealth.of(c.state.stations.firstWhere((s) => s.id == 'porter5')), StationHealth.offline);
-    expect(StationHealth.of(c.state.stations.firstWhere((s) => s.id == 'porter1')), StationHealth.faults);
+    expect(StationHealth.of(c.state.stations.firstWhere((s) => s.id == 'station5')), StationHealth.offline);
+    expect(StationHealth.of(c.state.stations.firstWhere((s) => s.id == 'station1')), StationHealth.faults);
   });
 
   test('filters really filter, and search matches name or area', () async {
@@ -51,13 +51,13 @@ void main() {
     expect(c.state.visible, all);
 
     c.setFilter(StationFilter.offline);
-    expect(c.state.visible.map((s) => s.id), ['porter5']);
+    expect(c.state.visible.map((s) => s.id), ['station5']);
     expect(c.state.countFor(StationFilter.offline), 1);
 
     c.setFilter(StationFilter.faults);
     expect(c.state.visible, isNotEmpty);
     expect(c.state.visible.every((s) => s.isOnline && s.faulted > 0), isTrue);
-    expect(c.state.visible.map((s) => s.id), contains('porter1'));
+    expect(c.state.visible.map((s) => s.id), contains('station1'));
 
     // Low = online with fewer than a quarter of the bays ready.
     c.setFilter(StationFilter.low);
@@ -66,8 +66,8 @@ void main() {
 
     c
       ..setFilter(StationFilter.all)
-      ..setQuery('porter1');
-    expect(c.state.visible.map((s) => s.id), ['porter1']);
+      ..setQuery('station1');
+    expect(c.state.visible.map((s) => s.id), ['station1']);
     final area = all.first.area.split(' · ').first.toUpperCase();
     c.setQuery(area);
     expect(c.state.visible, contains(all.first));

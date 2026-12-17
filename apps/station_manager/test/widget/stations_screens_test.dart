@@ -19,34 +19,34 @@ void main() {
   testWidgets('Stations: segmented filter and search filter the cards', (tester) async {
     await open(tester, Routes.stations);
     expect(find.text('My stations'), findsOneWidget);
-    expect(card('Porter1'), findsOneWidget);
-    expect(card('Porter5'), findsOneWidget);
+    expect(card('Station1'), findsOneWidget);
+    expect(card('Station5'), findsOneWidget);
     expect(find.text('Open door'), findsNothing);
 
     await tester.tap(find.bySemanticsLabel(RegExp(r'^Offline$')).last);
     await settle(tester);
-    expect(card('Porter5'), findsOneWidget);
-    expect(card('Porter1'), findsNothing);
+    expect(card('Station5'), findsOneWidget);
+    expect(card('Station1'), findsNothing);
 
     await tester.tap(find.bySemanticsLabel(RegExp(r'^Faults$')).last);
     await settle(tester);
-    expect(card('Porter1'), findsOneWidget);
-    expect(card('Porter5'), findsNothing);
+    expect(card('Station1'), findsOneWidget);
+    expect(card('Station5'), findsNothing);
 
     await tester.tap(find.bySemanticsLabel(RegExp(r'^All')).last);
     await tester.tap(find.bySemanticsLabel('Search stations'));
     await settle(tester);
     await tester.enterText(
       find.descendant(of: find.byKey(const Key('stations-search')), matching: find.byType(TextField)),
-      'porter2',
+      'station2',
     );
     await settle(tester);
-    expect(card('Porter2'), findsOneWidget);
-    expect(card('Porter1'), findsNothing);
+    expect(card('Station2'), findsOneWidget);
+    expect(card('Station1'), findsNothing);
   });
 
   testWidgets('Station detail: bays, jobs and the ⋯ sheet', (tester) async {
-    await open(tester, Routes.station('porter1'));
+    await open(tester, Routes.station('station1'));
     expect(find.textContaining('need'), findsWidgets);
     expect(find.text('Open jobs here'), findsOneWidget);
     expect(find.text('Report fault'), findsOneWidget);
@@ -69,7 +69,7 @@ void main() {
   });
 
   testWidgets('Swaps: segmented filter keeps full status names in rows', (tester) async {
-    await open(tester, Routes.swaps('porter1'));
+    await open(tester, Routes.swaps('station1'));
     expect(find.text('Swaps today'), findsOneWidget);
     expect(find.textContaining('(Rider)'), findsWidgets);
     await tester.tap(find.bySemanticsLabel(RegExp(r'^Rejected, ')));

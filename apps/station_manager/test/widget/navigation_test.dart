@@ -68,7 +68,7 @@ void main() {
       await pumpApp(tester);
       expect(find.byType(BmsNavBar), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^Porter1, ')));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Station1, ')));
       await settle(tester);
       expect(find.byType(BmsNavBar), findsNothing);
       expect(find.bySemanticsLabel('Back to stations'), findsWidgets);

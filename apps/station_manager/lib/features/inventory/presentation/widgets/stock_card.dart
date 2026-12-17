@@ -12,13 +12,13 @@ import '../../../../core/ui/sm_states.dart';
 import '../../../../core/ui/sm_tokens.dart';
 import '../../../../core/ui/sm_type.dart';
 
-/// Short station name (`Porter3 · Vyttila Hub` → `Porter3`).
+/// Short station name (`Station3 · Vyttila Hub` → `Station3`).
 String shortStation(StationStock s) => shortStationName(s.stationName);
 
-/// `Porter3 · Vyttila Hub` → `Porter3`.
+/// `Station3 · Vyttila Hub` → `Station3`.
 String shortStationName(String name) => name.split(' · ').first;
 
-/// `Porter3 · Vyttila Hub` → `Vyttila Hub` (empty when there is no area).
+/// `Station3 · Vyttila Hub` → `Vyttila Hub` (empty when there is no area).
 String _area(String name) {
   final i = name.indexOf(' · ');
   return i < 0 ? '' : name.substring(i + 3);

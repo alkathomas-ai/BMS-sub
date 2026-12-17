@@ -20,30 +20,30 @@ void main() {
   });
 
   testWidgets('Station detail', (tester) async {
-    await open(tester, Routes.station('porter1'));
-    expect(find.textContaining('Porter1'), findsWidgets);
+    await open(tester, Routes.station('station1'));
+    expect(find.textContaining('Station1'), findsWidgets);
     expect(find.text('Open jobs here'), findsOneWidget);
   });
 
   testWidgets('Offline station', (tester) async {
-    await open(tester, Routes.station('porter5'));
+    await open(tester, Routes.station('station5'));
     expect(find.textContaining('offline'), findsWidgets);
   });
 
   testWidgets('Swaps today', (tester) async {
-    await open(tester, Routes.swaps('porter1'));
+    await open(tester, Routes.swaps('station1'));
     expect(find.text('Swaps today'), findsOneWidget);
     await tester.tap(find.text('Completed').first);
     await settle(tester);
   });
 
   testWidgets('Bay control (faulted, not reported)', (tester) async {
-    await open(tester, Routes.bay('porter1', 'C1', 4));
+    await open(tester, Routes.bay('station1', 'C1', 4));
     expect(find.text('Report fault'), findsOneWidget);
   });
 
   testWidgets('Bay control (escalated work order)', (tester) async {
-    await open(tester, Routes.bay('porter1', 'C2', 6));
+    await open(tester, Routes.bay('station1', 'C2', 6));
     expect(find.textContaining('WO-1039'), findsWidgets);
   });
 
@@ -87,7 +87,7 @@ void main() {
     expect(find.text('Track it'), findsOneWidget);
     await tester.tap(find.text('Track it'));
     await settle(tester);
-    expect(find.textContaining('Issue · Porter1'), findsWidgets);
+    expect(find.textContaining('Issue · Station1'), findsWidgets);
   });
 
   testWidgets('Report a fault: "Other" asks for a title', (tester) async {

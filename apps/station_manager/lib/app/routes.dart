@@ -1,5 +1,5 @@
 /// Route paths. Detail paths match the backend's notification deep links
-/// (`/stations/porter1/bays/C1/4`, `/work-orders/WO-1042`, `/issues/IS-0042`,
+/// (`/stations/station1/bays/C1/4`, `/work-orders/WO-1042`, `/issues/IS-0042`,
 /// `/inventory`), so a notification's `deepLink` can be opened directly.
 abstract final class Routes {
   static const splash = '/splash';

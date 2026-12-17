@@ -32,7 +32,7 @@ class LiveJobCard extends StatelessWidget {
     _ => (w.status.label, BmsTone.info),
   };
 
-  /// "Porter1 · Bay 4" (or the asset label when it isn't a bay).
+  /// "Station1 · Bay 4" (or the asset label when it isn't a bay).
   static String where(WorkOrder w) {
     final a = w.asset;
     return a.kind == AssetKind.bay && a.bayNumber != null

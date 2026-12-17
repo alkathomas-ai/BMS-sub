@@ -53,7 +53,7 @@ void main() {
     final report = di<ReportFaultCubit>(param1: (stationId: null, cabinetId: null, bay: null, chargerId: null));
     addTearDown(report.close);
     await waitState(report, (s) => s.status == ViewStatus.ready && s.faultType != null, reason: 'report ready');
-    expect(report.state.stationId, 'porter1');
+    expect(report.state.stationId, 'station1');
     expect(report.state.assetLabel, 'C1 · Bay 4');
     expect(report.state.faultType, 'Cell over-temp');
     report
@@ -62,8 +62,8 @@ void main() {
     await report.submit();
     final issue = report.state.submitted;
     expect(issue, isNotNull, reason: report.state.error);
-    expect(issue!.asset.label, 'Porter1 · C1 · Bay 4');
-    expect((await bay('porter1', 'C1', 4)).lockedOut, isTrue, reason: 'reporting locks the bay');
+    expect(issue!.asset.label, 'Station1 · C1 · Bay 4');
+    expect((await bay('station1', 'C1', 4)).lockedOut, isTrue, reason: 'reporting locks the bay');
 
     // A3/A4: the Service Manager asks a question; Sneha replies in the thread.
     await waitFor(issues.watchIssue(issue.id), (i) => i?.status == IssueStatus.asked, reason: 'question asked');
@@ -105,7 +105,7 @@ void main() {
       (w) => w?.status == WorkOrderStatus.closed,
       reason: 'closed',
     );
-    expect((await bay('porter1', 'C1', 4)).lockedOut, isTrue, reason: 'closing alone keeps the bay locked');
+    expect((await bay('station1', 'C1', 4)).lockedOut, isTrue, reason: 'closing alone keeps the bay locked');
     return closed!;
   }
 
@@ -123,7 +123,7 @@ void main() {
       reason: 'confirmed',
     );
     expect(confirmed!.confirmedAt, isNotNull);
-    final b = await bay('porter1', 'C1', 4);
+    final b = await bay('station1', 'C1', 4);
     expect(b.lockedOut, isFalse);
     expect(b.workOrderId, isNull);
   });
@@ -141,14 +141,14 @@ void main() {
       reason: 'reopened',
     );
     expect(reopened!.reopenReason, contains('Still overheating'));
-    expect((await bay('porter1', 'C1', 4)).lockedOut, isTrue);
+    expect((await bay('station1', 'C1', 4)).lockedOut, isTrue);
 
     // The engineer picks the job back up.
     await waitFor(workOrders.watchWorkOrder(wo.id), (w) => w?.status == WorkOrderStatus.accepted, reason: 'accepted');
   });
 
   test('the Station Manager never opens a bay door', () async {
-    // WO-1035 (Porter1 · C2 · Bay 7) is being repaired by Anil.
+    // WO-1035 (Station1 · C2 · Bay 7) is being repaired by Anil.
     await waitFor(workOrders.watchWorkOrder('WO-1035'), (w) => w != null, reason: 'session ready');
     final r = await workOrders.openDoor('WO-1035');
     expect(r.failureOrNull, isA<ForbiddenFailure>());

@@ -24,11 +24,11 @@ Bay _bay({BayState state = BayState.ready, Pack? pack = _pack, bool locked = fal
 
 BayView _view(Bay bay, {WorkOrder? wo}) => BayView(
   station: Station(
-    id: 'porter1',
-    name: 'Porter1',
+    id: 'station1',
+    name: 'Station1',
     area: 'MG Road · Kochi',
     cabinets: [
-      Cabinet(id: 'C1', stationId: 'porter1', bays: [bay]),
+      Cabinet(id: 'C1', stationId: 'station1', bays: [bay]),
     ],
   ),
   bay: bay,
@@ -42,8 +42,8 @@ WorkOrder _wo(WorkOrderStatus status, {bool doorOpened = false}) => WorkOrder(
   id: 'WO-1042',
   title: 'Cell over-temperature',
   asset: const AssetRef(
-    stationId: 'porter1',
-    stationName: 'Porter1',
+    stationId: 'station1',
+    stationName: 'Station1',
     kind: AssetKind.bay,
     cabinetId: 'C1',
     bayNumber: 4,
@@ -144,7 +144,7 @@ void main() {
 
     Future<void> open(WidgetTester tester, String cab, int bay) async {
       await signInSneha();
-      await pumpApp(tester, initialLocation: Routes.bay('porter1', cab, bay));
+      await pumpApp(tester, initialLocation: Routes.bay('station1', cab, bay));
     }
 
     testWidgets('fault: no door button, ⋯ sheet opens', (tester) async {

@@ -28,7 +28,7 @@ void main() {
     verify: (c) {
       final s = c.state;
       expect(s.status, ViewStatus.ready);
-      expect(s.stationId, 'porter1');
+      expect(s.stationId, 'station1');
       expect(s.assetLabel, 'C1 · Bay 4');
       expect(s.faultType, 'Cell over-temp');
       expect(s.whereDone, isTrue);
@@ -66,10 +66,10 @@ void main() {
     wait: const Duration(milliseconds: 20),
     verify: (c) {
       final issue = c.state.submitted!;
-      expect(issue.asset.label, 'Porter1 · C1 · Bay 4');
+      expect(issue.asset.label, 'Station1 · C1 · Bay 4');
       expect(issue.faultType, 'Cell over-temperature');
       expect(issue.status, IssueStatus.open);
-      final bay = backend.stationsSnapshot.firstWhere((s) => s.id == 'porter1').bay('C1', 4)!;
+      final bay = backend.stationsSnapshot.firstWhere((s) => s.id == 'station1').bay('C1', 4)!;
       expect(bay.lockedOut, isTrue);
     },
   );
@@ -106,7 +106,7 @@ void main() {
 
   blocTest<ReportFaultCubit, ReportFaultState>(
     'honours a pre-filled bay',
-    build: () => build(station: 'porter1', cab: 'C2', bay: 3),
+    build: () => build(station: 'station1', cab: 'C2', bay: 3),
     wait: const Duration(milliseconds: 20),
     verify: (c) => expect(c.state.assetLabel, 'C2 · Bay 3'),
   );

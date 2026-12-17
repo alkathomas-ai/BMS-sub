@@ -3,7 +3,9 @@ import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/routes.dart';
 import '../../../../core/rider_icons.dart';
 import '../../../../core/rider_tokens.dart';
 import '../../../../core/ui_state.dart';
@@ -73,6 +75,8 @@ class SupportPage extends StatelessWidget {
     final ticket = s.openTicket;
     return [
       FadeUp(step: 1, child: _ContactCard(state: s)),
+      const SizedBox(height: 14),
+      const FadeUp(step: 2, child: _RoadAssistCard()),
       const SizedBox(height: 18),
       FadeUp(
         step: 3,
@@ -238,6 +242,47 @@ class _ContactCard extends StatelessWidget {
       );
     },
   );
+}
+
+/// Entry to road assistance (stuck on the road, out of charge, a flat tyre…).
+class _RoadAssistCard extends StatelessWidget {
+  const _RoadAssistCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return RiderCard(
+      radius: 22,
+      onTap: () => context.go(Routes.assistStart(from: Routes.support)),
+      semanticLabel: 'Road assistance. Stuck on the road? Help reaches you 24 by 7',
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: t.acc, borderRadius: BorderRadius.circular(14)),
+            alignment: Alignment.center,
+            child: BmsIcon(RiderIcons.road, size: 21, color: t.onAcc, strokeWidth: 2),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Road assistance',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.text),
+                ),
+                Text('Stuck on the road? Help reaches you 24×7', style: TextStyle(fontSize: 12, color: t.mute)),
+              ],
+            ),
+          ),
+          BmsIcon(RiderIcons.chevronRight, size: 16, color: t.mute, strokeWidth: 2.2),
+        ],
+      ),
+    );
+  }
 }
 
 class _IssueGrid extends StatelessWidget {

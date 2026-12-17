@@ -73,8 +73,8 @@ class _InventoryPageState extends State<InventoryPage> {
           children: [
             FadeUp(
               child: SmRootTitle(
-                overline: 'Packs across your stations',
                 title: 'Inventory',
+                subtitle: 'Packs across your stations',
                 trailing: SmPrimaryButton.compact(
                   label: 'Request packs',
                   icon: BmsIcons.plus,

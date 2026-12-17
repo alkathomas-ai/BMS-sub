@@ -67,8 +67,10 @@ class _AlertsPageState extends State<AlertsPage> {
           children: [
             FadeUp(
               child: SmRootTitle(
-                overline: ready ? '${s.stationCount} ${s.stationCount == 1 ? 'station' : 'stations'} · live' : 'Live',
+                // overline: ready ? '${s.stationCount} ${s.stationCount == 1 ? 'station' : 'stations'} · live' : 'Live',
                 title: 'Alerts',
+                subtitle: ready ? '${s.stationCount} ${s.stationCount == 1 ? 'station' : 'stations'} · live' : 'Live',
+
                 trailing: SmPrimaryButton.compact(
                   label: 'New work order',
                   icon: BmsIcons.plus,

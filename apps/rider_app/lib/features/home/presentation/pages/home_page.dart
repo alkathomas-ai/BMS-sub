@@ -862,7 +862,7 @@ class _QuickActions extends StatelessWidget {
       ('Reserve', RiderIcons.bookmark, () => context.push(Routes.reserve(stationId))),
       ('Charge', RiderIcons.plug, () => context.go(Routes.chargeStart(from: Routes.home))),
       ('Scan', RiderIcons.scan, () => context.go(Routes.swapStart(stationId, from: Routes.home))),
-      ('Stations', RiderIcons.map, () => context.go(Routes.stations)),
+      ('Plan trip', RiderIcons.navigate, () => context.go(Routes.tripStart(from: Routes.home))),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),

@@ -14,6 +14,10 @@ import '../features/account/presentation/pages/account_page.dart';
 import '../features/activity/domain/activity_repository.dart';
 import '../features/activity/presentation/cubit/activity_cubit.dart';
 import '../features/activity/presentation/pages/activity_page.dart';
+import '../features/assist/presentation/pages/assist_home_page.dart';
+import '../features/assist/presentation/pages/assist_request_page.dart';
+import '../features/assist/presentation/pages/assist_track_page.dart';
+import '../features/assist/presentation/widgets/assist_flow_scope.dart';
 import '../features/auth/presentation/pages/sign_in_page.dart';
 import '../features/auth/presentation/pages/splash_page.dart';
 import '../features/auth/presentation/pages/welcome_page.dart';
@@ -50,6 +54,10 @@ import '../features/swap/presentation/pages/swap_receipt_page.dart';
 import '../features/swap/presentation/pages/swap_return_page.dart';
 import '../features/swap/presentation/pages/swap_scan_page.dart';
 import '../features/swap/presentation/widgets/swap_flow_scope.dart';
+import '../features/trip/presentation/pages/trip_plan_page.dart';
+import '../features/trip/presentation/pages/trip_ready_page.dart';
+import '../features/trip/presentation/pages/trip_route_page.dart';
+import '../features/trip/presentation/widgets/trip_flow_scope.dart';
 import '../features/wallet/domain/wallet_repository.dart';
 import '../features/wallet/presentation/cubit/wallet_cubit.dart';
 import '../features/wallet/presentation/pages/wallet_page.dart';
@@ -216,6 +224,24 @@ GoRouter buildRouter(GetIt g, {String? initialLocation}) {
           GoRoute(path: Routes.chargeUnplug, builder: (_, _) => const ChargeUnplugPage()),
           GoRoute(path: Routes.chargePay, builder: (_, _) => const ChargePayPage()),
           GoRoute(path: Routes.chargeReceipt, builder: (_, _) => const ChargeReceiptPage()),
+        ],
+      ),
+      ShellRoute(
+        builder: (context, state, child) =>
+            TripFlowScope(getIt: g, from: state.uri.queryParameters['from'], child: child),
+        routes: [
+          GoRoute(path: Routes.trip, builder: (_, _) => const TripPlanPage()),
+          GoRoute(path: Routes.tripRoute, builder: (_, _) => const TripRoutePage()),
+          GoRoute(path: Routes.tripReady, builder: (_, _) => const TripReadyPage()),
+        ],
+      ),
+      ShellRoute(
+        builder: (context, state, child) =>
+            AssistFlowScope(getIt: g, from: state.uri.queryParameters['from'], child: child),
+        routes: [
+          GoRoute(path: Routes.assist, builder: (_, _) => const AssistHomePage()),
+          GoRoute(path: Routes.assistRequest, builder: (_, _) => const AssistRequestPage()),
+          GoRoute(path: Routes.assistTrack, builder: (_, _) => const AssistTrackPage()),
         ],
       ),
     ],

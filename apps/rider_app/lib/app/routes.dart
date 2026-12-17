@@ -40,6 +40,22 @@ abstract final class Routes {
     return Uri(path: stationId == null ? charge : chargeHere, queryParameters: query.isEmpty ? null : query).toString();
   }
 
+  // Plan a trip (plan → route and stations → ready).
+  static const trip = '/trip';
+  static const tripRoute = '/trip/route';
+  static const tripReady = '/trip/ready';
+
+  /// Entry into plan-a-trip; [from] is where leaving the flow returns to.
+  static String tripStart({String? from}) => Uri(path: trip, queryParameters: {'from': ?from}).toString();
+
+  // Road assistance (help home → request → track).
+  static const assist = '/assist';
+  static const assistRequest = '/assist/request';
+  static const assistTrack = '/assist/track';
+
+  /// Entry into road assistance; [from] is where leaving the flow returns to.
+  static String assistStart({String? from}) => Uri(path: assist, queryParameters: {'from': ?from}).toString();
+
   // Swap flow (07a → 07i).
   static const swap = '/swap';
   static const swapScan = '/swap/scan';

@@ -193,7 +193,7 @@ class _Hold extends StatelessWidget {
                   button: true,
                   label: 'Book a charger slot',
                   excludeSemantics: true,
-                  child: GestureDetector(
+                  child: BmsPressable(
                     onTap: () => context.push(Routes.station(rsv.stationId)),
                     child: Padding(
                       padding: const EdgeInsets.all(6),

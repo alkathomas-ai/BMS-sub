@@ -111,7 +111,7 @@ class AppearanceSheet extends StatelessWidget {
       button: true,
       label: '$label theme',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: BmsPressable(
         onTap: () => context.read<AppearanceCubit>().set(mode),
         child: AnimatedContainer(
           duration: BmsMotion.fast,

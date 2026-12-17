@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'bms_button.dart';
 import 'bms_icons.dart';
+import 'bms_pressable.dart';
 
 /// In-page header used by detail screens: 44px back button, title + optional
 /// eyebrow/subtitle, trailing actions.
@@ -133,14 +134,17 @@ class BmsSectionLabel extends StatelessWidget {
                   trailing!,
                   style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
                 )
-              : InkWell(
-                  onTap: onTrailingTap,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                    child: Text(
-                      trailing!,
-                      style: BmsType.caption.copyWith(color: t.accText, fontWeight: FontWeight.w700),
+              : BmsPressable(
+                  enabled: onTrailingTap != null,
+                  child: InkWell(
+                    onTap: onTrailingTap,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                      child: Text(
+                        trailing!,
+                        style: BmsType.caption.copyWith(color: t.accText, fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                 ),

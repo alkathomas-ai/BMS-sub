@@ -173,7 +173,7 @@ class _SignInViewState extends State<_SignInView> {
                                     else
                                       Semantics(
                                         button: true,
-                                        child: GestureDetector(
+                                        child: BmsPressable(
                                           onTap: () async {
                                             _resendTimer = null;
                                             setState(() {
@@ -426,7 +426,7 @@ class _PhoneField extends StatelessWidget {
                 Semantics(
                   button: true,
                   label: 'Change number',
-                  child: GestureDetector(
+                  child: BmsPressable(
                     onTap: onEdit,
                     child: Padding(
                       padding: const EdgeInsets.all(4),

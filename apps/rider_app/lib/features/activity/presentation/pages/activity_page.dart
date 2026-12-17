@@ -142,7 +142,7 @@ class _Header extends StatelessWidget {
                   button: true,
                   label: p.label,
                   excludeSemantics: true,
-                  child: GestureDetector(
+                  child: BmsPressable(
                     onTap: () => onChanged(p),
                     child: AnimatedContainer(
                       duration: BmsMotion.fast,
@@ -472,7 +472,7 @@ class _InvoiceLink extends StatelessWidget {
       button: true,
       label: 'Invoice for ${entry.stationName}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: BmsPressable(
         behavior: HitTestBehavior.opaque,
         onTap: () => _show(context),
         child: Padding(

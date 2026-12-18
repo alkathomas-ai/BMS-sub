@@ -101,9 +101,10 @@ class AssetCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (i.photos.isNotEmpty) ...[
-                  SizedBox(
-                    width: 92,
-                    child: SvcCabinetThumb(radius: 14, label: 'Photo from ${SvcFormat.first(i.reportedByName)}'),
+                  _BayPhotoTile(
+                    semanticLabel: 'Open ${SvcFormat.first(i.reportedByName)}’s photo of ${i.asset.label}',
+                    title: 'Bay photo',
+                    meta: '${BmsFormat.hm(i.createdAt)} · 1 of ${i.photos.length}',
                   ),
                   const SizedBox(width: 12),
                 ],
@@ -112,7 +113,7 @@ class AssetCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${SvcFormat.first(i.reportedByName).toUpperCase()}’S NOTE',
+                        '${SvcFormat.first(i.reportedByName).toUpperCase()}’S NOTE · ${BmsFormat.hm(i.createdAt)}',
                         style: SvcText.s(11, color: t.mute, weight: FontWeight.w700),
                       ),
                       const SizedBox(height: 4),
@@ -157,7 +158,7 @@ class ChatBubble extends StatelessWidget {
         crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.62),
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.8),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(color: mine ? t.acc : t.surf2, borderRadius: BorderRadius.circular(14)),
@@ -173,6 +174,58 @@ class ChatBubble extends StatelessWidget {
       mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: mine ? [bubble, const SizedBox(width: 8), avatar] : [avatar, const SizedBox(width: 8), bubble],
+    );
+  }
+}
+
+/// 92x92 photo button (v2): camera glyph, expand corner, caption.
+class _BayPhotoTile extends StatelessWidget {
+  const _BayPhotoTile({required this.semanticLabel, required this.title, required this.meta});
+  final String semanticLabel;
+  final String title;
+  final String meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: Container(
+        width: 92,
+        height: 92,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: t.surf2, borderRadius: BorderRadius.circular(16)),
+        child: Stack(
+          children: [
+            Align(
+              alignment: Alignment.topLeft,
+              child: BmsIcon(BmsIcons.camera, size: 20, color: t.mute),
+            ),
+            Align(
+              alignment: Alignment.topRight,
+              child: BmsIcon('M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7', size: 12, color: t.mute, strokeWidth: 2.4),
+            ),
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: SvcText.strong(12, t.text)),
+                  Text(
+                    meta,
+                    style: SvcText.s(11, color: t.mute),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

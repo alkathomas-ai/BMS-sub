@@ -16,11 +16,12 @@ import '../../../../core/tone.dart';
 import '../../../../core/ui_feedback.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../issues/presentation/pages/issue_review_page.dart';
+import '../../../onboarding/data/onboarding_repository.dart';
+import '../../../onboarding/presentation/cubit/onboarding_cubit.dart';
 import '../../../onboarding/presentation/widgets/onboarding_card.dart';
-import '../../../stations/presentation/widgets/station_widgets.dart';
+import '../../../work_orders/domain/wo_filters.dart';
 import '../../../work_orders/presentation/pages/work_orders_page.dart';
 import '../cubit/sm_home_cubit.dart';
-import '../widgets/donut.dart';
 
 /// SM 01 Home (tab).
 class SmHomePage extends StatelessWidget {
@@ -75,12 +76,12 @@ class _HomeView extends StatelessWidget {
             if (s.status != LoadStatus.ready)
               SvcAsync(status: s.status, error: s.error, onRetry: c.retry, builder: (_) => const SizedBox.shrink())
             else ...[
-              const _ManagerWorkflowGuide(),
-              _OpenHero(state: s),
-              _StationHealth(state: s),
+              _HeroCard(state: s),
+              _OpenJobs(state: s, now: now),
               _NeedsYou(state: s, now: now),
-              const OnboardingHomeCard(),
+              const _OnboardingProgress(),
               _Engineers(engineers: s.engineers),
+              const _BottomCtas(),
             ],
           ],
         );
@@ -89,183 +90,129 @@ class _HomeView extends StatelessWidget {
   }
 }
 
-/// Makes the Service Manager's decisions and handoffs visible before the
-/// operational dashboard, so the role is distinct from the engineer's work.
-class _ManagerWorkflowGuide extends StatelessWidget {
-  const _ManagerWorkflowGuide();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    const stages = [
-      ('1', 'Review report', 'Ask for details or create a work order'),
-      ('2', 'Assign engineer', 'Choose who will travel and repair'),
-      ('3', 'Verify repair', 'Check evidence, then close the work order'),
-      ('4', 'Station confirms', 'The station manager returns the bay to service'),
-    ];
-    return BmsCard(
-      radius: 20,
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'YOUR ROLE · SERVICE MANAGER',
-            style: SvcText.s(11, color: t.accText, weight: FontWeight.w700),
-          ),
-          const SizedBox(height: 5),
-          Text('Coordinate the repair and verify the work', style: SvcText.strong(16, t.text)),
-          const SizedBox(height: 12),
-          for (final (i, stage) in stages.indexed) ...[
-            if (i > 0) const SizedBox(height: 9),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: t.chip, borderRadius: BorderRadius.circular(8)),
-                  child: Text(stage.$1, style: SvcText.strong(12, t.accText)),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: '${stage.$2} · ', style: SvcText.strong(13, t.text)),
-                        TextSpan(
-                          text: stage.$3,
-                          style: SvcText.s(12, color: t.mute),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 12),
-          BmsButton(
-            label: 'Open work queue',
-            icon: BmsIcons.wo,
-            height: 44,
-            radius: 14,
-            onPressed: () => context.go(Routes.smWorkOrders),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OpenHero extends StatelessWidget {
-  const _OpenHero({required this.state});
+/// v2 hero: surface card with role pill, headline, cabinet illustration and
+/// four quick actions (Review / Assign / Verify / Onboard).
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({required this.state});
   final SmHomeState state;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    final g = state.groups;
-    final legend = [
-      ('Unassigned', t.bad),
-      ('Assigned', t.info),
-      ('Repairing', t.hRing),
-      ('Escalated', t.warn),
+    final firstIssue = state.openIssues.isEmpty ? null : state.openIssues.first;
+    final unassigned = state.workOrders.where((w) => w.status == WorkOrderStatus.unassigned).toList();
+    final onShift = state.engineers.where((e) => e.availability != EngineerAvailability.offline).length;
+    final actions = [
+      (
+        'Review',
+        'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+        t.bad,
+        t.badBg,
+        () => firstIssue == null ? context.go(Routes.smWorkOrders) : context.push(Routes.smIssue(firstIssue.id)),
+      ),
+      (
+        'Assign',
+        'M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6',
+        t.info,
+        t.infoBg,
+        () => unassigned.isEmpty
+            ? context.go(Routes.smWorkOrdersFiltered('Unassigned'))
+            : context.push(Routes.smAssign(unassigned.first.id)),
+      ),
+      (
+        'Verify',
+        'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+        t.accText,
+        t.chip,
+        () => state.toVerify.length == 1
+            ? context.push(Routes.smVerify(state.toVerify.first.id))
+            : context.go(Routes.smWorkOrdersFiltered('To verify')),
+      ),
+      ('Onboard', 'M4 20V8l8-5 8 5v12M12 11v6M9 14h6', t.warn, t.warnBg, () => context.push(Routes.smOnboarding)),
     ];
-    final verify = state.toVerify;
-    return BmsHeroCard(
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: t.surf,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: t.line),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Semantics(
-                label:
-                    '${state.openCount} open work orders: ${legend.map((l) => '${g[l.$1]} ${l.$1.toLowerCase()}').join(', ')}',
-                excludeSemantics: true,
-                child: Donut(
-                  track: t.hTint,
-                  segments: [for (final (k, col) in legend) (g[k]!, col)],
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      BmsIcon(BmsIcons.wo, size: 18, color: t.hAcc),
-                      Text('${state.openCount}', style: SvcText.h1(30, t.hText).copyWith(height: 1)),
-                      Text('open', style: SvcText.s(11, color: t.hMute)),
-                    ],
-                  ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(color: t.acc, borderRadius: BorderRadius.circular(999)),
+                      child: Text(
+                        'Service manager',
+                        style: SvcText.s(12, color: t.onAcc, weight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'You get faulty bays fixed',
+                      style: SvcText.s(24, color: t.text, weight: FontWeight.w700).copyWith(height: 28 / 24),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${state.stations.length} stations · $onShift engineers on shift',
+                      style: SvcText.s(13, color: t.mute),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: SvcGrid(
-                  gap: 8,
-                  children: [
-                    for (final (k, col) in legend)
-                      BmsPressable(
-                        key: ValueKey(k),
-                        onTap: () => context.go(Routes.smWorkOrdersFiltered(k)),
-                        borderRadius: BorderRadius.circular(14),
-                        decoration: BoxDecoration(color: t.hTint),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  SvcSwatch(color: col),
-                                  const SizedBox(width: 6),
-                                  Text('${g[k]}', style: SvcText.strong(18, t.hText).copyWith(height: 1.1)),
-                                ],
-                              ),
-                              Text(k, style: SvcText.s(11, color: t.hMute)),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
+              const SizedBox(width: 12),
+              Semantics(
+                label: 'Swap cabinet with one faulty bay and an engineer on the way',
+                image: true,
+                child: SizedBox.square(
+                  dimension: 112,
+                  child: CustomPaint(painter: _CabinetPainter(t)),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          BmsPressable(
-            onTap: () => verify.length == 1
-                ? context.push(Routes.smVerify(verify.first.id))
-                : context.go(Routes.smWorkOrdersFiltered('To verify')),
-            borderRadius: BorderRadius.circular(16),
-            decoration: BoxDecoration(color: t.hTint),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(
-                children: [
-                  BmsIconTile(
-                    icon: BmsIcons.shield,
-                    size: 34,
-                    radius: 11,
-                    iconSize: 17,
-                    background: t.chip,
-                    foreground: t.hAcc,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('${verify.length} resolved, waiting for you', style: SvcText.strong(14, t.hText)),
-                        Text(
-                          'Not in the ${state.openCount} open · check and close',
-                          style: SvcText.s(11, color: t.hMute),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              for (final (i, (label, icon, fg, bg, onTap)) in actions.indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    label: label,
+                    excludeSemantics: true,
+                    child: BmsPressable(
+                      key: ValueKey('quick-$label'),
+                      onTap: onTap,
+                      borderRadius: BorderRadius.circular(16),
+                      decoration: BoxDecoration(color: t.bg),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+                        child: Column(
+                          children: [
+                            BmsIconTile(icon: icon, size: 36, radius: 12, iconSize: 18, background: bg, foreground: fg),
+                            const SizedBox(height: 6),
+                            Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: SvcText.s(12, color: t.text, weight: FontWeight.w600),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                  BmsIcon(BmsIcons.chevron, size: 16, color: t.hMute),
-                ],
-              ),
-            ),
+                ),
+              ],
+            ],
           ),
         ],
       ),
@@ -273,114 +220,231 @@ class _OpenHero extends StatelessWidget {
   }
 }
 
-class _StationHealth extends StatelessWidget {
-  const _StationHealth({required this.state});
+/// The 112px hero illustration: a swap cabinet with one faulty bay and an
+/// engineer badge.
+class _CabinetPainter extends CustomPainter {
+  _CabinetPainter(this.t);
+  final BmsTokens t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ill = t.line2;
+    Paint stroke(Color c, [double w = 1.5]) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..color = c;
+    Paint fill(Color c) => Paint()..color = c;
+    RRect r(double x, double y, double w, double h, double rad) =>
+        RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(rad));
+
+    canvas.drawRRect(r(14, 8, 66, 96, 10), fill(t.surf2));
+    canvas.drawRRect(r(14, 8, 66, 96, 10), stroke(ill));
+    canvas.drawRRect(r(24, 16, 46, 6, 3), fill(t.accText));
+    for (final (x, y) in [(22.0, 30.0), (50.0, 30.0), (22.0, 52.0), (22.0, 74.0), (50.0, 74.0)]) {
+      canvas.drawRRect(r(x, y, 22, 16, 3), stroke(ill));
+    }
+    canvas.drawRRect(r(50, 52, 22, 16, 3), fill(t.badBg));
+    canvas.drawRRect(r(50, 52, 22, 16, 3), stroke(t.bad));
+    canvas.drawRRect(r(26, 34, 14, 8, 1.5), fill(t.accText));
+    canvas.drawRRect(r(54, 34, 14, 8, 1.5), fill(t.info));
+    canvas.drawRRect(r(26, 56, 14, 8, 1.5), fill(t.accText));
+    canvas.drawRRect(r(26, 78, 14, 8, 1.5), fill(t.accText));
+    canvas.drawRRect(r(54, 78, 14, 8, 1.5), fill(t.accText));
+    final x = stroke(t.bad, 2)..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(58, 56), const Offset(62, 60), x);
+    canvas.drawLine(const Offset(62, 56), const Offset(58, 60), x);
+    canvas.drawLine(const Offset(4, 104), const Offset(108, 104), stroke(ill));
+    canvas.drawCircle(const Offset(88, 76), 16, fill(t.info));
+    canvas.drawCircle(const Offset(88, 76), 16, stroke(t.surf, 3));
+    final w = Path()
+      ..moveTo(93, 70.5)
+      ..arcToPoint(const Offset(86.8, 76.7), radius: const Radius.circular(4.6), clockwise: false)
+      ..lineTo(80, 83.5)
+      ..lineTo(82.5, 86)
+      ..lineTo(89.3, 79.2)
+      ..arcToPoint(const Offset(95.5, 73), radius: const Radius.circular(4.6), clockwise: false)
+      ..lineTo(92.5, 76)
+      ..lineTo(89.8, 75.4)
+      ..lineTo(89.2, 72.7)
+      ..close();
+    canvas.drawPath(w, stroke(t.bg, 1.6)..strokeJoin = StrokeJoin.round);
+  }
+
+  @override
+  bool shouldRepaint(_CabinetPainter old) => old.t != t;
+}
+
+/// v2 "Open jobs" card: 2x2 owner-tagged tiles and the oldest-waiting strip.
+class _OpenJobs extends StatelessWidget {
+  const _OpenJobs({required this.state, required this.now});
   final SmHomeState state;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    final stations = state.health;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SvcSection(label: 'Station health'),
-                  const SizedBox(height: 2),
-                  Text.rich(
-                    TextSpan(
+    final g = state.groups;
+    final verify = state.toVerify.length;
+    // (label, count, owner, colour, bg, icon, filter)
+    final jobs = [
+      (
+        'New',
+        g['Unassigned']!,
+        'You',
+        t.bad,
+        t.badBg,
+        t.accText,
+        'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+        'Unassigned',
+      ),
+      (
+        'In repair',
+        g['Assigned']! + g['Repairing']!,
+        'Engineer',
+        t.info,
+        t.infoBg,
+        t.info,
+        'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
+        'Repairing',
+      ),
+      (
+        'To verify',
+        verify,
+        'You',
+        t.accText,
+        t.chip,
+        t.accText,
+        'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+        'To verify',
+      ),
+      ('Escalated', g['Escalated']!, 'Admin', t.warn, t.warnBg, t.warn, 'M12 19V5M5 12l7-7 7 7', 'Escalated'),
+    ];
+    final total = jobs.fold<int>(0, (a, j) => a + j.$2);
+    final open = state.workOrders.where((w) => WoTab.open.includes(w.status)).toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    final oldest = open.isEmpty ? null : open.first;
+    return BmsCard(
+      radius: 24,
+      padding: const EdgeInsets.all(16),
+      onTap: () => context.go(Routes.smWorkOrders),
+      semanticLabel: '$total open jobs',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: Text('Open jobs', maxLines: 1, overflow: TextOverflow.ellipsis, style: SvcText.strong(16, t.text)),
+              ),
+              const SizedBox(width: 8),
+              Text('$total', style: SvcText.strong(16, t.mute)),
+              const Spacer(),
+              Text(
+                'Board',
+                style: SvcText.s(13, color: t.accText, weight: FontWeight.w700),
+              ),
+              BmsIcon(BmsIcons.chevron, size: 14, color: t.accText, strokeWidth: 2.4),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SvcGrid(
+            gap: 8,
+            children: [
+              for (final (l, n, own, c, bg, oc, icon, filter) in jobs)
+                BmsPressable(
+                  key: ValueKey(filter),
+                  onTap: () => context.go(Routes.smWorkOrdersFiltered(filter)),
+                  borderRadius: BorderRadius.circular(16),
+                  decoration: BoxDecoration(color: bg),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
                       children: [
-                        TextSpan(text: '${state.stationsNeedingAttention}', style: SvcText.strong(13, t.bad)),
-                        TextSpan(text: ' need attention · ${stations.length} stations'),
+                        BmsIconTile(
+                          icon: icon,
+                          size: 36,
+                          radius: 11,
+                          iconSize: 18,
+                          strokeWidth: 2.2,
+                          background: t.surf,
+                          foreground: c,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Text('$n', style: SvcText.strong(22, c).copyWith(height: 1)),
+                                  const Spacer(),
+                                  Flexible(
+                                    child: Text(
+                                      own,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: SvcText.s(10, color: oc, weight: FontWeight.w800),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                l,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: SvcText.s(12, color: t.text, weight: FontWeight.w700),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
-                    style: SvcText.s(13, color: t.mute),
-                  ),
-                ],
-              ),
-            ),
-            BmsPressable(
-              onTap: () => context.go(Routes.smStations),
-              borderRadius: BorderRadius.circular(8),
-              child: SizedBox(
-                height: 32,
-                child: Center(
-                  widthFactor: 1,
-                  child: Text(
-                    'See all ›',
-                    style: SvcText.s(12, color: t.mute, weight: FontWeight.w600),
                   ),
                 ),
+            ],
+          ),
+          if (oldest != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(14)),
+              child: Row(
+                children: [
+                  BmsIcon(BmsIcons.clock, size: 16, color: t.bad),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        text: 'Oldest waiting: ',
+                        children: [
+                          TextSpan(
+                            text: '${oldest.id} · ${oldest.asset.label}',
+                            style: SvcText.strong(12, t.text),
+                          ),
+                        ],
+                      ),
+                      style: SvcText.s(12, color: t.mute),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(_age(now.difference(oldest.createdAt)), style: SvcText.strong(12, t.bad)),
+                ],
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 10),
-        // Sized by its content (no fixed height) so larger text never clips.
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final st in stations) ...[
-                  StationHealthCard(station: st, onTap: () => context.go(Routes.smWorkOrders)),
-                  const SizedBox(width: 10),
-                ],
-                _AllStationsCard(count: stations.length),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _AllStationsCard extends StatelessWidget {
-  const _AllStationsCard({required this.count});
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    return SizedBox(
-      width: 122,
-      child: CustomPaint(
-        foregroundPainter: DashedBorderPainter(color: t.line2, width: 1.5),
-        child: BmsPressable(
-          onTap: () => context.go(Routes.smStations),
-          borderRadius: BorderRadius.circular(20),
-          decoration: BoxDecoration(color: t.surf),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                BmsIconTile(
-                  icon: SvcIcons.grid,
-                  size: 40,
-                  radius: 13,
-                  iconSize: 20,
-                  background: t.chip,
-                  foreground: t.accText,
-                ),
-                const Spacer(),
-                Text('All $count stations', style: SvcText.strong(14, t.text)),
-                Text('Search and filter', style: SvcText.s(12, color: t.mute)),
-              ],
-            ),
-          ),
-        ),
+        ],
       ),
     );
+  }
+
+  static String _age(Duration d) {
+    if (d.inDays >= 1) return '${d.inDays} day${d.inDays == 1 ? '' : 's'}';
+    return SvcFormat.hm(d);
   }
 }
 
@@ -395,7 +459,7 @@ class _NeedsYou extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SvcSection(label: 'Needs you now', trailing: 'All', onTrailing: () => context.go(Routes.smWorkOrders)),
+        _SecHead(title: 'Needs your decision', action: 'View all', onTap: () => context.go(Routes.smWorkOrders)),
         const SizedBox(height: 10),
         if (items.isEmpty)
           const BmsEmptyState(title: 'All clear', message: 'Nothing needs you right now.')
@@ -404,6 +468,44 @@ class _NeedsYou extends StatelessWidget {
             if (i > 0) const SizedBox(height: 10),
             if (item.issue != null) _IssueRow(issue: item.issue!) else _WoRow(workOrder: item.workOrder!, now: now),
           ],
+      ],
+    );
+  }
+}
+
+/// v2 section heading: bold 16px title with a lime "View all ›" link.
+class _SecHead extends StatelessWidget {
+  const _SecHead({required this.title, required this.action, required this.onTap});
+  final String title;
+  final String action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(header: true, child: Text(title, style: SvcText.strong(16, t.text))),
+        ),
+        BmsPressable(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: SizedBox(
+            height: 32,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  action,
+                  style: SvcText.s(13, color: t.accText, weight: FontWeight.w700),
+                ),
+                const SizedBox(width: 4),
+                BmsIcon(BmsIcons.chevron, size: 14, color: t.accText, strokeWidth: 2.4),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -422,6 +524,7 @@ class _AttentionRow extends StatelessWidget {
     required this.action,
     required this.primary,
     required this.onTap,
+    this.who = '',
     this.urgent = false,
   });
 
@@ -436,106 +539,69 @@ class _AttentionRow extends StatelessWidget {
   final String action;
   final bool primary;
   final VoidCallback onTap;
+  final String who;
   final bool urgent;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    return Stack(
-      children: [
-        BmsCard(
-          onTap: onTap,
-          semanticLabel: '$id, $chip, $title, $action',
-          child: Row(
-            children: [
-              BmsIconTile(icon: icon, tone: tone, size: 52, radius: 16, iconSize: 26, strokeWidth: 1.8),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return BmsCard(
+      radius: 20,
+      padding: const EdgeInsets.all(10),
+      borderColor: urgent ? t.bad : null,
+      onTap: onTap,
+      semanticLabel: '$id, $chip, $title, $action',
+      child: Row(
+        children: [
+          BmsIconTile(icon: icon, tone: tone, size: 46, radius: 15, iconSize: 22, strokeWidth: 1.9),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: SvcText.s(15, color: t.text, weight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: SvcStatusChip(label: chip, tone: tone, compact: true),
+                    if (who.isNotEmpty) ...[
+                      Container(
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(color: t.surf2, shape: BoxShape.circle),
+                        alignment: Alignment.center,
+                        child: Text(
+                          who,
+                          style: SvcText.s(8, color: t.text, weight: FontWeight.w800),
                         ),
-                        const SizedBox(width: 6),
-                        Text(id, style: SvcText.s(12, color: t.mute), maxLines: 1),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      title,
-                      style: SvcText.s(16, color: t.text, weight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 2,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            BmsIcon(BmsIcons.pin, size: 13, color: t.mute),
-                            const SizedBox(width: 3),
-                            Flexible(
-                              child: Text(
-                                where,
-                                style: SvcText.s(12, color: t.mute),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            BmsIcon(BmsIcons.clock, size: 13, color: t.mute),
-                            const SizedBox(width: 3),
-                            Flexible(
-                              child: Text(
-                                due,
-                                style: SvcText.s(12, color: dueColor, weight: FontWeight.w600),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                      ),
+                      const SizedBox(width: 5),
+                    ],
+                    Expanded(
+                      child: Text(
+                        '$where · $due',
+                        style: SvcText.s(12, color: dueColor),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                height: 34,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: primary ? t.acc : t.surf2, borderRadius: BorderRadius.circular(12)),
-                constraints: const BoxConstraints(maxWidth: 104),
-                child: Text(
-                  action,
-                  style: SvcText.strong(13, primary ? t.onAcc : t.text),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (urgent)
-          Positioned(
-            top: 0,
-            left: 22,
-            child: Container(
-              width: 60,
-              height: 2,
-              decoration: BoxDecoration(color: t.bad, borderRadius: BorderRadius.circular(1)),
+              ],
             ),
           ),
-      ],
+          const SizedBox(width: 8),
+          Container(
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: primary ? t.acc : t.surf2, borderRadius: BorderRadius.circular(11)),
+            child: Text(action, style: SvcText.strong(13, primary ? t.onAcc : t.text)),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -559,6 +625,7 @@ class _IssueRow extends StatelessWidget {
       dueColor: t.mute,
       action: 'Review',
       primary: true,
+      who: SvcFormat.initials(issue.reportedByName),
       urgent: issue.priority == Priority.high,
       onTap: () => context.push(Routes.smIssue(issue.id)),
     );
@@ -603,12 +670,109 @@ class _WoRow extends StatelessWidget {
       dueColor: dueColor,
       action: action,
       primary: primary,
+      who: wo.assigneeName == null ? 'SM' : SvcFormat.initials(wo.assigneeName!),
       urgent: wo.status == WorkOrderStatus.unassigned && wo.priority == Priority.high,
       onTap: () => context.push(route),
     );
   }
 }
 
+/// v2 "Station onboarding" card: 10-segment bar and next step.
+class _OnboardingProgress extends StatelessWidget {
+  const _OnboardingProgress();
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => OnboardingCubit(di<OnboardingRepository>()),
+    child: BlocBuilder<OnboardingCubit, OnboardingState>(
+      builder: (context, s) {
+        final r = s.request;
+        if (r == null || r.stage == OnboardingStage.live) return const SizedBox.shrink();
+        final t = context.bms;
+        final step = r.stage.step;
+        const total = 8;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SecHead(title: 'Station onboarding', action: 'View all', onTap: () => context.go(Routes.smWorkOrders)),
+            const SizedBox(height: 10),
+            BmsCard(
+              radius: 20,
+              padding: const EdgeInsets.all(12),
+              onTap: () => context.push(onboardingRouteFor(r)),
+              semanticLabel: 'New station ${r.stationName}, ${onboardingCaption(r)}',
+              child: Row(
+                children: [
+                  BmsIconTile(
+                    icon: 'M4 20V8l8-5 8 5v12M12 11v6M9 14h6',
+                    size: 46,
+                    radius: 15,
+                    iconSize: 22,
+                    strokeWidth: 1.9,
+                    background: t.warnBg,
+                    foreground: t.warn,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                r.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: SvcText.s(15, color: t.text, weight: FontWeight.w700),
+                              ),
+                            ),
+                            Text(
+                              '$step/$total',
+                              style: SvcText.s(11, color: t.mute, weight: FontWeight.w800),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            for (var i = 1; i <= total; i++) ...[
+                              if (i > 1) const SizedBox(width: 2),
+                              Expanded(
+                                child: Container(
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                    color: i < step ? t.accText : (i == step ? t.warn : t.surf2),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          onboardingCaption(r),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: SvcText.s(12, color: t.mute),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  BmsIcon(BmsIcons.chevron, size: 16, color: t.mute, strokeWidth: 2.4),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+/// v2 "My engineers" carousel: 150px cards with status chip and load bar.
 class _Engineers extends StatelessWidget {
   const _Engineers({required this.engineers});
   final List<Engineer> engineers;
@@ -618,23 +782,181 @@ class _Engineers extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SvcSection(label: 'Engineers', trailing: 'See team', onTrailing: () => context.go(Routes.smTeam)),
+        _SecHead(title: 'My engineers', action: 'View team', onTap: () => context.go(Routes.smTeam)),
         const SizedBox(height: 10),
-        BmsCard(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-          child: Row(
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final e in engineers) ...[
+                  _EngineerCard(engineer: e),
+                  const SizedBox(width: 10),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EngineerCard extends StatelessWidget {
+  const _EngineerCard({required this.engineer});
+  final Engineer engineer;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    final e = engineer;
+    final off = e.availability == EngineerAvailability.offline;
+    final (c, bg) = switch (e.availability) {
+      EngineerAvailability.available => (t.accText, t.chip),
+      EngineerAvailability.busy => (t.info, t.infoBg),
+      EngineerAvailability.offline => (t.mute, t.surf2),
+    };
+    final pct = (e.activeJobs / 3).clamp(0.0, 1.0);
+    return SizedBox(
+      width: 150,
+      child: Opacity(
+        opacity: off ? 0.75 : 1,
+        child: BmsCard(
+          key: ValueKey(e.id),
+          radius: 20,
+          padding: const EdgeInsets.all(12),
+          onTap: () => context.go(Routes.smTeam),
+          semanticLabel: '${e.name}, ${e.availability.label}',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final e in engineers.take(4))
-                Expanded(
-                  child: BmsPressable(
-                    key: ValueKey(e.id),
-                    onTap: () => context.go(Routes.smTeam),
-                    borderRadius: BorderRadius.circular(14),
-                    child: EngineerBadgeAvatar(engineer: e),
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(color: off ? t.surf2 : t.info, shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: Text(
+                      SvcFormat.initials(e.name),
+                      style: SvcText.s(12, color: off ? t.mute : t.bg, weight: FontWeight.w800),
+                    ),
                   ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      e.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: SvcText.strong(14, t.text),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+                child: Text(
+                  e.availability.label,
+                  style: SvcText.s(11, color: c, weight: FontWeight.w700),
                 ),
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: pct,
+                  minHeight: 6,
+                  backgroundColor: t.surf2,
+                  valueColor: AlwaysStoppedAnimation(c),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                off ? 'Off shift' : '${e.base == null ? '' : '${e.base} · '}${e.activeJobs} active',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: SvcText.s(11, color: t.mute),
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Two CTAs at the foot of Home: New work order / Stations map.
+class _BottomCtas extends StatelessWidget {
+  const _BottomCtas();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    Widget cta(
+      String label,
+      String icon,
+      Color bg,
+      Color fg,
+      Color tileBg,
+      Color tileFg,
+      VoidCallback onTap, {
+      bool border = false,
+    }) {
+      return Expanded(
+        child: BmsPressable(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(22),
+          decoration: BoxDecoration(
+            color: bg,
+            border: border ? Border.all(color: t.line) : null,
+          ),
+          child: SizedBox(
+            height: 60,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                BmsIconTile(icon: icon, size: 34, radius: 11, iconSize: 20, background: tileBg, foreground: tileFg),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: SvcText.s(14, color: fg, weight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        cta(
+          'New work order',
+          BmsIcons.plus,
+          t.acc,
+          t.onAcc,
+          t.onAcc.withValues(alpha: 0.10),
+          t.onAcc,
+          () => context.push(Routes.smNewWorkOrder),
+        ),
+        const SizedBox(width: 10),
+        cta(
+          'Stations map',
+          'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
+          t.surf,
+          t.text,
+          t.infoBg,
+          t.info,
+          () => context.go(Routes.smStations),
+          border: true,
         ),
       ],
     );

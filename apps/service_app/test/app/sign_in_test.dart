@@ -69,7 +69,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     expect(find.byType(RoleShell), findsOneWidget);
-    expect(find.descendant(of: find.byType(RoleShell), matching: find.text('My jobs')), findsWidgets); // active tab
+    expect(find.descendant(of: find.byType(RoleShell), matching: find.text('Home')), findsWidgets); // active tab
     await finish(tester);
   });
 }

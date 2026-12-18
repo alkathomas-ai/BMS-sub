@@ -11,9 +11,9 @@ import '../../../../app/di.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/format.dart';
 import '../../../../core/svc_icons.dart';
+import '../../../../core/tone.dart';
 import '../../../../core/ui_feedback.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../work_orders/presentation/widgets/engineer_option.dart';
 import '../../data/onboarding_repository.dart';
 import '../cubit/onboarding_cubit.dart';
 import '../widgets/onboarding_tracker.dart';
@@ -88,7 +88,6 @@ class _AssignViewState extends State<_AssignView> {
         final done = _done;
         if (done != null) return _Done(request: r, engineer: done.engineer, stage: done.stage);
         final t = context.bms;
-        final now = di<Clock>().now();
         final stage = assignStageOf(r);
         final install = stage == OnboardingAssignStage.install;
         return StreamBuilder<List<Engineer>>(
@@ -100,7 +99,6 @@ class _AssignViewState extends State<_AssignView> {
             final selected =
                 engineers.where((e) => e.id == _selectedId).firstOrNull ??
                 (preferred?.availability == EngineerAvailability.available ? preferred : best);
-            final bestId = (preferred?.availability == EngineerAvailability.available ? preferred : best)?.id;
             final first = SvcFormat.first(selected?.name);
             return SvcScreen(
               bottomBar: stage == null
@@ -136,18 +134,21 @@ class _AssignViewState extends State<_AssignView> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('Step ${r.stage.step} of 8', style: SvcText.strong(12, t.mute)),
+                      Text(onboardingStepNo(r), style: SvcText.strong(12, t.mute)),
                     ],
                   ),
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(r.title, style: SvcText.h1(26, t.text)),
-                    Text('${r.id} · ${r.applicant} · via tenant website', style: SvcText.s(13, color: t.mute)),
+                    Text('${onboardingStationLabel(r.stationName)} · ${r.area}', style: SvcText.h1(26, t.text)),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Requested by ${r.applicant} on the BMS website · ${r.id}',
+                      style: SvcText.s(14, color: t.mute),
+                    ),
                   ],
                 ),
-                _StatusNote(request: r, install: install, now: now),
                 OnboardingTracker(request: r),
                 if (stage == null)
                   SvcStatusStrip(
@@ -157,28 +158,56 @@ class _AssignViewState extends State<_AssignView> {
                     tone: r.rejected ? BmsTone.bad : BmsTone.info,
                   )
                 else ...[
-                  SvcSection(label: install ? 'Assign installation' : 'Assign site inspection'),
-                  if (snap.hasError)
-                    BmsErrorState(
-                      message: 'Couldn’t load your team.',
-                      onRetry: () => setState(() => _engineers = di<EngineerRepository>().watchEngineers()),
-                    )
-                  else if (!snap.hasData)
-                    const BmsLoadingList(count: 3)
-                  else if (engineers.isEmpty)
-                    const BmsEmptyState(title: 'No engineers in your region', icon: BmsIcons.users, tone: BmsTone.mute)
-                  else
-                    for (final e in engineers)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: EngineerOption(
-                          engineer: e,
-                          selected: selected?.id == e.id,
-                          bestFit: e.id == bestId,
-                          sub: _sub(e, r, install),
-                          onTap: () => setState(() => _selectedId = e.id),
+                  Text(
+                    'YOUR TURN',
+                    style: SvcText.s(11, color: t.accText, weight: FontWeight.w600).copyWith(letterSpacing: 0.66),
+                  ),
+                  BmsCard(
+                    radius: 20,
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          install
+                              ? 'Kit is at ${onboardingStationLabel(r.stationName)} · assign the installer'
+                              : 'Send an engineer to inspect the site',
+                          style: SvcText.strong(16, t.text),
                         ),
-                      ),
+                        const SizedBox(height: 4),
+                        Text(
+                          install
+                              ? '${r.batteries} packs, ${r.cabinets} cabinets and ${r.chargers} chargers are on site. Pick the engineer who installs and tests every bay.'
+                              : 'Nothing is ordered until an engineer checks power, space and network at ${r.area} and says the site is OK.',
+                          style: SvcText.s(13, color: t.mute, height: 1.45),
+                        ),
+                        const SizedBox(height: 12),
+                        if (snap.hasError)
+                          BmsErrorState(
+                            message: 'Couldn’t load your team.',
+                            onRetry: () => setState(() => _engineers = di<EngineerRepository>().watchEngineers()),
+                          )
+                        else if (!snap.hasData)
+                          const BmsLoadingList(count: 3)
+                        else if (engineers.isEmpty)
+                          const BmsEmptyState(
+                            title: 'No engineers in your region',
+                            icon: BmsIcons.users,
+                            tone: BmsTone.mute,
+                          )
+                        else
+                          for (final (i, e) in engineers.indexed) ...[
+                            if (i > 0) const SizedBox(height: 6),
+                            _EngineerRadioRow(
+                              engineer: e,
+                              selected: selected?.id == e.id,
+                              sub: _sub(e, r, install),
+                              onTap: () => setState(() => _selectedId = e.id),
+                            ),
+                          ],
+                      ],
+                    ),
+                  ),
                 ],
               ],
             );
@@ -199,48 +228,78 @@ class _AssignViewState extends State<_AssignView> {
   }
 }
 
-class _StatusNote extends StatelessWidget {
-  const _StatusNote({required this.request, required this.install, required this.now});
-  final OnboardingRequest request;
-  final bool install;
-  final DateTime now;
+class _EngineerRadioRow extends StatelessWidget {
+  const _EngineerRadioRow({required this.engineer, required this.selected, required this.sub, required this.onTap});
+  final Engineer engineer;
+  final bool selected;
+  final String sub;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    final r = request;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: t.chip, borderRadius: BorderRadius.circular(20)),
-      child: Row(
-        children: [
-          BmsIconTile(
-            icon: install ? SvcIcons.truckAlt : SvcIcons.shieldPlain,
-            size: 40,
-            radius: 13,
-            iconSize: 19,
-            background: t.surf,
-            foreground: t.accText,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  install ? 'Hardware delivered to ${r.stationName}' : 'Approved by Kiran Das · Admin',
-                  style: SvcText.strong(14, t.text),
+    final e = engineer;
+    final (_, _, fg) = availabilityColors(t, e.availability);
+    final tag = switch (e.availability) {
+      EngineerAvailability.available => 'Free',
+      EngineerAvailability.busy => 'Busy',
+      EngineerAvailability.offline => 'Off shift',
+    };
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      button: true,
+      label: '${e.name}, $tag',
+      child: BmsPressable(
+        key: ValueKey('eng-${e.id}'),
+        onTap: onTap,
+        pressedScale: 0.98,
+        borderRadius: BorderRadius.circular(14),
+        decoration: BoxDecoration(
+          color: t.bg,
+          border: Border.all(color: selected ? t.accText : t.line, width: 1.5),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(
+            children: [
+              SvcAvatar(initials: SvcFormat.initials(e.name), size: 32, background: t.surf2, fontSize: 11),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(e.name, style: SvcText.strong(13, t.text)),
+                    Text(
+                      sub,
+                      style: SvcText.s(11, color: t.mute),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-                Text(
-                  install
-                      ? '${r.cabinets} cabinets, ${r.batteries} batteries, ${r.chargers} chargers'
-                      : 'Send an engineer to inspect the site',
-                  style: SvcText.s(12, color: t.mute),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SvcDot(color: fg, size: 6),
+                      const SizedBox(width: 4),
+                      Text(
+                        tag,
+                        style: SvcText.s(11, color: fg, weight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                  if (e.distanceKm != null) Text(BmsFormat.km(e.distanceKm!), style: SvcText.s(11, color: t.mute)),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

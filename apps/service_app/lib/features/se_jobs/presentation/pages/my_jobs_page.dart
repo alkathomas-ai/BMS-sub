@@ -11,15 +11,15 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/format.dart';
-import '../../../../core/svc_icons.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../onboarding/data/onboarding_repository.dart';
+import '../../../se_history/presentation/cubit/history_cubit.dart' show HistoryState;
+import '../../../se_home/presentation/se_icons.dart';
 import '../../../work_orders/presentation/widgets/wo_sheets.dart';
 import '../cubit/my_jobs_cubit.dart';
-import '../widgets/availability_toggle.dart';
 import '../widgets/job_card.dart';
 
-/// SE 01 My jobs (tab).
+/// SE Works (tab): Today / Upcoming / Done.
 class MyJobsPage extends StatelessWidget {
   const MyJobsPage({super.key});
 
@@ -48,12 +48,24 @@ String seRouteForJob(WorkOrder wo) => wo.status == WorkOrderStatus.repairing || 
 Future<String?> askDeclineReason(BuildContext context) => showReasonSheet(
   context,
   title: 'Decline this job?',
-  subtitle: 'It goes back to Vikram as New.',
+  subtitle: 'It goes back to the Service Manager as New.',
   hint: 'e.g. Van has no BMS cable today',
   confirmLabel: 'Decline job',
   rows: 3,
   style: ReasonButtonStyle.inverse,
 );
+
+/// Accepts [wo] and opens it (shared by Home and Works).
+Future<void> seAcceptJob(BuildContext context, MyJobsCubit c, WorkOrder wo) async {
+  final ok = await c.accept(wo.id);
+  if (ok != null && context.mounted) await context.push(Routes.seJob(wo.id));
+}
+
+/// Asks for a reason, then sends [wo] back to the Service Manager.
+Future<void> seDeclineJob(BuildContext context, MyJobsCubit c, WorkOrder wo) async {
+  final reason = await askDeclineReason(context);
+  if (reason != null) await c.decline(wo.id, reason);
+}
 
 class _MyJobsView extends StatefulWidget {
   const _MyJobsView({required this.user});
@@ -64,121 +76,166 @@ class _MyJobsView extends StatefulWidget {
 }
 
 class _MyJobsViewState extends State<_MyJobsView> {
-  String? _sheetFor;
-
-  Future<void> _showNewJob(BuildContext context, WorkOrder wo) async {
-    if (_sheetFor != null) return;
-    _sheetFor = wo.id;
-    final c = context.read<MyJobsCubit>();
-    final action = await showSvcSheet<String>(context, builder: (_) => _NewJobSheet(workOrder: wo));
-    _sheetFor = null;
-    if (!context.mounted) return;
-    c.dismissNewJob(wo.id);
-    if (action == 'decline') {
-      await context.push(Routes.seJob(wo.id));
-    } else if (action == 'accept') {
-      final ok = await c.accept(wo.id);
-      if (ok != null && context.mounted) await context.push(Routes.seJob(wo.id));
-    }
-  }
+  int _filter = 0;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    return BlocConsumer<MyJobsCubit, MyJobsState>(
-      listenWhen: (a, b) => a.newJob?.id != b.newJob?.id && b.newJob != null,
-      listener: (context, s) => _showNewJob(context, s.newJob!),
+    return BlocBuilder<MyJobsCubit, MyJobsState>(
       builder: (context, s) {
         final c = context.read<MyJobsCubit>();
         final now = di<Clock>().now();
         final name = widget.user?.name ?? 'Engineer';
-        final jobs = s.today;
         final onb = s.onboarding;
-        return SvcScreen(
-          tab: true,
-          children: [
-            BmsGreetingHeader(
-              greeting: SvcFormat.greeting(now),
-              name: SvcFormat.first(name),
-              avatar: Semantics(
-                button: true,
-                label: 'Account',
-                child: BmsPressable(
-                  onTap: () => context.go(Routes.seAccount),
-                  child: SvcAvatar(initials: SvcFormat.initials(name), size: 44, fontSize: 15),
+        final onbCards = <Widget>[
+          if (s.hasSiteVisit && onb != null)
+            SeOnboardingJobCard(
+              id: onb.siteJobId,
+              title: 'Site visit · ${onb.stationName}',
+              where: onb.location,
+              chip: 'In progress',
+              onOpen: () => context.push(Routes.seSiteVisit),
+            ),
+          if (s.hasInstall && onb != null)
+            SeOnboardingJobCard(
+              id: onb.installJobId,
+              title: 'Install ${onb.stationName}',
+              where: onb.location,
+              chip: 'Installing',
+              onOpen: () => context.push(Routes.seInstall),
+            ),
+        ];
+        final today = s.worksToday(now);
+        final upcoming = s.upcoming(now);
+        final done = s.done;
+        final lists = [today, upcoming, done];
+        final counts = [today.length + onbCards.length, upcoming.length, done.length];
+        const filters = [
+          ('Today', SeIcons.clockFace),
+          ('Upcoming', SeIcons.calendar),
+          ('Done', SeIcons.done),
+        ];
+
+        String when(WorkOrder wo) => switch (wo.status) {
+          WorkOrderStatus.resolved => 'Service Manager reviewing',
+          WorkOrderStatus.onHold => 'On hold · Service Manager',
+          WorkOrderStatus.closed || WorkOrderStatus.confirmed || WorkOrderStatus.cancelled =>
+            '${SvcFormat.day(HistoryState.finishedAt(wo), now)} ${BmsFormat.hm(HistoryState.finishedAt(wo))}',
+          _ =>
+            wo.dueAt.difference(now).isNegative || wo.dueAt.day == now.day
+                ? SvcFormat.dueShort(wo, now)
+                : '${SvcFormat.day(wo.dueAt, now)} ${BmsFormat.hm(wo.dueAt)}',
+        };
+
+        Widget filterTab(int i) {
+          final on = i == _filter;
+          final fg = on ? t.onAcc : t.text;
+          return Expanded(
+            child: Semantics(
+              button: true,
+              selected: on,
+              label: '${filters[i].$1}, ${counts[i]}',
+              excludeSemantics: true,
+              child: BmsPressable(
+                key: ValueKey('works-filter-$i'),
+                onTap: () => setState(() => _filter = i),
+                borderRadius: BorderRadius.circular(16),
+                decoration: BoxDecoration(
+                  color: on ? t.acc : Colors.transparent,
+                  boxShadow: on && !t.isDark
+                      ? const [BoxShadow(color: Color(0x404A6A00), blurRadius: 8, offset: Offset(0, 2))]
+                      : null,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          BmsIcon(
+                            filters[i].$2,
+                            size: 13,
+                            strokeWidth: 2.4,
+                            color: on ? t.onAcc : (i == 2 ? t.accText : t.text),
+                          ),
+                          const SizedBox(width: 5),
+                          Text('${counts[i]}', style: SvcText.strong(18, fg).copyWith(height: 1)),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        filters[i].$1,
+                        style: SvcText.s(11, color: on ? t.onAcc : t.mute, weight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              trailing: [
-                BmsIconButton(
-                  icon: BmsIcons.bell,
-                  semanticLabel: 'Notifications',
-                  badge: s.unread,
-                  onPressed: () => context.go(Routes.seAccount),
-                ),
-              ],
             ),
-            const _EngineerWorkflowGuide(),
-            _StatusHero(state: s, onChanged: c.setAvailability),
-            Row(
+          );
+        }
+
+        return SvcScreen(
+          tab: true,
+          gap: 14,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: _Counter(value: '${s.assignedCount}', label: 'Assigned'),
+                Text(
+                  'SERVICE ENGINEER · ${name.toUpperCase()}',
+                  style: SvcText.s(12, color: t.accText, weight: FontWeight.w700),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _Counter(
-                    value: '${s.awaitingVerify}',
-                    label: 'Awaiting verify',
-                    color: t.accText,
-                    onTap: () => context.go(Routes.seHistory),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Works',
+                    style: SvcText.s(22, color: t.text, weight: FontWeight.w800),
                   ),
                 ),
               ],
             ),
-            const SvcSection(label: 'Today’s jobs'),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: t.surf,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: t.line),
+              ),
+              child: Row(
+                children: [
+                  for (var i = 0; i < 3; i++) ...[if (i > 0) const SizedBox(width: 4), filterTab(i)],
+                ],
+              ),
+            ),
             SvcAsync(
               status: s.status,
               error: s.error,
               onRetry: c.retry,
               builder: (_) {
                 final cards = <Widget>[
-                  if (s.hasSiteVisit && onb != null)
-                    SeOnboardingJobCard(
-                      id: onb.siteJobId,
-                      title: 'Site visit · ${onb.stationName}',
-                      where: onb.location,
-                      chip: 'In progress',
-                      onOpen: () => context.push(Routes.seSiteVisit),
-                    ),
-                  if (s.hasInstall && onb != null)
-                    SeOnboardingJobCard(
-                      id: onb.installJobId,
-                      title: 'Install ${onb.stationName}',
-                      where: onb.location,
-                      chip: 'Installing',
-                      onOpen: () => context.push(Routes.seInstall),
-                    ),
-                  for (final wo in jobs)
-                    SeJobCard(
+                  if (_filter == 0) ...onbCards,
+                  for (final wo in lists[_filter])
+                    SeWorkCard(
                       workOrder: wo,
-                      now: now,
-                      distanceKm: s.me?.distanceKm,
-                      busy: s.busy,
-                      onView: () => context.push(seRouteForJob(wo)),
-                      onMain: () async {
-                        if (wo.status == WorkOrderStatus.assigned || wo.status == WorkOrderStatus.reopened) {
-                          final ok = await c.accept(wo.id);
-                          if (ok != null && context.mounted) await context.push(Routes.seJob(wo.id));
-                        } else {
-                          await context.push(seRouteForJob(wo));
-                        }
-                      },
+                      when: when(wo),
+                      onTap: () => context.push(seRouteForJob(wo)),
                     ),
                 ];
                 if (cards.isEmpty) {
-                  return const BmsEmptyState(
-                    title: 'No jobs right now',
-                    message: 'New jobs from Vikram show up here.',
+                  return BmsEmptyState(
+                    title: switch (_filter) {
+                      0 => 'No works today',
+                      1 => 'Nothing scheduled',
+                      _ => 'No finished works yet',
+                    },
+                    message: switch (_filter) {
+                      0 => 'New jobs from the Service Manager show up here.',
+                      1 => 'Jobs planned for later show up here.',
+                      _ => 'Jobs you finish show up here.',
+                    },
                     icon: BmsIcons.brief,
                   );
                 }
@@ -189,269 +246,9 @@ class _MyJobsViewState extends State<_MyJobsView> {
                 );
               },
             ),
-            BmsCard(
-              radius: 20,
-              onTap: () => context.push(Routes.seInspect),
-              semanticLabel: 'Inspect a battery',
-              child: Row(
-                children: [
-                  BmsIconTile(
-                    icon: BmsIcons.scan,
-                    size: 44,
-                    radius: 14,
-                    iconSize: 22,
-                    background: t.chip,
-                    foreground: t.accText,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Inspect a battery', style: SvcText.strong(15, t.text)),
-                        Text('Scan a pack and record a verdict', style: SvcText.s(12, color: t.mute)),
-                      ],
-                    ),
-                  ),
-                  BmsIcon(BmsIcons.chevron, size: 18, color: t.mute),
-                ],
-              ),
-            ),
           ],
         );
       },
-    );
-  }
-}
-
-/// Shows the engineer's part in the handoff and keeps this home focused on
-/// execution rather than manager decisions.
-class _EngineerWorkflowGuide extends StatelessWidget {
-  const _EngineerWorkflowGuide();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    const stages = [
-      ('1', 'Accept job', 'Check the fault and assignment from Vikram'),
-      ('2', 'Travel and repair', 'Update arrival, follow the checklist, record parts'),
-      ('3', 'Submit evidence', 'Add photos and root cause for manager verification'),
-      ('4', 'Manager verifies', 'Your job is complete when the work is approved'),
-    ];
-    return BmsCard(
-      radius: 20,
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'YOUR ROLE · SERVICE ENGINEER',
-            style: SvcText.s(11, color: t.accText, weight: FontWeight.w700),
-          ),
-          const SizedBox(height: 5),
-          Text('Carry out the repair and document the result', style: SvcText.strong(16, t.text)),
-          const SizedBox(height: 12),
-          for (final (i, stage) in stages.indexed) ...[
-            if (i > 0) const SizedBox(height: 9),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: t.chip, borderRadius: BorderRadius.circular(8)),
-                  child: Text(stage.$1, style: SvcText.strong(12, t.accText)),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: '${stage.$2} · ', style: SvcText.strong(13, t.text)),
-                        TextSpan(
-                          text: stage.$3,
-                          style: SvcText.s(12, color: t.mute),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _StatusHero extends StatelessWidget {
-  const _StatusHero({required this.state, required this.onChanged});
-  final MyJobsState state;
-  final ValueChanged<EngineerAvailability> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    return BmsHeroCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Text(
-                'YOUR STATUS',
-                style: BmsType.overline.copyWith(color: t.hAcc, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  state.availability == EngineerAvailability.busy ? '“On job” is set for you' : '“On job” is automatic',
-                  style: SvcText.s(12, color: t.hMute),
-                  textAlign: TextAlign.right,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          AvailabilityToggle(value: state.availability, onChanged: onChanged),
-          const SizedBox(height: 12),
-          Text.rich(
-            TextSpan(
-              children: [
-                const TextSpan(text: 'Reports to '),
-                TextSpan(text: 'Vikram', style: SvcText.strong(13, t.hText)),
-                const TextSpan(text: ' · Kochi region\nStations Station1 – Station5'),
-              ],
-            ),
-            style: SvcText.s(13, color: t.hSub, height: 1.45),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Counter extends StatelessWidget {
-  const _Counter({required this.value, required this.label, this.color, this.onTap});
-  final String value;
-  final String label;
-  final Color? color;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    return BmsCard(
-      radius: 18,
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      semanticLabel: '$value $label',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(value, style: SvcText.h1(24, color ?? t.text)),
-          Text(label, style: SvcText.s(12, color: t.mute)),
-        ],
-      ),
-    );
-  }
-}
-
-class _NewJobSheet extends StatelessWidget {
-  const _NewJobSheet({required this.workOrder});
-  final WorkOrder workOrder;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    final wo = workOrder;
-    final assignedAt = wo.events.where((e) => e.title.contains('ssigned to')).lastOrNull?.at ?? wo.createdAt;
-    Widget info(String icon, String text) => Row(
-      children: [
-        BmsIcon(icon, size: 15, color: t.mute),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(text, style: SvcText.s(13, color: t.text)),
-        ),
-      ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            SvcDot(color: t.bad),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'New job from Vikram · ${BmsFormat.hm(assignedAt)}',
-                style: SvcText.strong(12, t.mute),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            BmsIconTile(icon: SvcIcons.fault(wo.title), size: 52, radius: 16, iconSize: 26, tone: BmsTone.bad),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(wo.title, style: SvcText.strong(18, t.text)),
-                  Text(
-                    '${wo.id} · ${wo.priority.label} · due ${BmsFormat.hm(wo.dueAt)}',
-                    style: SvcText.s(13, color: t.mute),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(16)),
-          child: Column(
-            children: [
-              info(BmsIcons.pin, wo.asset.label),
-              if (wo.description != null) ...[const SizedBox(height: 8), info(BmsIcons.wo, '“${wo.description}”')],
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              flex: 10,
-              child: BmsButton.secondary(
-                label: 'Decline…',
-                height: 54,
-                radius: 16,
-                onPressed: () => Navigator.pop(context, 'decline'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 14,
-              child: BmsButton(
-                label: 'View and accept',
-                icon: BmsIcons.check,
-                height: 54,
-                radius: 16,
-                onPressed: () => Navigator.pop(context, 'accept'),
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

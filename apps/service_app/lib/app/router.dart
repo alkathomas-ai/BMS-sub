@@ -17,12 +17,15 @@ import '../features/onboarding/presentation/pages/onboarding_assign_page.dart';
 import '../features/onboarding/presentation/pages/onboarding_review_page.dart';
 import '../features/onboarding/presentation/pages/site_visit_page.dart';
 import '../features/se_history/presentation/pages/history_page.dart';
+import '../features/se_home/presentation/pages/se_home_page.dart';
+import '../features/se_home/presentation/se_icons.dart';
 import '../features/se_inspect/presentation/pages/inspect_page.dart';
 import '../features/se_jobs/presentation/pages/job_detail_page.dart';
 import '../features/se_jobs/presentation/pages/my_jobs_page.dart';
 import '../features/se_jobs/presentation/pages/repair_page.dart';
 import '../features/se_van_stock/presentation/pages/van_stock_page.dart';
 import '../features/sm_home/presentation/pages/sm_home_page.dart';
+import '../features/stations/presentation/pages/station_detail_page.dart';
 import '../features/stations/presentation/pages/stations_page.dart';
 import '../features/team/presentation/pages/team_page.dart';
 import '../features/work_orders/presentation/pages/assign_engineer_page.dart';
@@ -34,7 +37,7 @@ import '../features/work_orders/presentation/pages/work_orders_page.dart';
 import 'routes.dart';
 
 /// Home route for a signed-in [role].
-String homeFor(UserRole role) => role == UserRole.serviceEngineer ? Routes.seJobs : Routes.smHome;
+String homeFor(UserRole role) => role == UserRole.serviceEngineer ? Routes.seHome : Routes.smHome;
 
 /// Pure redirect rules (exposed for tests): signed-out → sign-in; SM routes
 /// only for Service Managers, SE routes only for Service Engineers.
@@ -93,11 +96,7 @@ GoRouter buildRouter({
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: Routes.smHome,
-                builder: (_, _) => const SmHomePage(),
-                routes: [GoRoute(path: 'stations', builder: (_, _) => const StationsPage())],
-              ),
+              GoRoute(path: Routes.smHome, builder: (_, _) => const SmHomePage()),
             ],
           ),
           StatefulShellBranch(
@@ -107,6 +106,9 @@ GoRouter buildRouter({
                 builder: (_, s) => WorkOrdersPage(initialGroup: s.uri.queryParameters['status']),
               ),
             ],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.smStations, builder: (_, _) => const StationsPage())],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.smTeam, builder: (_, _) => const TeamPage())],
@@ -123,6 +125,7 @@ GoRouter buildRouter({
       full('/sm/wo/:id/assign', (s) => AssignEngineerPage(workOrderId: s.pathParameters['id']!)),
       full('/sm/wo/:id/verify', (s) => VerifyPage(workOrderId: s.pathParameters['id']!)),
       full('/sm/wo/:id/created', (s) => CreatedPage(workOrderId: s.pathParameters['id']!)),
+      full('/sm/station/:id', (s) => StationDetailPage(stationId: s.pathParameters['id']!)),
       full(Routes.smOnboarding, (_) => const OnboardingReviewPage()),
       full(Routes.smOnboardingAssign, (_) => const OnboardingAssignPage()),
 
@@ -134,15 +137,18 @@ GoRouter buildRouter({
         ),
         branches: [
           StatefulShellBranch(
+            routes: [GoRoute(path: Routes.seHome, builder: (_, _) => const SeHomePage())],
+          ),
+          StatefulShellBranch(
             routes: [GoRoute(path: Routes.seJobs, builder: (_, _) => const MyJobsPage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.seHistory, builder: (_, _) => const HistoryPage())],
           ),
           if (showVanStock)
             StatefulShellBranch(
               routes: [GoRoute(path: Routes.seVanStock, builder: (_, _) => const VanStockPage())],
             ),
-          StatefulShellBranch(
-            routes: [GoRoute(path: Routes.seHistory, builder: (_, _) => const HistoryPage())],
-          ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.seAccount, builder: (_, _) => const SeAccountPage())],
           ),
@@ -150,6 +156,7 @@ GoRouter buildRouter({
       ),
       full('/se/job/:id', (s) => JobDetailPage(workOrderId: s.pathParameters['id']!)),
       full('/se/job/:id/repair', (s) => RepairPage(workOrderId: s.pathParameters['id']!)),
+      full(Routes.seNotifications, (_) => const NotificationsPage(role: UserRole.serviceEngineer)),
       full(Routes.seInspect, (_) => const InspectPage()),
       full(Routes.seSiteVisit, (_) => const SiteVisitPage()),
       full(Routes.seInstall, (_) => const InstallPage()),
@@ -157,19 +164,21 @@ GoRouter buildRouter({
   );
 }
 
-/// SM tabs: Home / Work orders / Team / Account.
+/// SM tabs: Home / Orders / Stations / Team / Account.
 const smTabs = [
   BmsNavItem(label: 'Home', icon: BmsIcons.home),
-  BmsNavItem(label: 'Work orders', icon: BmsIcons.wo),
+  BmsNavItem(label: 'Orders', icon: BmsIcons.wo),
+  BmsNavItem(label: 'Stations', icon: BmsIcons.pin),
   BmsNavItem(label: 'Team', icon: BmsIcons.users),
   BmsNavItem(label: 'Account', icon: BmsIcons.user),
 ];
 
-/// SE tabs: My jobs / (Van stock) / History / Account.
+/// SE tabs: Home / Works / History / (Van) / Account.
 List<BmsNavItem> seTabs({required bool showVanStock}) => [
-  const BmsNavItem(label: 'My jobs', icon: BmsIcons.brief),
-  if (showVanStock) const BmsNavItem(label: 'Van stock', icon: BmsIcons.truck),
+  const BmsNavItem(label: 'Home', icon: BmsIcons.home),
+  const BmsNavItem(label: 'Works', icon: SeIcons.works),
   const BmsNavItem(label: 'History', icon: BmsIcons.history),
+  if (showVanStock) const BmsNavItem(label: 'Van', icon: BmsIcons.truck),
   const BmsNavItem(label: 'Account', icon: BmsIcons.user),
 ];
 

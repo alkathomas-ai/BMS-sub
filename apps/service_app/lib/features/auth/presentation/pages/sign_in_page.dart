@@ -62,6 +62,13 @@ class _SignInViewState extends State<_SignInView> {
           body: Stack(
             children: [
               Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 360,
+                child: IgnorePointer(child: CustomPaint(painter: _DotGrid(t.mute.withValues(alpha: 0.16)))),
+              ),
+              Positioned(
                 left: -60,
                 top: -80,
                 child: IgnorePointer(
@@ -75,10 +82,31 @@ class _SignInViewState extends State<_SignInView> {
                   ),
                 ),
               ),
+              Positioned(
+                right: -120,
+                bottom: 120,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 280,
+                    height: 280,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          const Color(0xFFC8F560).withValues(alpha: 0.22),
+                          const Color(0xFFC8F560).withValues(alpha: 0.08),
+                          const Color(0xFFC8F560).withValues(alpha: 0),
+                        ],
+                        stops: const [0, 0.6, 1],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               SafeArea(
                 child: LayoutBuilder(
                   builder: (context, box) => SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(24, 48, 24, 32),
+                    padding: const EdgeInsets.fromLTRB(24, 56, 24, 32),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(minHeight: box.maxHeight - 80),
                       child: IntrinsicHeight(
@@ -155,28 +183,141 @@ class _Brand extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(color: t.acc, borderRadius: BorderRadius.circular(18)),
-          alignment: Alignment.center,
-          child: CustomPaint(size: const Size.square(26), painter: _FilledBolt(t.onAcc)),
+        Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFDDFF8A), Color(0xFFB4E640)],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF8CBE1E).withValues(alpha: 0.5),
+                    blurRadius: 22,
+                    offset: const Offset(0, 10),
+                    spreadRadius: -10,
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child: CustomPaint(size: const Size.square(22), painter: _FilledBolt(const Color(0xFF0A0C0F))),
+            ),
+            const SizedBox(width: 10),
+            Text.rich(
+              TextSpan(
+                text: 'ICE ',
+                style: SvcText.s(18, color: t.text, weight: FontWeight.w800),
+                children: [
+                  TextSpan(
+                    text: 'Service',
+                    style: TextStyle(color: t.accText),
+                  ),
+                ],
+              ),
+            ),
+            const Spacer(),
+            const _PackIllustration(),
+          ],
         ),
-        const SizedBox(height: 18),
-        Text(
-          'ICE SERVICE',
-          style: BmsType.overline.copyWith(color: t.accText, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 22),
         Semantics(
           header: true,
-          child: Text('Keep every bay\nswapping.', style: SvcText.h1(32, t.text).copyWith(height: 1.1)),
+          child: Text('Keep every bay\nswapping.', style: SvcText.h1(40, t.text).copyWith(height: 1.02)),
         ),
-        const SizedBox(height: 6),
-        Text('Sign in with your work phone number.', style: SvcText.s(15, color: t.mute)),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            children: [
+              Container(
+                width: 3,
+                decoration: BoxDecoration(color: t.acc, borderRadius: BorderRadius.circular(2)),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text('Sign in with your work phone number.', style: SvcText.s(15, color: t.mute)),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
+}
+
+/// Four battery-pack bars (100/80/55/30%) in a pill, top-right of the lockup.
+class _PackIllustration extends StatelessWidget {
+  const _PackIllustration();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    const levels = [
+      (1.0, Color(0xFFC8F560)),
+      (0.8, Color(0xFFC8F560)),
+      (0.55, Color(0xFFC8F560)),
+      (0.3, Color(0xFFFFB547)),
+    ];
+    return ExcludeSemantics(
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: t.surf,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: t.line),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < levels.length; i++) ...[
+              if (i > 0) const SizedBox(width: 5),
+              Container(
+                width: 10,
+                height: 24,
+                decoration: BoxDecoration(color: t.surf2, borderRadius: BorderRadius.circular(4)),
+                alignment: Alignment.bottomCenter,
+                child: FractionallySizedBox(
+                  heightFactor: levels[i].$1,
+                  widthFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: levels[i].$2, borderRadius: BorderRadius.circular(3)),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DotGrid extends CustomPainter {
+  _DotGrid(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shader = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [color, color.withValues(alpha: 0)],
+    ).createShader(Offset.zero & size);
+    final paint = Paint()..shader = shader;
+    for (double y = 9; y < size.height; y += 18) {
+      for (double x = 9; x < size.width; x += 18) {
+        canvas.drawCircle(Offset(x, y), 1, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotGrid old) => old.color != color;
 }
 
 /// `I.bolt` drawn filled (sign-in logo).

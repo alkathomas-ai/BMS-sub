@@ -8,17 +8,19 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/deep_links.dart';
 import '../../../../core/format.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../work_orders/presentation/pages/work_order_detail_page.dart';
 import '../widgets/account_widgets.dart';
 
-/// Escalation contact for the Kochi region. The design leaves "[Name] · [Phone]"
-/// as a placeholder; the Super Admin is Kiran Das elsewhere in the designs and
-/// the backend has no directory entry (or phone) for that person yet.
-const _escalationName = 'Kiran Das';
+/// Escalation contact for the Kochi region: the Super Admin at head office.
+/// The backend has no directory entry for this person yet, so the number is
+/// the design's head-office line.
+const _escalationName = 'Super Admin';
+const _escalationPhone = '+91 98470 00100';
 
-/// SM 08 Account (tab).
+/// SM Account (tab, v2): profile card with Engineers / Stations tiles,
+/// escalation contact, notifications, settings and sign out.
 class SmAccountPage extends StatelessWidget {
   const SmAccountPage({super.key});
 
@@ -29,9 +31,12 @@ class SmAccountPage extends StatelessWidget {
     final name = user?.name ?? 'Service Manager';
     return SvcScreen(
       tab: true,
+      gap: 12,
       children: [
-        const SvcLargeTitle(title: 'Account'),
-        BmsHeroCard(
+        Text('Account', style: SvcText.h1(26, t.text).copyWith(fontWeight: FontWeight.w800)),
+        BmsCard(
+          radius: 28,
+          padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -49,12 +54,10 @@ class SmAccountPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(name, style: SvcText.strong(19, t.hText)),
-                        Text(
-                          'Service Manager · ${user?.region ?? 'Kochi'} region',
-                          style: SvcText.s(13, color: t.hSub),
-                        ),
-                        if (user != null) Text(user.phone, style: SvcText.s(13, color: t.hMute)),
+                        Text(name, style: SvcText.strong(19, t.text)),
+                        const SizedBox(height: 2),
+                        Text('${user?.region ?? 'Kochi'} region', style: SvcText.s(13, color: t.mute)),
+                        if (user != null) Text(user.phone, style: SvcText.s(13, color: t.mute)),
                       ],
                     ),
                   ),
@@ -66,18 +69,18 @@ class SmAccountPage extends StatelessWidget {
                   Expanded(
                     child: StreamBuilder<List<Engineer>>(
                       stream: di<EngineerRepository>().watchEngineers(),
-                      builder: (_, snap) => _HeroTile(
+                      builder: (_, snap) => _CountTile(
                         value: snap.hasData ? '${snap.data!.length}' : '–',
                         label: 'Engineers',
                         onTap: () => context.go(Routes.smTeam),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: StreamBuilder<List<Station>>(
                       stream: di<StationRepository>().watchStations(),
-                      builder: (_, snap) => _HeroTile(
+                      builder: (_, snap) => _CountTile(
                         value: snap.hasData ? '${snap.data!.length}' : '–',
                         label: 'Stations',
                         onTap: () => context.go(Routes.smStations),
@@ -92,7 +95,7 @@ class SmAccountPage extends StatelessWidget {
         BmsCard(
           radius: 20,
           padding: const EdgeInsets.all(14),
-          semanticLabel: 'Escalation contact, Super Admin, $_escalationName',
+          semanticLabel: 'Escalation contact, $_escalationName, Head office',
           child: Row(
             children: [
               const BmsIconTile(icon: BmsIcons.arrowUp, tone: BmsTone.bad, size: 40, radius: 12, iconSize: 18),
@@ -102,29 +105,40 @@ class SmAccountPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Escalation contact', style: SvcText.s(12, color: t.mute)),
-                    Text('Super Admin', style: SvcText.strong(15, t.text)),
-                    Text(_escalationName, style: SvcText.s(13, color: t.mute)),
+                    Text(_escalationName, style: SvcText.strong(15, t.text)),
+                    Text('Head office · 98470 00100', style: SvcText.s(12, color: t.mute)),
                   ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Semantics(
+                button: true,
+                label: 'Call $_escalationName',
+                excludeSemantics: true,
+                child: BmsPressable(
+                  key: const Key('escalation-call'),
+                  onTap: () => callOrMessage(context, _escalationPhone),
+                  borderRadius: BorderRadius.circular(14),
+                  decoration: BoxDecoration(color: t.acc),
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(child: BmsIcon(BmsIcons.phone, size: 18, color: t.onAcc)),
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        AccountNotifications(
-          onOpen: (link) {
-            final route = appRouteFor(link, UserRole.serviceManager);
-            if (route != null) context.push(route).ignore();
-          },
-        ),
-        const AppearanceSection(),
+        const AccountSettingsCard(),
         const SignOutButton(),
       ],
     );
   }
 }
 
-class _HeroTile extends StatelessWidget {
-  const _HeroTile({required this.value, required this.label, this.onTap});
+class _CountTile extends StatelessWidget {
+  const _CountTile({required this.value, required this.label, this.onTap});
   final String value;
   final String label;
   final VoidCallback? onTap;
@@ -132,18 +146,33 @@ class _HeroTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
-    return BmsPressable(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      decoration: BoxDecoration(color: t.hTint),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(value, style: SvcText.h1(22, t.hText)),
-            Text(label, style: SvcText.s(12, color: t.hSub)),
-          ],
+    return Semantics(
+      button: true,
+      label: '$value $label',
+      excludeSemantics: true,
+      child: BmsPressable(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        decoration: BoxDecoration(color: t.bg),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      value,
+                      style: SvcText.s(22, color: t.text, weight: FontWeight.w800),
+                    ),
+                    Text(label, style: SvcText.s(12, color: t.mute)),
+                  ],
+                ),
+              ),
+              BmsIcon(BmsIcons.chevron, size: 16, color: t.mute, strokeWidth: 2.2),
+            ],
+          ),
         ),
       ),
     );

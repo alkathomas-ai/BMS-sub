@@ -5,7 +5,6 @@ import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/format.dart';
-import '../../../../core/tone.dart';
 import '../../../../core/widgets/widgets.dart';
 
 /// Sub-line for an engineer: current job, base depot or off-shift note.
@@ -20,7 +19,16 @@ String engineerSub(Engineer e, List<WorkOrder> jobs) {
   return '${e.base ?? 'Depot'} · ETA ${(km * 5).clamp(3, 45).round()} min';
 }
 
-/// Radio card for picking an engineer (Assign / WO detail / Reassign).
+/// ETA + distance for the right-hand line ("6 min · 1.2 km").
+String engineerDist(Engineer e) {
+  final km = e.distanceKm;
+  if (km == null) return '';
+  if (e.availability == EngineerAvailability.offline) return BmsFormat.km(km);
+  return '${(km * 5).clamp(3, 45).round()} min · ${BmsFormat.km(km)}';
+}
+
+/// v2 radio row for picking an engineer (Assign / WO detail / Reassign):
+/// 36px avatar, name + sub, coloured status dot + tag, "ETA · km".
 class EngineerOption extends StatelessWidget {
   const EngineerOption({
     super.key,
@@ -41,6 +49,8 @@ class EngineerOption extends StatelessWidget {
 
   /// Overrides the status tag ("Current" in the reassign sheet).
   final String? tag;
+
+  /// Inside a sheet: `t.bg` background instead of `t.surf`.
   final bool compact;
 
   @override
@@ -48,22 +58,32 @@ class EngineerOption extends StatelessWidget {
     final t = context.bms;
     final e = engineer;
     final off = e.availability == EngineerAvailability.offline;
-    final (ring, chipBg, chipFg) = availabilityColors(t, e.availability);
+    final tagColor = tag != null
+        ? t.accText
+        : switch (e.availability) {
+            EngineerAvailability.available => t.accText,
+            EngineerAvailability.busy => t.warn,
+            EngineerAvailability.offline => t.mute,
+          };
+    final dist = engineerDist(e);
     return SvcRadioCard(
       selected: selected,
       enabled: !off,
-      tintSelected: !compact,
-      background: compact ? t.bg : null,
-      radius: compact ? 16 : 18,
+      background: compact ? t.bg : t.surf,
+      radius: 16,
       onTap: onTap,
       semanticLabel: '${e.name}, ${tag ?? e.availability.label}',
       child: Row(
         children: [
-          SvcAvatar(
-            initials: SvcFormat.initials(e.name),
-            size: compact ? 36 : 46,
-            ring: compact ? null : (selected ? t.acc : ring),
-            highlighted: selected,
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: t.surf2, shape: BoxShape.circle),
+            child: Text(
+              SvcFormat.initials(e.name),
+              style: SvcText.s(12, color: t.text, weight: FontWeight.w700, height: 1),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -73,11 +93,7 @@ class EngineerOption extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: Text(
-                        e.name,
-                        style: SvcText.strong(compact ? 14 : 15, t.text),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      child: Text(e.name, style: SvcText.strong(14, t.text), overflow: TextOverflow.ellipsis),
                     ),
                     if (bestFit) ...[
                       const SizedBox(width: 6),
@@ -115,28 +131,23 @@ class EngineerOption extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: chipBg, borderRadius: BorderRadius.circular(8)),
-                child: Text(tag ?? e.availability.label, style: SvcText.strong(11, chipFg)),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SvcDot(color: tagColor, size: 6),
+                  const SizedBox(width: 5),
+                  Text(
+                    tag ?? e.availability.label,
+                    style: SvcText.s(12, color: tagColor, weight: FontWeight.w700),
+                  ),
+                ],
               ),
-              if (e.distanceKm != null) ...[
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    BmsIcon(BmsIcons.nav, size: 12, color: t.mute),
-                    const SizedBox(width: 3),
-                    Text(
-                      BmsFormat.km(e.distanceKm!),
-                      style: SvcText.s(12, color: t.mute, weight: FontWeight.w600),
-                    ),
-                  ],
-                ),
+              if (dist.isNotEmpty) ...[
+                const SizedBox(height: 3),
+                Text(dist, style: SvcText.s(12, color: t.mute)),
               ],
             ],
           ),
-          if (!compact) ...[const SizedBox(width: 10), SvcRadio(selected: selected)],
         ],
       ),
     );

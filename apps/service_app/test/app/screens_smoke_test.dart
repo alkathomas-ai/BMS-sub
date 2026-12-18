@@ -62,6 +62,8 @@ void main() {
     Routes.smTeam,
     Routes.smAccount,
     Routes.smNotifications,
+    // Full-screen routes go last: `go` from one back into a tab trips a go_router shell-key assert in tests.
+    Routes.smStation('station1'),
     Routes.smNewWorkOrder,
     Routes.smIssue('IS-0042'),
     Routes.smWorkOrder('WO-1039'),
@@ -73,12 +75,14 @@ void main() {
   ];
 
   final seRoutes = [
+    Routes.seHome,
     Routes.seJobs,
     Routes.seVanStock,
     Routes.seHistory,
     Routes.seAccount,
     Routes.seJob('WO-1045'),
     Routes.seRepair('WO-1045'),
+    Routes.seNotifications,
     Routes.seInspect,
     Routes.seSiteVisit,
     Routes.seInstall,

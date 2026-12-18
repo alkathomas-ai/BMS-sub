@@ -59,6 +59,75 @@ class MyJobsState extends Equatable implements ActionState<MyJobsState> {
     return list;
   }
 
+  static bool _inProgress(WorkOrderStatus s) =>
+      s == WorkOrderStatus.enRoute || s == WorkOrderStatus.onSite || s == WorkOrderStatus.repairing;
+
+  /// Open jobs that are not a new offer, preferring the one being worked on
+  /// (repairing → on site → en route → accepted → on hold).
+  WorkOrder? get current {
+    int rank(WorkOrderStatus s) => switch (s) {
+      WorkOrderStatus.repairing => 0,
+      WorkOrderStatus.onSite => 1,
+      WorkOrderStatus.enRoute => 2,
+      WorkOrderStatus.accepted => 3,
+      WorkOrderStatus.onHold => 4,
+      _ => 9,
+    };
+    final list = today.where((w) => rank(w.status) < 9).toList()
+      ..sort((a, b) => rank(a.status).compareTo(rank(b.status)));
+    return list.firstOrNull;
+  }
+
+  int get inProgressCount => jobs.where((w) => _inProgress(w.status)).length;
+  int get todoCount => jobs
+      .where(
+        (w) =>
+            w.status == WorkOrderStatus.assigned ||
+            w.status == WorkOrderStatus.reopened ||
+            w.status == WorkOrderStatus.accepted,
+      )
+      .length;
+
+  /// Waiting on someone else: on hold, or resolved and awaiting verification.
+  List<WorkOrder> get waiting =>
+      jobs.where((w) => w.status == WorkOrderStatus.onHold || w.status == WorkOrderStatus.resolved).toList();
+
+  static bool _isDone(WorkOrderStatus s) =>
+      s == WorkOrderStatus.closed || s == WorkOrderStatus.confirmed || s == WorkOrderStatus.cancelled;
+
+  /// Finished jobs, newest first.
+  List<WorkOrder> get done =>
+      jobs.where((w) => _isDone(w.status)).toList()..sort((a, b) => _finishedAt(b).compareTo(_finishedAt(a)));
+
+  /// Jobs finished (resolved or closed) in the last 7 days.
+  int doneThisWeek(DateTime now) => jobs
+      .where(
+        (w) => (_isDone(w.status) || w.status == WorkOrderStatus.resolved) && now.difference(_finishedAt(w)).inDays < 7,
+      )
+      .length;
+
+  static DateTime _finishedAt(WorkOrder w) =>
+      w.events.where((e) => e.title == 'Marked resolved').lastOrNull?.at ??
+      (w.events.isEmpty ? w.createdAt : w.events.last.at);
+
+  /// Open, not-yet-started jobs due after today.
+  List<WorkOrder> upcoming(DateTime now) {
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    return today
+        .where((w) => !w.dueAt.isBefore(tomorrow) && !_inProgress(w.status) && w.status != WorkOrderStatus.onHold)
+        .toList();
+  }
+
+  /// "Today" in Works: everything open that is not upcoming, plus waiting jobs.
+  List<WorkOrder> worksToday(DateTime now) {
+    final up = upcoming(now).map((w) => w.id).toSet();
+    final open = today.where((w) => !up.contains(w.id) && w.status != WorkOrderStatus.onHold).toList();
+    final cur = current;
+    // The job being worked on goes first.
+    if (cur != null && open.remove(cur)) open.insert(0, cur);
+    return [...open, ...waiting];
+  }
+
   int get assignedCount => today.length;
   int get awaitingVerify => jobs.where((w) => w.status == WorkOrderStatus.resolved).length;
 

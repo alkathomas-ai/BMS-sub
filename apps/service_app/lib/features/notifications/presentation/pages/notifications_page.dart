@@ -11,35 +11,71 @@ import '../../../../app/di.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/deep_links.dart';
 import '../../../../core/format.dart';
+import '../../../../core/tone.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../cubit/notifications_cubit.dart';
 
-/// Icon + tone for a notification row (spec §4.12 table).
+/// Icon + tone for a notification row. Icons follow the Station app's
+/// inbox (by kind, then wording); the tone comes from the notification.
 (String, BmsTone) notificationLook(AppNotification n) {
-  final title = n.title.toLowerCase();
-  if (title.contains('overdue') || title.contains('escalat')) return (BmsIcons.arrowUp, BmsTone.bad);
-  if (title.contains('can’t fix') || title.contains("can't fix") || title.contains('on hold')) {
-    return (BmsIcons.alert, BmsTone.warn);
-  }
-  if (title.contains('resolved') || title.contains('verify')) return (BmsIcons.shield, BmsTone.ok);
-  if (title.contains('declined')) return (BmsIcons.close, BmsTone.warn);
-  if (title.contains('accepted') || title.contains('confirmed')) return (BmsIcons.check, BmsTone.info);
-  if (title.contains('replied')) return (BmsIcons.msg, BmsTone.info);
-  if (title.contains('issue')) return (BmsIcons.temp, BmsTone.bad);
-  return (BmsIcons.bell, BmsTone.info);
+  final t = n.title.toLowerCase();
+  final icon = switch (n.kind) {
+    NotificationKind.workOrder =>
+      t.contains('confirm') || t.contains('closed') || t.contains('fixed')
+          ? BmsIcons.shield
+          : t.contains('resolved') || t.contains('repair done') || t.contains('verify')
+          ? BmsIcons.check
+          : t.contains('on site')
+          ? BmsIcons.pin
+          : t.contains('on the way')
+          ? BmsIcons.nav
+          : t.contains('asked') || t.contains('replied')
+          ? BmsIcons.msg
+          : t.contains('opened') || t.contains('needs') || t.contains('reopened') || t.contains('issue')
+          ? BmsIcons.latch
+          : t.contains('assigned') || t.contains('new job')
+          ? BmsIcons.user
+          : t.contains('escalated') || t.contains('overdue')
+          ? BmsIcons.clock
+          : t.contains('can’t fix') || t.contains("can't fix") || t.contains('on hold')
+          ? BmsIcons.alert
+          : BmsIcons.wo,
+    NotificationKind.alert =>
+      t.contains('offline')
+          ? BmsIcons.signal
+          : t.contains('temperature')
+          ? BmsIcons.temp
+          : t.contains('overdue')
+          ? BmsIcons.clock
+          : BmsIcons.alert,
+    NotificationKind.inventory =>
+      t.contains('on its way')
+          ? BmsIcons.truck
+          : t.contains('approved')
+          ? BmsIcons.check
+          : BmsIcons.box,
+    NotificationKind.swap || NotificationKind.account || NotificationKind.system => BmsIcons.bell,
+  };
+  return (icon, toneOf(n.tone));
 }
 
 /// SM 10 Notifications (no nav bar).
 class NotificationsPage extends StatelessWidget {
-  const NotificationsPage({super.key});
+  const NotificationsPage({super.key, this.role = UserRole.serviceManager});
+
+  /// Decides where the back button and the row links go.
+  final UserRole role;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocProvider(create: (_) => NotificationsCubit(di<NotificationRepository>()), child: const _NotificationsView());
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => NotificationsCubit(di<NotificationRepository>()),
+    child: _NotificationsView(role: role),
+  );
 }
 
 class _NotificationsView extends StatelessWidget {
-  const _NotificationsView();
+  const _NotificationsView({required this.role});
+  final UserRole role;
 
   @override
   Widget build(BuildContext context) {
@@ -53,36 +89,29 @@ class _NotificationsView extends StatelessWidget {
           gap: 14,
           children: [
             SvcHeaderRow(
-              onBack: () => context.canPop() ? context.pop() : context.go(Routes.smHome),
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Notifications', style: SvcText.h1(22, t.text)),
-                  Text('${s.unread} unread · today', style: SvcText.s(13, color: t.mute)),
-                ],
-              ),
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(role == UserRole.serviceEngineer ? Routes.seHome : Routes.smHome),
+              title: Text('Notifications', style: SvcText.h1(22, t.text)),
               trailing: [
-                SvcSoftButton(
-                  key: const Key('mark-all-read'),
-                  label: 'Mark all read',
-                  onPressed: s.unread == 0 ? null : c.markAllRead,
-                  height: 40,
-                  radius: 12,
-                  fontSize: 12,
-                  background: t.surf,
-                  bordered: true,
+                Text(
+                  '${s.unread} new',
+                  style: SvcText.s(13, color: t.mute, weight: FontWeight.w700),
                 ),
               ],
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final (i, f) in NotificationFilter.values.indexed) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    SvcChoicePill(label: f.label, selected: s.filter == f, onTap: () => c.setFilter(f)),
-                  ],
-                ],
+            _FilterSegments(selected: s.filter, onTap: c.setFilter),
+            Align(
+              alignment: Alignment.centerRight,
+              child: SvcSoftButton(
+                key: const Key('mark-all-read'),
+                label: 'Mark all read',
+                onPressed: s.unread == 0 ? null : c.markAllRead,
+                height: 36,
+                radius: 12,
+                fontSize: 12,
+                background: t.surf,
+                bordered: true,
               ),
             ),
             SvcAsync(
@@ -98,24 +127,37 @@ class _NotificationsView extends StatelessWidget {
                       icon: BmsIcons.bell,
                       tone: BmsTone.mute,
                     )
-                  : BmsCard(
-                      radius: 22,
-                      padding: EdgeInsets.zero,
-                      child: Column(
-                        children: [
-                          for (final (i, n) in list.indexed)
-                            _Row(
-                              notification: n,
-                              now: now,
-                              last: i == list.length - 1,
-                              onTap: () {
-                                c.markRead(n.id).ignore();
-                                final route = appRouteFor(n.deepLink, UserRole.serviceManager);
-                                if (route != null) context.push(route).ignore();
-                              },
-                            ),
-                        ],
-                      ),
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (label, items) in _byDay(list, now))
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                  label.toUpperCase(),
+                                  style: SvcText.s(
+                                    12,
+                                    color: t.mute,
+                                    weight: FontWeight.w800,
+                                  ).copyWith(letterSpacing: 0.72),
+                                ),
+                              ),
+                              for (final n in items)
+                                _Row(
+                                  notification: n,
+                                  now: now,
+                                  onTap: () {
+                                    c.markRead(n.id).ignore();
+                                    final route = appRouteFor(n.deepLink, role);
+                                    if (route != null) context.push(route).ignore();
+                                  },
+                                ),
+                            ],
+                          ),
+                      ],
                     ),
             ),
           ],
@@ -125,18 +167,120 @@ class _NotificationsView extends StatelessWidget {
   }
 }
 
+/// Groups (already newest-first) notifications under Today / Yesterday / date.
+List<(String, List<AppNotification>)> _byDay(List<AppNotification> list, DateTime now) {
+  final out = <(String, List<AppNotification>)>[];
+  for (final n in list) {
+    final label = SvcFormat.day(n.createdAt, now);
+    if (out.isNotEmpty && out.last.$1 == label) {
+      out.last.$2.add(n);
+    } else {
+      out.add((label, [n]));
+    }
+  }
+  return out;
+}
+
+/// v2 filter: one segmented track with an icon per filter.
+class _FilterSegments extends StatelessWidget {
+  const _FilterSegments({required this.selected, required this.onTap});
+  final NotificationFilter selected;
+  final ValueChanged<NotificationFilter> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    (String, Color) look(NotificationFilter f) => switch (f) {
+      NotificationFilter.all => ('M4 6h16M4 12h16M4 18h10', t.text),
+      NotificationFilter.issue => ('M12 3l10 18H2zM12 10v4M12 17.5v.5', t.bad),
+      NotificationFilter.wo => (
+        'M9 3h6v3H9zM9 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-3M9 12h6M9 16h4',
+        t.info,
+      ),
+      NotificationFilter.esc => ('M12 19V5M5 12l7-7 7 7', t.warn),
+    };
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: t.surf2, borderRadius: BorderRadius.circular(14)),
+      child: Row(
+        children: [
+          for (final (i, f) in NotificationFilter.values.indexed) ...[
+            if (i > 0) const SizedBox(width: 2),
+            Expanded(
+              child: Semantics(
+                selected: selected == f,
+                button: true,
+                label: f.label,
+                excludeSemantics: true,
+                child: BmsPressable(
+                  style: BmsPressStyle.filter,
+                  onTap: () => onTap(f),
+                  borderRadius: BorderRadius.circular(11),
+                  decoration: BoxDecoration(
+                    color: selected == f ? t.surf : Colors.transparent,
+                    boxShadow: selected == f
+                        ? const [BoxShadow(color: Color(0x140A0C0F), offset: Offset(0, 2), blurRadius: 8)]
+                        : null,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 52),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          BmsIcon(look(f).$1, size: 16, color: selected == f ? look(f).$2 : t.mute),
+                          const SizedBox(height: 3),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                f.label,
+                                maxLines: 1,
+                                style: SvcText.s(
+                                  12,
+                                  color: selected == f ? t.text : t.mute,
+                                  weight: selected == f ? FontWeight.w700 : FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _Row extends StatelessWidget {
-  const _Row({required this.notification, required this.now, required this.last, required this.onTap});
+  const _Row({required this.notification, required this.now, required this.onTap});
   final AppNotification notification;
   final DateTime now;
-  final bool last;
   final VoidCallback onTap;
+
+  /// Quick-action pill for unread items that need a decision.
+  static String? _action(AppNotification n) {
+    if (n.read) return null;
+    final title = n.title.toLowerCase();
+    if (title.contains('resolved') || title.contains('verify') || title.contains('fixed')) return 'Verify now';
+    if (notificationType(n) == NotificationFilter.issue && title.contains('issue')) return 'Review issue';
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
     final n = notification;
     final (icon, tone) = notificationLook(n);
+    final action = _action(n);
     return Semantics(
       button: true,
       label: '${n.read ? '' : 'Unread. '}${n.title}',
@@ -144,42 +288,78 @@ class _Row extends StatelessWidget {
       child: BmsPressable(
         pressedScale: 0.98,
         onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          decoration: BoxDecoration(
-            border: last ? null : Border(bottom: BorderSide(color: t.line)),
-          ),
+        child: IntrinsicHeight(
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              BmsIconTile(icon: icon, tone: tone, size: 40, radius: 13, iconSize: 19),
-              const SizedBox(width: 12),
-              Expanded(
+              SizedBox(
+                width: 40,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      n.title,
-                      style: SvcText.s(14, color: t.text, weight: n.read ? FontWeight.w600 : FontWeight.w800),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      n.body,
-                      style: SvcText.s(12, color: t.mute),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    BmsIconTile(icon: icon, tone: tone, size: 40, radius: 13, iconSize: 19, strokeWidth: 1.9),
+                    Expanded(
+                      child: Container(width: 2, constraints: const BoxConstraints(minHeight: 12), color: t.line),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(SvcFormat.clockOrDay(n.createdAt, now), style: SvcText.s(11, color: t.mute)),
-                  const SizedBox(height: 6),
-                  SvcDot(color: n.read ? Colors.transparent : t.accText),
-                ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: t.surf,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: t.line),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                n.title,
+                                style: SvcText.s(
+                                  14,
+                                  color: t.text,
+                                  weight: n.read ? FontWeight.w500 : FontWeight.w800,
+                                ).copyWith(height: 1.3),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(SvcFormat.clockOrDay(n.createdAt, now), style: SvcText.s(11, color: t.mute)),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          n.body,
+                          style: SvcText.s(
+                            12,
+                            color: n.read ? t.mute : t.text,
+                            weight: n.read ? FontWeight.w500 : FontWeight.w600,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (action != null) ...[
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(color: t.acc, borderRadius: BorderRadius.circular(9)),
+                            child: Text(
+                              action,
+                              style: SvcText.s(12, color: t.onAcc, weight: FontWeight.w800),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

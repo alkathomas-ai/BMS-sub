@@ -41,6 +41,16 @@ class HistoryState extends Equatable {
     return (m.reduce((a, b) => a + b) / m.length).round();
   }
 
+  /// Jobs this engineer fixed (a resolution was recorded).
+  int get fixed => jobs.where((w) => w.resolution != null).length;
+
+  /// Share of fixed jobs never reopened, 0-100 (0 when nothing is fixed).
+  int get firstTimePercent {
+    final f = fixed;
+    if (f == 0) return 0;
+    return ((f - reopened).clamp(0, f) * 100 / f).round();
+  }
+
   /// Resolutions per day for the last [days] days (oldest first).
   List<int> perDay(DateTime now, {int days = 15}) {
     final today = DateTime(now.year, now.month, now.day);

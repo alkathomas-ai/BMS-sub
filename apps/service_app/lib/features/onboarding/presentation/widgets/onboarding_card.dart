@@ -10,12 +10,13 @@ import '../../../../core/svc_icons.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../data/onboarding_repository.dart';
 import '../cubit/onboarding_cubit.dart';
+import 'onboarding_tracker.dart';
 
 /// Route for the SM screen that matches the request's current stage (spec §2.3).
 String onboardingRouteFor(OnboardingRequest r) =>
     r.needsManager && r.stage != OnboardingStage.siteReview ? Routes.smOnboardingAssign : Routes.smOnboarding;
 
-/// "Step 3 of 8 · assign site inspection" etc.
+/// "Step 3 of 10 · assign site inspection" etc.
 String onboardingCaption(OnboardingRequest r) {
   if (r.rejected) return 'Rejected · ${r.rejectedReason}';
   final what = switch (r.stage) {
@@ -26,7 +27,7 @@ String onboardingCaption(OnboardingRequest r) {
     OnboardingStage.installation => '${r.installEngineerName?.split(' ').first} installing',
     _ => r.stage.label.toLowerCase(),
   };
-  return 'Step ${r.stage.step} of 8 · $what';
+  return 'Step ${(onboardingNowStep(r) + 1).clamp(1, 10)} of 10 · $what';
 }
 
 /// SM Home onboarding card ("New station · Station7") with an 8-segment bar.
@@ -59,11 +60,11 @@ class OnboardingHomeCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'New station · ${r.stationName}',
+                      'New station · ${onboardingStationLabel(r.stationName)}',
                       style: SvcText.s(15, color: t.text, weight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
-                    OnboardingSegments(step: r.stage.step),
+                    OnboardingSegments(step: (onboardingNowStep(r) + 1).clamp(1, 10)),
                     const SizedBox(height: 6),
                     Text(onboardingCaption(r), style: SvcText.s(12, color: t.mute)),
                   ],
@@ -114,9 +115,9 @@ class OnboardingListCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(r.title, style: SvcText.strong(15, t.text)),
+                        Text('${onboardingStationLabel(r.stationName)} · ${r.area}', style: SvcText.strong(15, t.text)),
                         Text(
-                          '${r.stage.label} · step ${r.stage.step} of 8',
+                          '${r.stage.label} · step ${(onboardingNowStep(r) + 1).clamp(1, 10)} of 10',
                           style: SvcText.s(12, color: t.mute),
                         ),
                       ],
@@ -135,7 +136,7 @@ class OnboardingListCard extends StatelessWidget {
 
 /// N-segment onboarding progress: done `t.hRing`, current `t.accText`, rest `t.surf2`.
 class OnboardingSegments extends StatelessWidget {
-  const OnboardingSegments({super.key, required this.step, this.total = 8});
+  const OnboardingSegments({super.key, required this.step, this.total = 10});
   final int step;
   final int total;
 

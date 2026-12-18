@@ -6,23 +6,29 @@ import '../cubit/job_detail_cubit.dart';
 
 /// 5-step progress: Accept → Travel → Arrive → Repair → Resolve.
 class SeProgress extends StatelessWidget {
-  const SeProgress({super.key, required this.step});
+  const SeProgress({super.key, required this.step, this.labels = seSteps, this.centered = false});
 
   /// Current step index (0–4); 5 = all done.
   final int step;
+
+  /// Step captions (Home uses Accept / Travel / Open bay / Repair / Resolve).
+  final List<String> labels;
+
+  /// Centre the captions under their bars (Home card).
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
     return Semantics(
-      label: step >= seSteps.length ? 'All steps done' : 'Step ${step + 1} of 5, ${seSteps[step]}',
+      label: step >= labels.length ? 'All steps done' : 'Step ${step + 1} of 5, ${labels[step]}',
       child: Row(
         children: [
-          for (final (i, label) in seSteps.indexed) ...[
-            if (i > 0) const SizedBox(width: 6),
+          for (final (i, label) in labels.indexed) ...[
+            if (i > 0) SizedBox(width: centered ? 4 : 6),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
                 children: [
                   Container(
                     height: 6,

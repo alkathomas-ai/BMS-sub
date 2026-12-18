@@ -3,10 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Inspection verdicts (spec §7.2).
 enum Verdict {
-  ok('OK'),
-  maintenance('Needs maintenance'),
-  damaged('Damaged'),
-  unsafe('Unsafe')
+  ok('Back in service'),
+  maintenance('Send to workshop'),
+  damaged('Scrap pack')
   ;
 
   const Verdict(this.label);
@@ -26,10 +25,10 @@ class PackMetric extends Equatable {
 
 class InspectState extends Equatable {
   const InspectState({
-    this.packId = 'PK-127',
+    this.packId = 'PK-1987',
     this.make = 'Exicom',
     this.where = 'Station1 · C1 · Bay 4',
-    this.soh = 89,
+    this.soh = 71,
     this.metrics = defaultMetrics,
     this.fault = 'BMS_E12',
     this.faultTitle = 'Cell over-temperature',
@@ -40,7 +39,7 @@ class InspectState extends Equatable {
 
   static const defaultMetrics = [
     PackMetric('SOC', '72%'),
-    PackMetric('SOH', '89%'),
+    PackMetric('SOH', '71%'),
     PackMetric('Voltage', '51.8 V'),
     PackMetric('Current', '0.0 A'),
     PackMetric('Max cell', '61 °C', bad: true),
@@ -48,6 +47,9 @@ class InspectState extends Equatable {
     PackMetric('Insulation', '>500 MΩ'),
     PackMetric('Cycles', '812'),
   ];
+
+  /// Per-cell temperatures in °C (16 cells; cell 7 is the hot one).
+  static const cellTemps = [33, 34, 36, 35, 38, 44, 61, 41, 34, 37, 39, 36, 32, 33, 35, 34];
 
   final String packId;
   final String make;
@@ -86,6 +88,6 @@ class InspectCubit extends Cubit<InspectState> {
   InspectCubit() : super(const InspectState());
 
   void setVerdict(Verdict v) => emit(state.copyWith(verdict: v));
-  void addPhoto() => emit(state.copyWith(photos: (state.photos + 1).clamp(0, 3)));
+  void addPhoto() => emit(state.copyWith(photos: (state.photos + 1).clamp(0, 2)));
   void record() => emit(state.copyWith(recorded: true));
 }

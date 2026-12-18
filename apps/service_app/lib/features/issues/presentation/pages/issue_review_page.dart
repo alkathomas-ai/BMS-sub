@@ -18,6 +18,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../work_orders/presentation/widgets/wo_sheets.dart';
 import '../cubit/issue_review_cubit.dart';
 import '../widgets/issue_cards.dart';
+import '../widgets/issue_escalate_sheet.dart';
 
 /// SM 11 Issue review.
 class IssueReviewPage extends StatelessWidget {
@@ -60,7 +61,8 @@ class _IssueView extends StatelessWidget {
             icon: BmsIcons.cycle,
             tone: BmsTone.warn,
             title: 'Issue returned to $reporter',
-            body: 'She’s been told why and can report it again if the fault comes back.',
+            body:
+                'She’s been told why. ${issue.asset.kind == AssetKind.bay ? 'Bay ${issue.asset.bayNumber}' : issue.asset.shortLabel} stays locked until she reports it again.',
             actions: [
               BmsButton(
                 label: 'Back to notifications',
@@ -132,7 +134,7 @@ class _Conversation extends StatelessWidget {
         children: [
           if (state.messages.isEmpty)
             Text(
-              'Need more detail before creating the work order? Ask $reporter.',
+              'Need more detail before assigning an engineer? Ask $reporter.',
               style: SvcText.s(13, color: t.mute),
             ),
           for (final (i, m) in state.messages.indexed) ...[
@@ -216,19 +218,34 @@ class _BottomBar extends StatelessWidget {
       children: [
         Expanded(
           flex: 10,
-          child: BmsButton.secondary(
-            label: 'Return to $reporter',
-            height: 54,
-            radius: 16,
+          child: SvcColumnButton(
+            label: 'Send back',
+            icon: BmsIcons.cycle,
             onPressed: state.busy ? null : () => _return(context),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Expanded(
-          flex: 14,
+          flex: 10,
+          child: SvcColumnButton(
+            label: 'Escalate',
+            icon: issueArrowUpIcon,
+            color: context.bms.bad,
+            onPressed: state.busy
+                ? null
+                : () => showIssueEscalateSheet(
+                    context,
+                    issue,
+                    onWorkOrders: () => context.go(Routes.smWorkOrders),
+                  ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          flex: 15,
           child: BmsButton(
-            label: 'Create work order',
-            icon: BmsIcons.wo,
+            label: 'Assign engineer',
+            icon: BmsIcons.user,
             height: 54,
             radius: 16,
             loading: state.busy,

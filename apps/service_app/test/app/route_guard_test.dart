@@ -28,9 +28,9 @@ void main() {
 
     test('sign-in and root land on the role home', () {
       expect(serviceRedirect(vikram, Routes.signIn), Routes.smHome);
-      expect(serviceRedirect(riya, Routes.signIn), Routes.seJobs);
+      expect(serviceRedirect(riya, Routes.signIn), Routes.seHome);
       expect(serviceRedirect(vikram, '/'), Routes.smHome);
-      expect(serviceRedirect(riya, '/'), Routes.seJobs);
+      expect(serviceRedirect(riya, '/'), Routes.seHome);
     });
 
     test('Service Manager routes are SM-only', () {
@@ -43,25 +43,31 @@ void main() {
         Routes.smOnboarding,
       ]) {
         expect(serviceRedirect(vikram, loc), isNull, reason: loc);
-        expect(serviceRedirect(riya, loc), Routes.seJobs, reason: loc);
+        expect(serviceRedirect(riya, loc), Routes.seHome, reason: loc);
       }
     });
 
     test('Service Engineer routes are SE-only', () {
-      for (final loc in [Routes.seJobs, Routes.seHistory, Routes.seJob('WO-1042'), Routes.seRepair('WO-1042')]) {
+      for (final loc in [
+        Routes.seHome,
+        Routes.seJobs,
+        Routes.seHistory,
+        Routes.seJob('WO-1042'),
+        Routes.seRepair('WO-1042'),
+      ]) {
         expect(serviceRedirect(riya, loc), isNull, reason: loc);
         expect(serviceRedirect(vikram, loc), Routes.smHome, reason: loc);
       }
     });
 
     test('van stock is reachable only behind SHOW_VAN_STOCK', () {
-      expect(serviceRedirect(riya, Routes.seVanStock, showVanStock: false), Routes.seJobs);
+      expect(serviceRedirect(riya, Routes.seVanStock, showVanStock: false), Routes.seHome);
       expect(serviceRedirect(riya, Routes.seVanStock, showVanStock: true), isNull);
     });
 
     test('homeFor picks the role landing page', () {
       expect(homeFor(UserRole.serviceManager), Routes.smHome);
-      expect(homeFor(UserRole.serviceEngineer), Routes.seJobs);
+      expect(homeFor(UserRole.serviceEngineer), Routes.seHome);
     });
   });
 }

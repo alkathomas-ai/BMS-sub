@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bms_core/bms_core.dart';
 import 'package:bms_models/bms_models.dart';
 import 'package:bms_shared/bms_shared.dart';
@@ -12,11 +14,11 @@ import '../../../../app/di.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/format.dart';
 import '../../../../core/svc_icons.dart';
-import '../../../../core/tone.dart';
 import '../../../../core/ui_feedback.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../cubit/work_order_detail_cubit.dart';
 import '../widgets/engineer_option.dart';
+import '../widgets/wo_detail_widgets.dart';
 import '../widgets/wo_sheets.dart';
 import '../widgets/wo_timeline.dart';
 
@@ -62,34 +64,20 @@ class _DetailView extends StatelessWidget {
         final now = di<Clock>().now();
         final hold = wo.status == WorkOrderStatus.onHold;
         final assignee = s.engineers.where((e) => e.id == wo.assigneeId).firstOrNull;
+        final first = SvcFormat.first(wo.assigneeName);
         return SvcScreen(
+          gap: 12,
           bottomBar: _BottomBar(state: s),
           children: [
             if (wo.status == WorkOrderStatus.escalated) _EscalatedBanner(workOrder: wo, now: now),
-            SvcHeaderRow(
-              onBack: () => context.canPop() ? context.pop() : context.go(Routes.smWorkOrders),
-              title: Text(
-                wo.id,
-                style: SvcText.s(14, color: t.mute, weight: FontWeight.w600),
-              ),
-              trailing: [
-                WoStatusChip(status: wo.status, header: true),
-                PriorityChip(priority: wo.priority),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(header: true, child: Text(wo.title, style: SvcText.h1(26, t.text))),
-                const SizedBox(height: 12),
-                WoProgress8(
-                  step: WorkOrderWorkflow.smStep(wo.status),
-                  label: smStepLabel(wo.status),
-                  hold: hold,
-                ),
-              ],
+            _Header(workOrder: wo, state: s),
+            WoProgress8(
+              step: WorkOrderWorkflow.smStep(wo.status),
+              label: smStepLabel(wo.status),
+              hold: hold,
             ),
             SvcGrid(
+              gap: 10,
               children: [
                 SvcFactTile(label: 'Asset', value: wo.asset.label),
                 SvcFactTile(
@@ -102,22 +90,52 @@ class _DetailView extends StatelessWidget {
                 SvcFactTile(label: 'Raised by', value: _raisedBy(wo)),
                 SvcFactTile(
                   label: 'Engineer',
-                  value: wo.assigneeName ?? 'Not assigned',
+                  value: wo.assigneeName == null ? 'Not assigned' : '${wo.assigneeName} · ${_engineerState(wo)}',
                   valueColor: wo.assigneeName == null ? t.mute : null,
                 ),
               ],
             ),
-            if (wo.description != null) _Notes(text: wo.description!),
             if (hold) _HoldBlock(workOrder: wo, now: now),
             if (!hold && wo.assigneeName != null && wo.status.isOpen)
-              _AssignedCard(workOrder: wo, engineer: assignee, now: now),
+              _EngineerCard(workOrder: wo, engineer: assignee, now: now),
+            if (wo.status.isOpen) WoNextStepStrip(text: _nextStep(wo, first)),
+            if (wo.description != null) _Notes(text: wo.description!),
             if (wo.status == WorkOrderStatus.unassigned) _AssignPicker(state: s, onSelect: c.select),
-            const SvcSection(label: 'Timeline'),
             WoTimeline(workOrder: wo, now: now),
+            if ((wo.resolution?.photoCount ?? 0) > 0)
+              WoPhotosCard(
+                title: '${first.isEmpty ? 'Engineer' : first}’s photos',
+                meta: '${wo.resolution!.photoCount}',
+                labels: [
+                  for (var i = 0; i < math.min(3, wo.resolution!.photoCount); i++) ['Before', 'After', 'Result'][i],
+                ],
+              ),
           ],
         );
       },
     );
+  }
+
+  static String _engineerState(WorkOrder wo) => switch (wo.status) {
+    WorkOrderStatus.assigned => 'notified',
+    WorkOrderStatus.accepted => 'accepted',
+    WorkOrderStatus.enRoute => 'en route',
+    WorkOrderStatus.onSite || WorkOrderStatus.repairing => 'on site',
+    WorkOrderStatus.resolved => 'done',
+    _ => wo.status.label.toLowerCase(),
+  };
+
+  static String _nextStep(WorkOrder wo, String first) {
+    final who = first.isEmpty ? 'the engineer' : first;
+    return switch (wo.status) {
+      WorkOrderStatus.unassigned => 'pick an engineer below, then assign the job.',
+      WorkOrderStatus.assigned => 'nothing yet. $who needs to accept the job.',
+      WorkOrderStatus.onHold => 'order the part, reassign or escalate.',
+      WorkOrderStatus.resolved => 'check $who’s photos and readings, then close ${wo.id}.',
+      WorkOrderStatus.escalated => 'Super Admin is deciding. Nothing to do right now.',
+      WorkOrderStatus.reopened => 'reassign the job or wait for $who to restart it.',
+      _ => 'verify the fix when $who marks it done. Nothing to do right now.',
+    };
   }
 
   static String _raisedBy(WorkOrder wo) {
@@ -296,79 +314,119 @@ class _Meta extends StatelessWidget {
   }
 }
 
-class _AssignedCard extends StatelessWidget {
-  const _AssignedCard({required this.workOrder, required this.engineer, required this.now});
+class _Header extends StatelessWidget {
+  const _Header({required this.workOrder, required this.state});
+  final WorkOrder workOrder;
+  final WorkOrderDetailState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    final wo = workOrder;
+    final canPriority = state.can(WorkOrderAction.changePriority) && !state.busy;
+    final chip = PriorityChip(priority: wo.priority);
+    return SvcHeaderRow(
+      onBack: () => context.canPop() ? context.pop() : context.go(Routes.smWorkOrders),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${wo.id} · ${wo.asset.label}',
+            style: SvcText.s(12, color: t.mute, weight: FontWeight.w700),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          Semantics(
+            header: true,
+            child: Text(
+              wo.title,
+              style: SvcText.h1(20, t.text).copyWith(fontWeight: FontWeight.w800),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+      trailing: [
+        if (canPriority)
+          Semantics(
+            button: true,
+            label: 'Change priority',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () async {
+                final c = context.read<WorkOrderDetailCubit>();
+                final p = await showPrioritySheet(context, wo.priority);
+                if (p != null && p != wo.priority) await c.changePriority(p);
+              },
+              child: chip,
+            ),
+          )
+        else
+          chip,
+      ],
+    );
+  }
+}
+
+class _EngineerCard extends StatelessWidget {
+  const _EngineerCard({required this.workOrder, required this.engineer, required this.now});
   final WorkOrder workOrder;
   final Engineer? engineer;
   final DateTime now;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.bms;
     final wo = workOrder;
+    final name = wo.assigneeName!;
+    final first = SvcFormat.first(name);
+    final done = wo.checklistDone.length.clamp(0, 5);
     final assignedAt = wo.events.where((e) => e.title.contains('ssigned to')).lastOrNull?.at;
+    final started = wo.events.where((e) => e.title == 'Repair started' || e.title == 'Arrived on site').lastOrNull?.at;
     final km = engineer?.distanceKm;
-    final (chip, tone) = switch (wo.status) {
-      WorkOrderStatus.assigned => ('Waiting to accept', BmsTone.info),
-      _ => (wo.status.label, statusTone(wo.status)),
+    final (tag, title, sub, progress) = switch (wo.status) {
+      WorkOrderStatus.assigned => (
+        'WAITING TO ACCEPT',
+        '$first has the job',
+        [
+          if (km != null) '${BmsFormat.km(km)} from ${wo.asset.stationName}',
+          if (assignedAt != null) 'notified ${BmsFormat.hm(assignedAt)}',
+        ].join(' · '),
+        0.08,
+      ),
+      WorkOrderStatus.accepted => ('ACCEPTED', '$first accepted the job', 'Heading out soon', 0.15),
+      WorkOrderStatus.enRoute => (
+        'EN ROUTE',
+        '$first is on the way',
+        wo.etaMinutes == null ? wo.asset.stationName : 'ETA ${wo.etaMinutes} min · ${wo.asset.stationName}',
+        0.3,
+      ),
+      WorkOrderStatus.resolved => (
+        'BACK WITH YOU',
+        '$first marked it fixed',
+        [
+          '5 of 5 repair steps',
+          if (wo.resolution != null) '${wo.resolution!.minutes} min on site',
+        ].join(' · '),
+        1.0,
+      ),
+      WorkOrderStatus.onSite || WorkOrderStatus.repairing => (
+        'NOW WITH THE ENGINEER',
+        '$first is repairing on site',
+        [
+          '$done of 5 repair steps',
+          if (started != null) 'started ${BmsFormat.hm(started)}',
+        ].join(' · '),
+        (done / 5).clamp(0.1, 1.0),
+      ),
+      _ => (wo.status.label.toUpperCase(), '$first · ${wo.status.label}', wo.asset.stationName, 0.1),
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SvcSection(label: 'Assigned engineer'),
-        const SizedBox(height: 10),
-        BmsCard(
-          radius: 20,
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  SvcAvatar(initials: SvcFormat.initials(wo.assigneeName!), size: 44, highlighted: true),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(wo.assigneeName!, style: SvcText.strong(16, t.text)),
-                        Text(
-                          [
-                            if (km != null) '${BmsFormat.km(km)} from ${wo.asset.stationName}',
-                            if (assignedAt != null) 'notified ${BmsFormat.hm(assignedAt)}',
-                          ].join(' · '),
-                          style: SvcText.s(12, color: t.mute),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SvcStatusChip(label: chip, tone: tone),
-                ],
-              ),
-              if (engineer != null) ...[
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SvcSoftButton(
-                        label: 'Call',
-                        icon: BmsIcons.phone,
-                        onPressed: () => callOrMessage(context, engineer!.phone),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: SvcSoftButton(
-                        label: 'Message',
-                        icon: BmsIcons.msg,
-                        onPressed: () => callOrMessage(context, engineer!.phone, message: true),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
+    return WoEngineerStatusCard(
+      initials: SvcFormat.initials(name),
+      tag: tag,
+      title: title,
+      sub: sub,
+      progress: progress,
     );
   }
 }
@@ -412,14 +470,21 @@ class _BottomBar extends StatelessWidget {
 
   Future<void> _escalate(BuildContext context) async {
     final c = context.read<WorkOrderDetailCubit>();
-    final reason = await showReasonSheet(
-      context,
-      title: 'Escalate to Super Admin',
-      subtitle: 'Kiran Das is notified and can take it over.',
-      hint: 'What’s blocking this repair?',
-      confirmLabel: 'Escalate',
-    );
+    final reason = await showWoEscalateSheet(context, state.workOrder!);
     if (reason != null) await c.escalate(reason);
+  }
+
+  Future<void> _message(BuildContext context) {
+    final wo = state.workOrder!;
+    final eng = state.engineers.where((e) => e.id == wo.assigneeId).firstOrNull;
+    return showWoMessageSheet(
+      context,
+      engineerName: wo.assigneeName ?? 'Engineer',
+      subtitle: '${wo.status.label} · ${wo.asset.stationName} · ${wo.id}',
+      onSend: (_) {
+        if (eng != null) callOrMessage(context, eng.phone, message: true);
+      },
+    );
   }
 
   Future<void> _reassign(BuildContext context) async {
@@ -474,12 +539,20 @@ class _BottomBar extends StatelessWidget {
       );
     }
     if (wo.status == WorkOrderStatus.resolved) {
-      return BmsButton(
-        label: 'Verify and close',
-        icon: BmsIcons.shield,
-        height: 54,
-        radius: 16,
-        onPressed: () => context.pushReplacement(Routes.smVerify(wo.id)),
+      final fixedAt =
+          wo.events.where((e) => e.status == WorkOrderStatus.resolved).lastOrNull?.at ?? wo.events.lastOrNull?.at;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          WoFixedBanner(
+            title:
+                '${SvcFormat.first(wo.assigneeName).isEmpty ? 'Engineer' : SvcFormat.first(wo.assigneeName)} marked it fixed'
+                '${fixedAt == null ? '' : ' · ${BmsFormat.hm(fixedAt)}'}',
+            sub: 'Check the evidence, then close ${wo.id}',
+            onVerify: () => context.pushReplacement(Routes.smVerify(wo.id)),
+          ),
+        ],
       );
     }
     if (!wo.status.isOpen) {
@@ -491,6 +564,11 @@ class _BottomBar extends StatelessWidget {
         style: SvcText.s(13, color: t.mute, weight: FontWeight.w600),
       );
     }
+    final message = SvcColumnButton(
+      label: 'Message',
+      icon: 'M4 5h16v11H9l-5 4z',
+      onPressed: wo.assigneeId != null && !busy ? () => _message(context) : null,
+    );
     final reassign = SvcColumnButton(
       label: 'Reassign',
       icon: SvcIcons.swap,
@@ -523,16 +601,10 @@ class _BottomBar extends StatelessWidget {
     }
     return Row(
       children: [
+        Expanded(child: message),
+        const SizedBox(width: 8),
         Expanded(child: reassign),
-        const SizedBox(width: 10),
-        Expanded(
-          child: SvcColumnButton(
-            label: 'Priority',
-            icon: BmsIcons.flag,
-            onPressed: state.can(WorkOrderAction.changePriority) && !busy ? () => _priority(context) : null,
-          ),
-        ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Expanded(child: escalate),
       ],
     );

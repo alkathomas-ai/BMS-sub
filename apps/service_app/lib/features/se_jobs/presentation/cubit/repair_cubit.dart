@@ -50,6 +50,7 @@ class RepairState extends Equatable implements ActionState<RepairState> {
     this.photos = 0,
     this.parts = const {},
     this.stock,
+    this.station,
     this.rootCause,
     this.resolved,
     this.busy = false,
@@ -66,6 +67,9 @@ class RepairState extends Equatable implements ActionState<RepairState> {
   /// Part name → quantity used.
   final Map<String, int> parts;
   final VanStock? stock;
+
+  /// Station of the job (live bay pack readings for the gauge).
+  final Station? station;
   final String? rootCause;
 
   /// Set after "Mark resolved" succeeds (drives the overlay).
@@ -75,6 +79,13 @@ class RepairState extends Equatable implements ActionState<RepairState> {
   @override
   final UiFeedback? feedback;
   final String? error;
+
+  /// The bay being repaired, when it is a bay job.
+  Bay? get bay {
+    final a = workOrder?.asset;
+    if (a == null || a.cabinetId == null || a.bayNumber == null) return null;
+    return station?.bay(a.cabinetId!, a.bayNumber!);
+  }
 
   bool get onHold => workOrder?.status == WorkOrderStatus.onHold;
   bool get doorOpened => workOrder?.doorOpened ?? false;
@@ -118,6 +129,7 @@ class RepairState extends Equatable implements ActionState<RepairState> {
     int? photos,
     Map<String, int>? parts,
     VanStock? stock,
+    Station? station,
     String? rootCause,
     WorkOrder? resolved,
     bool? busy,
@@ -131,6 +143,7 @@ class RepairState extends Equatable implements ActionState<RepairState> {
     photos: photos ?? this.photos,
     parts: parts ?? this.parts,
     stock: stock ?? this.stock,
+    station: station ?? this.station,
     rootCause: rootCause ?? this.rootCause,
     resolved: resolved ?? this.resolved,
     busy: busy ?? this.busy,
@@ -147,6 +160,7 @@ class RepairState extends Equatable implements ActionState<RepairState> {
     photos,
     parts,
     stock,
+    station,
     rootCause,
     resolved,
     busy,
@@ -158,13 +172,14 @@ class RepairState extends Equatable implements ActionState<RepairState> {
 /// SE 03 Repairing: open the bay door, checklist, photos, parts, root cause,
 /// can’t-fix (on hold) and mark resolved.
 class RepairCubit extends Cubit<RepairState> with StreamSubscriptions, ActionRunner<RepairState> {
-  RepairCubit(this.id, this._repo, this._van) : super(const RepairState()) {
+  RepairCubit(this.id, this._repo, this._van, [this._stations]) : super(const RepairState()) {
     _subscribe();
   }
 
   final String id;
   final WorkOrderRepository _repo;
   final VanStockRepository _van;
+  final StationRepository? _stations;
 
   void _subscribe() {
     listenTo<WorkOrder?>(
@@ -189,6 +204,14 @@ class RepairCubit extends Cubit<RepairState> with StreamSubscriptions, ActionRun
       onError: (e) => emit(state.copyWith(status: LoadStatus.error, error: errorMessage(e))),
     );
     listenTo<VanStock>(_van.watch(), (v) => emit(state.copyWith(stock: v)));
+    final stations = _stations;
+    if (stations != null) {
+      listenTo<List<Station>>(stations.watchStations(), (list) {
+        final sid = state.workOrder?.asset.stationId;
+        final st = list.where((s) => s.id == sid).firstOrNull;
+        if (st != null) emit(state.copyWith(station: st));
+      });
+    }
   }
 
   Future<void> retry() async {

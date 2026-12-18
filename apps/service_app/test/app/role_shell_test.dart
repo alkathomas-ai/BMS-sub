@@ -50,33 +50,35 @@ void main() {
     matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label),
   );
 
-  testWidgets('a Service Manager gets the SM shell (Home / Work orders / Team / Account)', (tester) async {
+  testWidgets('a Service Manager gets the SM shell (Home / Orders / Stations / Team / Account)', (tester) async {
     await boot(tester, DemoAccounts.vikram);
     await pumpApp(tester, at: Routes.signIn);
     expect(location(tester), Routes.smHome);
-    for (final l in ['Home', 'Work orders', 'Team', 'Account']) {
+    for (final l in ['Home', 'Orders', 'Stations', 'Team', 'Account']) {
       expect(navLabel(l), findsWidgets, reason: l);
     }
     expect(navLabel('My jobs'), findsNothing);
     await finish(tester);
   });
 
-  testWidgets('a Service Engineer gets the SE shell; Van stock only behind the flag', (tester) async {
+  testWidgets('a Service Engineer gets the SE shell (Home / Works / History / Account); Van only behind the flag', (
+    tester,
+  ) async {
     await boot(tester, DemoAccounts.riya);
     await pumpApp(tester, at: Routes.signIn);
-    expect(location(tester), Routes.seJobs);
-    for (final l in ['My jobs', 'History', 'Account']) {
+    expect(location(tester), Routes.seHome);
+    for (final l in ['Home', 'Works', 'History', 'Account']) {
       expect(navLabel(l), findsWidgets, reason: l);
     }
-    expect(navLabel('Van stock'), findsNothing);
+    expect(navLabel('Van'), findsNothing);
     expect(navLabel('Team'), findsNothing);
     await finish(tester);
   });
 
-  testWidgets('SHOW_VAN_STOCK adds the Van stock tab', (tester) async {
+  testWidgets('SHOW_VAN_STOCK adds the Van tab', (tester) async {
     await boot(tester, DemoAccounts.riya);
     await pumpApp(tester, at: Routes.seJobs, showVanStock: true);
-    expect(navLabel('Van stock'), findsWidgets);
+    expect(navLabel('Van'), findsWidgets);
     await finish(tester);
   });
 
@@ -87,10 +89,10 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('deep link to an SM work order as a Service Engineer redirects to My jobs', (tester) async {
+  testWidgets('deep link to an SM work order as a Service Engineer redirects to SE Home', (tester) async {
     await boot(tester, DemoAccounts.riya);
     await pumpApp(tester, at: Routes.smWorkOrder('WO-1042'));
-    expect(location(tester), Routes.seJobs);
+    expect(location(tester), Routes.seHome);
     await finish(tester);
   });
 

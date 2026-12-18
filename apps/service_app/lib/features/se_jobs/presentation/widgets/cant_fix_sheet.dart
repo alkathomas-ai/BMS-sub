@@ -61,7 +61,8 @@ class _CantFixSheetState extends State<_CantFixSheet> {
     final ready = _reason != null && _finding.text.trim().isNotEmpty;
     return SvcSheetBody(
       title: 'Can’t fix it?',
-      subtitle: 'The job goes back to Vikram as On hold. ${widget.bayLabel} stays locked for riders.',
+      subtitle:
+          'The job goes on hold and the Service Manager decides the next step. ${widget.bayLabel} stays locked for riders.',
       children: [
         SvcGrid(gap: 8, children: [for (var i = 0; i < holdReasons.length; i++) option(i)]),
         SvcTextArea(
@@ -77,7 +78,7 @@ class _CantFixSheetState extends State<_CantFixSheet> {
           const SvcDisabledButton(label: 'Pick a reason')
         else
           BmsButton(
-            label: 'Send to Vikram',
+            label: 'Put on hold · tell Service Manager',
             height: 54,
             radius: 16,
             onPressed: ready ? () => Navigator.pop(context, (_reason!, _finding.text.trim())) : null,

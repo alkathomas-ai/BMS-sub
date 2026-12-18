@@ -181,3 +181,187 @@ class AccountNotifications extends StatelessWidget {
     );
   }
 }
+
+/// v2 compact notifications card: "Notifications · N new · See all" header and
+/// the latest [limit] items with unread dots. [onSeeAll] opens the full list;
+/// [onOpen] receives a tapped notification's deep link (after marking read).
+class AccountNotificationsCard extends StatelessWidget {
+  const AccountNotificationsCard({super.key, required this.onOpen, this.onSeeAll, this.limit = 2});
+  final void Function(String? deepLink) onOpen;
+  final VoidCallback? onSeeAll;
+  final int limit;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return BlocProvider(
+      create: (_) => NotificationsCubit(di<NotificationRepository>()),
+      child: BlocBuilder<NotificationsCubit, NotificationsState>(
+        builder: (context, s) {
+          final c = context.read<NotificationsCubit>();
+          final now = DateTime.now();
+          final items = s.items.take(limit).toList();
+          return BmsCard(
+            radius: 20,
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BmsPressable(
+                  onTap: onSeeAll,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text('Notifications', style: SvcText.strong(14, t.text))),
+                        Text(
+                          '${s.unread} new · See all',
+                          style: SvcText.s(12, color: t.accText, weight: FontWeight.w700),
+                        ),
+                        const SizedBox(width: 4),
+                        BmsIcon(BmsIcons.chevron, size: 14, color: t.accText, strokeWidth: 2.4),
+                      ],
+                    ),
+                  ),
+                ),
+                SvcAsync(
+                  status: s.status,
+                  error: s.error,
+                  onRetry: c.retry,
+                  builder: (_) => items.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Text('You’re all caught up', style: SvcText.s(13, color: t.mute)),
+                        )
+                      : Column(
+                          children: [
+                            for (final n in items)
+                              BmsPressable(
+                                key: ValueKey(n.id),
+                                pressedScale: 0.98,
+                                onTap: () {
+                                  c.markRead(n.id);
+                                  onOpen(n.deepLink);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 9),
+                                  decoration: BoxDecoration(
+                                    border: Border(top: BorderSide(color: t.line)),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      SvcDot(color: n.read ? Colors.transparent : t.accText),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              n.title,
+                                              style: SvcText.s(
+                                                13,
+                                                color: t.text,
+                                                weight: n.read ? FontWeight.w500 : FontWeight.w700,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            Text(
+                                              '${SvcFormat.clockOrDay(n.createdAt, now)} · ${n.body}',
+                                              style: SvcText.s(11, color: t.mute),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// v2 settings card: Appearance row (shows the current mode, opens the
+/// appearance sheet) and a Help row.
+class AccountSettingsCard extends StatelessWidget {
+  const AccountSettingsCard({super.key, this.onHelp});
+  final VoidCallback? onHelp;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    Widget row(String icon, String label, {String? value, required VoidCallback? onTap, bool last = false}) =>
+        BmsPressable(
+          onTap: onTap,
+          pressedScale: 0.99,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            height: 54,
+            decoration: BoxDecoration(
+              border: last ? null : Border(bottom: BorderSide(color: t.line)),
+            ),
+            child: Row(
+              children: [
+                BmsIcon(icon, size: 20, color: t.text, strokeWidth: 1.9),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: SvcText.s(15, color: t.text, weight: FontWeight.w600),
+                  ),
+                ),
+                if (value != null) ...[
+                  Text(value, style: SvcText.s(12, color: t.mute)),
+                  const SizedBox(width: 6),
+                ],
+                BmsIcon(BmsIcons.chevron, size: 16, color: t.mute, strokeWidth: 2.2),
+              ],
+            ),
+          ),
+        );
+    return BmsCard(
+      radius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Column(
+        children: [
+          BlocBuilder<AppearanceCubit, ThemeMode>(
+            bloc: di<AppearanceCubit>(),
+            builder: (context, mode) => Semantics(
+              button: true,
+              label: 'Appearance, ${bmsAppearanceLabel(mode)}',
+              excludeSemantics: true,
+              child: row(
+                'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',
+                'Appearance',
+                value: bmsAppearanceLabel(mode),
+                onTap: () => showAppearance(context),
+              ),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'Help',
+            excludeSemantics: true,
+            child: row(
+              'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01',
+              'Help',
+              onTap: onHelp,
+              last: true,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

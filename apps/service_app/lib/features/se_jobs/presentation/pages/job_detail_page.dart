@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/format.dart';
 import '../../../../core/svc_icons.dart';
 import '../../../../core/tone.dart';
 import '../../../../core/ui_feedback.dart';
@@ -31,7 +32,7 @@ class JobDetailPage extends StatelessWidget {
 }
 
 /// Station host contacts (not modelled by the backend yet).
-const _siteContacts = {'station1': ('Rahul (station host)', '98470 55120')};
+const _siteContacts = {'station1': ('Station Manager 1', '98470 55120')};
 
 class _JobView extends StatelessWidget {
   const _JobView();
@@ -82,7 +83,7 @@ class _JobView extends StatelessWidget {
             ),
             if (wo.status == WorkOrderStatus.reopened && wo.reopenReason != null)
               SvcStatusStrip(
-                title: 'Reopened by Vikram',
+                title: 'Reopened by Service Manager',
                 subtitle: '“${wo.reopenReason}”',
                 icon: BmsIcons.cycle,
                 tone: BmsTone.warn,
@@ -92,7 +93,7 @@ class _JobView extends StatelessWidget {
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
-                  const _JobMap(),
+                  _JobMap(km: km, eta: eta, initials: SvcFormat.initials(wo.assigneeName ?? 'E1')),
                   Padding(
                     padding: const EdgeInsets.all(14),
                     child: Row(
@@ -160,7 +161,7 @@ class _JobView extends StatelessWidget {
                   ),
                   SvcKvRow(
                     label: 'Reported',
-                    value: '${wo.events.firstOrNull?.actorName ?? 'Vikram'} · ${BmsFormat.hm(wo.createdAt)}',
+                    value: '${wo.events.firstOrNull?.actorName ?? 'Service Manager'} · ${BmsFormat.hm(wo.createdAt)}',
                   ),
                   if (wo.description != null) SvcKvRow(label: 'Note', value: '“${wo.description}”'),
                   if (contact != null)
@@ -208,8 +209,8 @@ class _JobView extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Bay ${wo.asset.bayNumber} is locked out. Riders can’t use it until your manager closes this '
-                        'work order.',
+                        'Bay ${wo.asset.bayNumber} is locked out. Riders can’t use it until the Service Manager closes '
+                        'this work order.',
                         style: SvcText.s(13, color: t.text, height: 1.4),
                       ),
                     ),
@@ -224,42 +225,67 @@ class _JobView extends StatelessWidget {
 }
 
 class _JobMap extends StatelessWidget {
-  const _JobMap();
+  const _JobMap({required this.km, required this.eta, required this.initials});
+  final double km;
+  final int eta;
+  final String initials;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
     return SvcMap(
       radius: 0,
+      height: 160,
+      canvas: const Size(350, 160),
       roads: const [
         MapLine([Offset(-10, 110), Offset(120, 70), Offset(360, 90)], 10),
         MapLine([Offset(90, -10), Offset(130, 160)], 8),
         MapLine([Offset(220, -10), Offset(250, 160)], 6),
         MapLine([Offset(-10, 30), Offset(360, 40)], 5),
       ],
-      route: const [Offset(60, 125), Offset(116, 78), Offset(240, 86), Offset(262, 60)],
+      route: const [Offset(70, 128), Offset(150, 90), Offset(200, 80), Offset(262, 58)],
       children: [
         MapPin(
-          at: const Offset(60, 125),
-          size: const Size(20, 20),
+          at: const Offset(70, 128),
+          size: const Size(24, 24),
           child: Container(
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: t.info,
               shape: BoxShape.circle,
               border: Border.all(color: t.surf, width: 3),
             ),
+            child: Text(initials, style: SvcText.strong(8, t.isDark ? t.onAcc : const Color(0xFFFFFFFF))),
           ),
         ),
         MapPin(
-          at: const Offset(262, 60),
-          size: const Size(24, 24),
+          at: const Offset(262, 58),
+          size: const Size(30, 30),
           child: Container(
-            decoration: BoxDecoration(
-              color: t.acc,
-              shape: BoxShape.circle,
-              border: Border.all(color: t.onAcc, width: 2),
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(color: t.surf, shape: BoxShape.circle),
+            child: Container(
+              decoration: BoxDecoration(color: t.bad, shape: BoxShape.circle),
+              child: const Center(
+                child: BmsIcon(BmsIcons.bolt, size: 13, color: Color(0xFFFFFFFF), strokeWidth: 2.2),
+              ),
             ),
-            child: Center(child: BmsIcon(BmsIcons.bolt, size: 12, color: t.onAcc, strokeWidth: 2.4)),
+          ),
+        ),
+        MapPin(
+          at: const Offset(176, 108),
+          size: const Size(110, 26),
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: t.surf,
+              borderRadius: BorderRadius.circular(9),
+              boxShadow: const [BoxShadow(color: Color(0x29000000), blurRadius: 12, offset: Offset(0, 4))],
+            ),
+            child: Text(
+              '$eta min · ${BmsFormat.km(km)}',
+              style: SvcText.s(12, color: t.text, weight: FontWeight.w800),
+            ),
           ),
         ),
       ],
@@ -313,9 +339,9 @@ class _BottomBar extends StatelessWidget {
     final c = context.read<JobDetailCubit>();
     if (state.readOnly) {
       final text = switch (wo.status) {
-        WorkOrderStatus.resolved => 'Sent to Vikram to verify · read-only now',
-        WorkOrderStatus.closed => 'Closed by Vikram · waiting for the station to confirm',
-        WorkOrderStatus.unassigned => 'Declined · back with Vikram',
+        WorkOrderStatus.resolved => 'Sent to Service Manager to verify · read-only now',
+        WorkOrderStatus.closed => 'Closed by Service Manager · waiting for the station to confirm',
+        WorkOrderStatus.unassigned => 'Declined · back with Service Manager',
         _ => 'Closed · bay back in service',
       };
       return Text(
@@ -326,7 +352,7 @@ class _BottomBar extends StatelessWidget {
     }
     if (wo.status == WorkOrderStatus.escalated) {
       return Text(
-        'Escalated to Kiran Das · wait for Vikram',
+        'Escalated to Kiran Das · wait for Service Manager',
         textAlign: TextAlign.center,
         style: SvcText.s(13, color: t.mute, weight: FontWeight.w600),
       );

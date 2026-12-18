@@ -11,10 +11,12 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/format.dart';
+import '../../../../core/svc_icons.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../se_home/presentation/se_icons.dart';
 import '../cubit/history_cubit.dart';
 
-/// SE 05 History (tab).
+/// SE History (tab) · "My week".
 class HistoryPage extends StatelessWidget {
   const HistoryPage({super.key});
 
@@ -29,11 +31,13 @@ class HistoryPage extends StatelessWidget {
 (String, BmsTone) historyChip(WorkOrder w) {
   if (w.kind == WorkOrderKind.maintenance) return ('Preventive', BmsTone.info);
   return switch (w.status) {
-    WorkOrderStatus.resolved => ('Awaiting verify', BmsTone.ok),
+    WorkOrderStatus.resolved => ('Service Manager checking', BmsTone.mute),
     WorkOrderStatus.reopened => ('Reopened', BmsTone.warn),
-    _ => ('Closed', BmsTone.mute),
+    _ => ('Verified by Service Manager', BmsTone.ok),
   };
 }
+
+const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 class _HistoryView extends StatelessWidget {
   const _HistoryView();
@@ -41,64 +45,131 @@ class _HistoryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
+    final name = di<AuthCubit>().state.user?.name ?? 'Engineer';
     return BlocBuilder<HistoryCubit, HistoryState>(
       builder: (context, s) {
         final c = context.read<HistoryCubit>();
         final now = di<Clock>().now();
         final avg = s.avgMinutes;
-        final bars = s.perDay(now);
+        const dayCount = 6;
+        final bars = s.perDay(now, days: dayCount);
+        final peak = bars.fold<int>(3, (m, n) => n > m ? n : m);
+        final stats = [
+          ('${s.fixed}', 'jobs fixed'),
+          (avg == 0 ? '—' : (avg >= 60 ? '${avg ~/ 60} h ${avg % 60}' : '$avg m'), 'avg fix time'),
+          (s.fixed == 0 ? '—' : '${s.firstTimePercent}%', 'fixed first time'),
+        ];
         return SvcScreen(
           tab: true,
+          gap: 14,
           children: [
-            const SvcLargeTitle(overline: 'Last 30 days', title: 'History'),
-            BmsHeroCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _Stat(value: '${s.completed}', label: 'Completed', color: t.hAcc),
-                      ),
-                      Expanded(
-                        child: _Stat(
-                          value: avg == 0 ? '—' : (avg >= 60 ? '${avg ~/ 60} h ${avg % 60}' : '$avg m'),
-                          label: 'Avg repair',
-                        ),
-                      ),
-                      Expanded(
-                        child: _Stat(value: '${s.reopened}', label: 'Reopened'),
-                      ),
-                    ],
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'SERVICE ENGINEER · ${name.toUpperCase()}',
+                  style: SvcText.s(12, color: t.accText, weight: FontWeight.w700),
+                ),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'My week',
+                    style: SvcText.s(22, color: t.text, weight: FontWeight.w800),
                   ),
-                  const SizedBox(height: 16),
-                  Semantics(
-                    label: 'Jobs resolved per day, last ${bars.length} days',
-                    child: SizedBox(
-                      height: 56,
+                ),
+              ],
+            ),
+            Semantics(
+              label: 'Jobs fixed per day, last $dayCount days',
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: t.surf,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: t.line),
+                ),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: 120,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           for (final (i, n) in bars.indexed) ...[
-                            if (i > 0) const SizedBox(width: 5),
+                            if (i > 0) const SizedBox(width: 10),
                             Expanded(
-                              child: Container(
-                                height: (8 + n * 15).clamp(8, 56).toDouble(),
-                                decoration: BoxDecoration(
-                                  color: i == bars.length - 1 ? t.hRing : t.hBar,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text('$n', style: SvcText.strong(13, t.text)),
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    height: (n / peak * 88).clamp(6, 88).toDouble(),
+                                    decoration: BoxDecoration(
+                                      color: i == bars.length - 1 ? t.acc : t.surf2,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ],
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        for (var i = 0; i < dayCount; i++) ...[
+                          if (i > 0) const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _weekdays[now.subtract(Duration(days: dayCount - 1 - i)).weekday - 1],
+                              textAlign: TextAlign.center,
+                              style: SvcText.strong(11, t.mute),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SvcSection(label: 'Past jobs'),
+            Row(
+              children: [
+                for (final (i, st) in stats.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: t.surf,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: t.line),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            st.$1,
+                            style: SvcText.s(22, color: t.text, weight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            st.$2,
+                            style: SvcText.s(12, color: t.mute),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            Semantics(header: true, child: Text('Finished jobs', style: SvcText.strong(16, t.text))),
             SvcAsync(
               status: s.status,
               error: s.error,
@@ -107,25 +178,18 @@ class _HistoryView extends StatelessWidget {
                 final past = s.past;
                 if (past.isEmpty) {
                   return const BmsEmptyState(
-                    title: 'No past jobs yet',
-                    message: 'Jobs you resolve show up here.',
+                    title: 'No finished jobs yet',
+                    message: 'Jobs you fix show up here.',
                     icon: BmsIcons.history,
                   );
                 }
-                return BmsCard(
-                  radius: 20,
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    children: [
-                      for (final (i, w) in past.indexed)
-                        _PastRow(
-                          job: w,
-                          now: now,
-                          last: i == past.length - 1,
-                          onTap: () => context.push(Routes.seJob(w.id)),
-                        ),
+                return Column(
+                  children: [
+                    for (final (i, w) in past.indexed) ...[
+                      if (i > 0) const SizedBox(height: 8),
+                      _PastRow(job: w, now: now, onTap: () => context.push(Routes.seJob(w.id))),
                     ],
-                  ),
+                  ],
                 );
               },
             ),
@@ -136,75 +200,57 @@ class _HistoryView extends StatelessWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label, this.color});
-  final String value;
-  final String label;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(value, style: SvcText.h1(26, color ?? t.hText)),
-        Text(label, style: SvcText.s(12, color: t.hMute)),
-      ],
-    );
-  }
-}
-
 class _PastRow extends StatelessWidget {
-  const _PastRow({required this.job, required this.now, required this.last, required this.onTap});
+  const _PastRow({required this.job, required this.now, required this.onTap});
   final WorkOrder job;
   final DateTime now;
-  final bool last;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
     final (label, tone) = historyChip(job);
-    final mins = job.resolution?.minutes;
-    return BmsPressable(
-      pressedScale: 0.98,
+    final at = HistoryState.finishedAt(job);
+    final (chipBg, chipFg) = t.tone(tone);
+    return BmsCard(
+      radius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          border: last ? null : Border(bottom: BorderSide(color: t.line)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(job.title, style: SvcText.strong(15, t.text), overflow: TextOverflow.ellipsis),
-                  Text(
-                    '${job.id} · ${job.asset.stationName} · ${SvcFormat.day(HistoryState.finishedAt(job), now)}',
-                    style: SvcText.s(12, color: t.mute),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+      semanticLabel: '${job.id}, ${job.title}, $label',
+      child: Row(
+        children: [
+          BmsIconTile(
+            icon: SvcIcons.fault(job.title),
+            size: 40,
+            radius: 13,
+            iconSize: 19,
+            background: seSoft(t),
+            foreground: t.text,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SvcStatusChip(label: label, tone: tone),
-                if (mins != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    SvcFormat.hm(Duration(minutes: mins)),
-                    style: SvcText.s(12, color: t.mute),
-                  ),
-                ],
+                Text(job.title, style: SvcText.strong(14, t.text), overflow: TextOverflow.ellipsis),
+                Text(
+                  '${job.asset.label} · ${SvcFormat.day(at, now)} ${BmsFormat.hm(at)}',
+                  style: SvcText.s(12, color: t.mute),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 108),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(color: chipBg, borderRadius: BorderRadius.circular(9)),
+              child: Text(label, style: SvcText.strong(11, chipFg), maxLines: 2, overflow: TextOverflow.ellipsis),
+            ),
+          ),
+        ],
       ),
     );
   }

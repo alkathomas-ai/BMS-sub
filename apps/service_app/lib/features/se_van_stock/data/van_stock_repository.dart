@@ -4,18 +4,21 @@ import 'package:bms_core/bms_core.dart';
 import 'package:equatable/equatable.dart';
 
 class VanPart extends Equatable {
-  const VanPart({required this.name, required this.sku, required this.qty});
+  const VanPart({required this.name, required this.sku, required this.qty, this.max = 10});
   final String name;
   final String sku;
   final int qty;
 
+  /// Full-van quantity (the "x / max" fill bar).
+  final int max;
+
   /// "Low · 1 or fewer".
   bool get low => qty <= 1;
 
-  VanPart withQty(int q) => VanPart(name: name, sku: sku, qty: q);
+  VanPart withQty(int q) => VanPart(name: name, sku: sku, qty: q, max: max);
 
   @override
-  List<Object?> get props => [name, sku, qty];
+  List<Object?> get props => [name, sku, qty, max];
 }
 
 class VanStock extends Equatable {
@@ -49,14 +52,14 @@ class InMemoryVanStockRepository implements VanStockRepository {
     van: 'KL-07 BX 3318',
     depot: 'Kaloor depot',
     parts: [
-      VanPart(name: 'Cabinet fan 92 mm', sku: 'FAN-092', qty: 2),
-      VanPart(name: 'Air filter', sku: 'FLT-200', qty: 0),
-      VanPart(name: 'Temp sensor NTC', sku: 'NTC-10K', qty: 4),
-      VanPart(name: 'Door latch assembly', sku: 'LCH-A3', qty: 1),
-      VanPart(name: 'Fuse 10 A', sku: 'FUS-10A', qty: 6),
-      VanPart(name: 'Output relay 40 A', sku: 'RLY-40', qty: 1),
-      VanPart(name: 'DC connector pair', sku: 'CON-DC2', qty: 5),
-      VanPart(name: 'BMS comms cable', sku: 'CBL-CAN', qty: 3),
+      VanPart(name: 'Cabinet fan 92 mm', sku: 'FAN-092', qty: 2, max: 4),
+      VanPart(name: 'Air filter', sku: 'FLT-200', qty: 0, max: 2),
+      VanPart(name: 'Temp sensor NTC', sku: 'NTC-10K', qty: 4, max: 10),
+      VanPart(name: 'Door latch assembly', sku: 'LCH-A3', qty: 1, max: 4),
+      VanPart(name: 'Fuse 10 A', sku: 'FUS-10A', qty: 6, max: 20),
+      VanPart(name: 'Output relay 40 A', sku: 'RLY-40', qty: 1, max: 4),
+      VanPart(name: 'DC connector pair', sku: 'CON-DC2', qty: 5, max: 10),
+      VanPart(name: 'BMS comms cable', sku: 'CBL-CAN', qty: 3, max: 6),
     ],
   );
 

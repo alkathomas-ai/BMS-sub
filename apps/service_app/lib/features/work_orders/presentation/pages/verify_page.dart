@@ -10,11 +10,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/format.dart';
-import '../../../../core/svc_icons.dart';
 import '../../../../core/ui_feedback.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../cubit/verify_cubit.dart';
-import '../widgets/wo_sheets.dart';
+import '../widgets/wo_detail_widgets.dart';
+import '../widgets/wo_timeline.dart';
 
 /// SM 04 Verify and close (VerifyStory behaviour for every work order).
 class VerifyPage extends StatelessWidget {
@@ -34,8 +34,6 @@ String? stationManagerFor(String stationId) => Fixtures.snehaStations.contains(s
 class _VerifyView extends StatelessWidget {
   const _VerifyView();
 
-  static const _icons = [BmsIcons.shield, BmsIcons.temp, BmsIcons.lock, BmsIcons.camera];
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<VerifyCubit, VerifyState>(
@@ -51,23 +49,37 @@ class _VerifyView extends StatelessWidget {
         final r = wo.resolution;
         final resolvedAt = wo.events.where((e) => e.title == 'Marked resolved').lastOrNull?.at;
         final canVerify = wo.status == WorkOrderStatus.resolved;
+        final fixedAt = wo.events.where((e) => e.status == WorkOrderStatus.resolved).lastOrNull?.at ?? resolvedAt;
         return SvcScreen(
-          gap: 14,
+          gap: 16,
           bottomBar: canVerify ? _BottomBar(state: s) : null,
           children: [
             SvcHeaderRow(
               onBack: () => context.canPop() ? context.pop() : context.go(Routes.smWorkOrders),
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${wo.id} · Verify',
-                    style: SvcText.s(12, color: t.mute, weight: FontWeight.w700),
-                  ),
-                  Text(wo.title, style: SvcText.h1(21, t.text), maxLines: 1, overflow: TextOverflow.ellipsis),
-                ],
+              title: Text(
+                '${wo.id} · Verify',
+                style: SvcText.s(14, color: t.mute, weight: FontWeight.w600),
               ),
-              trailing: [WoStatusChip(status: wo.status, header: true)],
+              trailing: [
+                WoStatusChip(status: wo.status, header: true),
+                PriorityChip(priority: wo.priority),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(header: true, child: Text(wo.title, style: SvcText.h1(26, t.text))),
+                const SizedBox(height: 4),
+                Text(
+                  [wo.asset.label, if (wo.asset.packId != null) wo.asset.packId!].join(' · '),
+                  style: SvcText.s(14, color: t.mute),
+                ),
+                const SizedBox(height: 12),
+                WoProgress8(
+                  step: WorkOrderWorkflow.smStep(wo.status),
+                  label: canVerify ? 'Verify' : smStepLabel(wo.status),
+                ),
+              ],
             ),
             if (!canVerify)
               SvcStatusStrip(
@@ -76,14 +88,20 @@ class _VerifyView extends StatelessWidget {
                 icon: BmsIcons.alert,
                 tone: BmsTone.info,
               ),
-            BmsHeroCard(
+            Container(
               padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: t.surf,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: t.line),
+              ),
               child: Row(
                 children: [
                   SvcAvatar(
                     initials: SvcFormat.initials(wo.assigneeName ?? '?'),
-                    size: 46,
-                    highlighted: true,
+                    size: 44,
+                    background: t.surf2,
+                    foreground: t.text,
                     fontSize: 14,
                   ),
                   const SizedBox(width: 12),
@@ -91,10 +109,10 @@ class _VerifyView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(wo.assigneeName ?? '—', style: SvcText.strong(15, t.hText)),
+                        Text(wo.assigneeName ?? '—', style: SvcText.strong(15, t.text)),
                         Text(
-                          '${wo.asset.label}${resolvedAt == null ? '' : ' · resolved ${BmsFormat.hm(resolvedAt)}'}',
-                          style: SvcText.s(12, color: t.hMute),
+                          fixedAt == null ? wo.asset.label : 'Marked fixed · ${BmsFormat.hm(fixedAt)}',
+                          style: SvcText.s(12, color: t.mute),
                         ),
                       ],
                     ),
@@ -110,9 +128,9 @@ class _VerifyView extends StatelessWidget {
                         children: [
                           Text(
                             r == null ? '—' : SvcFormat.hm(Duration(minutes: r.minutes)).replaceAll(' m', ' min'),
-                            style: SvcText.h1(22, t.hAcc),
+                            style: SvcText.h1(20, t.accText),
                           ),
-                          Text('to repair', style: SvcText.s(11, color: t.hMute)),
+                          Text('time to repair', style: SvcText.s(11, color: t.mute)),
                         ],
                       ),
                     ),
@@ -120,20 +138,94 @@ class _VerifyView extends StatelessWidget {
                 ],
               ),
             ),
-            SvcSection(label: first.isEmpty ? 'Engineer’s evidence' : '$first’s evidence'),
-            _Evidence(workOrder: wo),
-            SvcSection(label: 'Safety checks', trailing: '${s.checks.length} of 4'),
-            for (final (i, label) in s.checkLabels.indexed)
-              SvcCheckRow(
-                key: Key('safety-$i'),
-                label: label,
-                icon: _icons[i],
-                checked: s.checks.contains(i),
-                onChanged: canVerify ? (_) => c.toggle(i) : null,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SvcSection(label: first.isEmpty ? 'Engineer’s evidence' : '$first’s evidence'),
+                const SizedBox(height: 10),
+                _Evidence(workOrder: wo),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SvcSection(label: 'Safety checks', trailing: '${s.checks.length} of 4'),
+                const SizedBox(height: 10),
+                for (final (i, label) in s.checkLabels.indexed) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  SvcCheckRow(
+                    key: Key('safety-$i'),
+                    label: label,
+                    checked: s.checks.contains(i),
+                    onChanged: canVerify ? (_) => c.toggle(i) : null,
+                  ),
+                ],
+              ],
+            ),
           ],
         );
       },
+    );
+  }
+}
+
+/// 84px evidence tile: glyph top-left, title + caption bottom-left.
+class _EvidenceTile extends StatelessWidget {
+  const _EvidenceTile({required this.icon, required this.title, required this.caption});
+  final String icon;
+  final String title;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return Container(
+      height: 84,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(color: t.surf2, borderRadius: BorderRadius.circular(14)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          BmsIcon(icon, size: 18, color: t.mute),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: SvcText.strong(12, t.text), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(
+                caption,
+                style: SvcText.s(11, color: t.mute),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EvidenceRow extends StatelessWidget {
+  const _EvidenceRow({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(label, style: SvcText.s(13, color: t.mute)),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(value, textAlign: TextAlign.end, style: SvcText.strong(13, t.text)),
+        ),
+      ],
     );
   }
 }
@@ -147,45 +239,63 @@ class _Evidence extends StatelessWidget {
     final t = context.bms;
     final r = workOrder.resolution;
     final photos = (r?.photoCount ?? 0).clamp(0, 3);
-    const bars = [Color(0xFFFF7A6B), Color(0xFFC9CED3), Color(0xFFC8F560)];
-    const labels = ['Before', 'During', 'After'];
-    final checklist = workOrder.checklistDone.isEmpty ? 5 : workOrder.checklistDone.length;
-    return BmsCard(
+    final tiles = <(String, String, String)>[
+      (BmsIcons.camera, 'Before', 'Photo'),
+      (
+        BmsIcons.box,
+        (r?.parts.isNotEmpty ?? false) ? 'New pack' : 'During',
+        (r?.parts.isNotEmpty ?? false) ? r!.parts.first : 'Photo',
+      ),
+      (BmsIcons.camera, 'After', 'Photo'),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: t.surf,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: t.line),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (photos > 0)
+          if (photos > 0) ...[
             Row(
               children: [
                 for (var i = 0; i < 3; i++) ...[
                   if (i > 0) const SizedBox(width: 8),
                   Expanded(
                     child: i < photos
-                        ? SvcCabinetThumb(barColor: bars[i], label: '${labels[i]} photo')
+                        ? _EvidenceTile(icon: tiles[i].$1, title: tiles[i].$2, caption: tiles[i].$3)
                         : const SizedBox.shrink(),
                   ),
                 ],
               ],
             ),
-          if (r?.notes != null || r?.summary != null) ...[
-            const SizedBox(height: 12),
-            Text(r!.notes ?? r.summary, style: SvcText.s(14, color: t.text, height: 1.5)),
+            const SizedBox(height: 14),
           ],
-          const SizedBox(height: 4),
-          SvcKvRow(icon: BmsIcons.check, iconColor: t.accText, label: 'Checklist', value: '$checklist of 5'),
-          SvcKvRow(
-            icon: BmsIcons.box,
-            iconColor: t.info,
-            label: 'Parts used · from van stock',
-            value: (r?.parts.isEmpty ?? true) ? 'None' : r!.parts.join(', '),
+          if (r?.notes != null || r?.summary != null)
+            Text(r!.notes ?? r.summary, style: SvcText.s(14, color: t.text, height: 1.5)),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.only(top: 12),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: t.line)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _EvidenceRow(label: 'Root cause', value: r?.rootCause ?? '—'),
+                if (r == null || r.parts.isEmpty) ...[
+                  const SizedBox(height: 8),
+                  const _EvidenceRow(label: 'Parts used', value: 'None'),
+                ] else
+                  for (final p in r.parts) ...[
+                    const SizedBox(height: 8),
+                    _EvidenceRow(label: p, value: '× 1'),
+                  ],
+              ],
+            ),
           ),
-          SvcKvRow(
-            icon: SvcIcons.fault(r?.rootCause ?? ''),
-            iconColor: t.warn,
-            label: 'Root cause',
-            value: r?.rootCause ?? '—',
-          ),
-          SvcKvRow(icon: BmsIcons.camera, label: 'Photos', value: '${r?.photoCount ?? 0}'),
         ],
       ),
     );
@@ -205,14 +315,7 @@ class _BottomBar extends StatelessWidget {
 
   Future<void> _escalate(BuildContext context) async {
     final c = context.read<VerifyCubit>();
-    final reason = await showReasonSheet(
-      context,
-      title: 'Escalate to Super Admin',
-      subtitle: 'Kiran Das is notified and can take it over.',
-      hint: 'What needs Kiran’s decision?',
-      rows: 3,
-      confirmLabel: 'Escalate',
-    );
+    final reason = await showWoEscalateSheet(context, state.workOrder!, reasons: woVerifyEscalateReasons);
     if (reason != null) await c.escalate(reason);
   }
 
@@ -243,7 +346,7 @@ class _BottomBar extends StatelessWidget {
                 label: 'Reopen',
                 icon: BmsIcons.cycle,
                 height: 48,
-                radius: 16,
+                radius: 14,
                 background: t.surf,
                 bordered: true,
                 onPressed: state.busy ? null : () => _reopen(context),
@@ -255,10 +358,10 @@ class _BottomBar extends StatelessWidget {
                 label: 'Escalate',
                 icon: BmsIcons.arrowUp,
                 height: 48,
-                radius: 16,
+                radius: 14,
                 background: t.surf,
                 bordered: true,
-                color: t.bad,
+                iconColor: t.bad,
                 onPressed: state.busy ? null : () => _escalate(context),
               ),
             ),
@@ -286,8 +389,10 @@ class _ReopenSheetState extends State<_ReopenSheet> {
     final wo = widget.workOrder;
     final first = SvcFormat.first(wo.assigneeName);
     return SvcSheetBody(
-      title: 'Reopen ${wo.id}?',
-      subtitle: 'It goes back to $first as Reopened. ${wo.asset.shortLabel} stays locked.',
+      title: 'Send back to $first?',
+      subtitle:
+          '${wo.id} goes back to Repairing. $first sees your reason in Today’s jobs and '
+          '${wo.asset.shortLabel} stays locked.',
       gap: 8,
       children: [
         for (final r in reopenReasons)
@@ -312,7 +417,7 @@ class _ReopenSheetState extends State<_ReopenSheet> {
           ),
         const SizedBox(height: 4),
         BmsButton(
-          label: 'Send back to $first',
+          label: 'Reopen ${wo.id}',
           height: 54,
           radius: 16,
           onPressed: () => Navigator.pop(context, _reason),
@@ -340,8 +445,27 @@ class _Result extends StatelessWidget {
         body:
             '${sm ?? 'The Station Manager'} has been asked to confirm ${wo.asset.shortLabel} works '
             'before it goes back to riders.',
-        actions: [home],
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: BmsButton.secondary(
+                  label: 'Work orders',
+                  height: 54,
+                  radius: 16,
+                  onPressed: () => context.go(Routes.smWorkOrders),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: BmsButton(label: 'Home', height: 54, radius: 16, onPressed: () => context.go(Routes.smHome)),
+              ),
+            ],
+          ),
+        ],
         children: [
+          _CloseStats(workOrder: wo),
+          const SizedBox(height: 14),
           Center(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -387,5 +511,48 @@ class _Result extends StatelessWidget {
         actions: [home],
       ),
     };
+  }
+}
+
+/// Closed summary tiles: repair time, report to close, in time / overdue.
+class _CloseStats extends StatelessWidget {
+  const _CloseStats({required this.workOrder});
+  final WorkOrder workOrder;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    final wo = workOrder;
+    final now = di<Clock>().now();
+    final mins = wo.resolution?.minutes;
+    final tiles = <(String, String)>[
+      (mins == null ? '—' : SvcFormat.hm(Duration(minutes: mins)), 'repair time'),
+      (SvcFormat.hm(now.difference(wo.createdAt)), 'report to close'),
+      (now.isAfter(wo.dueAt) ? 'Overdue' : 'In time', 'due ${BmsFormat.hm(wo.dueAt)}'),
+    ];
+    return Row(
+      children: [
+        for (final (i, x) in tiles.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+              decoration: BoxDecoration(
+                color: t.surf,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: t.line),
+              ),
+              child: Column(
+                children: [
+                  Text(x.$1, style: SvcText.strong(16, t.text), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: 2),
+                  Text(x.$2, style: SvcText.s(11, color: t.mute)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
   }
 }

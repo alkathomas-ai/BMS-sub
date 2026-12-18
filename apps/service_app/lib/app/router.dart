@@ -140,7 +140,12 @@ GoRouter buildRouter({
             routes: [GoRoute(path: Routes.seHome, builder: (_, _) => const SeHomePage())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.seJobs, builder: (_, _) => const MyJobsPage())],
+            routes: [
+              GoRoute(
+                path: Routes.seJobs,
+                builder: (_, s) => MyJobsPage(initialFilter: worksFilterIndex(s.uri.queryParameters['tab'])),
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.seHistory, builder: (_, _) => const HistoryPage())],

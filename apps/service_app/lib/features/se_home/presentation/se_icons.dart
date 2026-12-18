@@ -13,6 +13,7 @@ abstract final class SeIcons {
   static const String van =
       'M2 7h11v9H2zM13 10h5l4 3v3h-9M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z';
   static const String clockFace = 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z';
+  static const String hourglass = 'M6 3h12M6 21h12M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4';
   static const String calendar = 'M8 3v4M16 3v4M4 9h16M5 5h14v15H5z';
   static const String done = 'M5 12l5 5 9-10';
   static const String mic = 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3';

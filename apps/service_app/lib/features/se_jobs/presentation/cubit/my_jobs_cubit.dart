@@ -78,15 +78,13 @@ class MyJobsState extends Equatable implements ActionState<MyJobsState> {
     return list.firstOrNull;
   }
 
-  int get inProgressCount => jobs.where((w) => _inProgress(w.status)).length;
-  int get todoCount => jobs
-      .where(
-        (w) =>
-            w.status == WorkOrderStatus.assigned ||
-            w.status == WorkOrderStatus.reopened ||
-            w.status == WorkOrderStatus.accepted,
-      )
-      .length;
+  /// Jobs you are on: accepted, travelling, on site or repairing (the same set
+  /// that can be the "Current work" card).
+  int get inProgressCount => jobs.where((w) => _inProgress(w.status) || w.status == WorkOrderStatus.accepted).length;
+
+  /// New or reopened jobs you have not accepted yet.
+  int get todoCount =>
+      jobs.where((w) => w.status == WorkOrderStatus.assigned || w.status == WorkOrderStatus.reopened).length;
 
   /// Waiting on someone else: on hold, or resolved and awaiting verification.
   List<WorkOrder> get waiting =>

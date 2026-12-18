@@ -19,9 +19,12 @@ import '../../../work_orders/presentation/widgets/wo_sheets.dart';
 import '../cubit/my_jobs_cubit.dart';
 import '../widgets/job_card.dart';
 
-/// SE Works (tab): Today / Upcoming / Done.
+/// SE Works (tab): Today / Waiting / Upcoming / Done.
 class MyJobsPage extends StatelessWidget {
-  const MyJobsPage({super.key});
+  const MyJobsPage({super.key, this.initialFilter = 0});
+
+  /// Index of the filter shown first (see [worksFilterIndex]).
+  final int initialFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -34,10 +37,20 @@ class MyJobsPage extends StatelessWidget {
         notifications: di<NotificationRepository>(),
         onboarding: di.isRegistered<OnboardingRepository>() ? di<OnboardingRepository>() : null,
       ),
-      child: FeedbackListener<MyJobsCubit, MyJobsState>(child: _MyJobsView(user: user)),
+      child: FeedbackListener<MyJobsCubit, MyJobsState>(
+        child: _MyJobsView(user: user, initialFilter: initialFilter),
+      ),
     );
   }
 }
+
+/// Works filter index for a `?tab=` value (today / waiting / upcoming / done).
+int worksFilterIndex(String? tab) => switch (tab) {
+  'waiting' => 1,
+  'upcoming' => 2,
+  'done' => 3,
+  _ => 0,
+};
 
 /// Opens a job: repairing / on hold jobs go straight to the repair screen.
 String seRouteForJob(WorkOrder wo) => wo.status == WorkOrderStatus.repairing || wo.status == WorkOrderStatus.onHold
@@ -68,15 +81,16 @@ Future<void> seDeclineJob(BuildContext context, MyJobsCubit c, WorkOrder wo) asy
 }
 
 class _MyJobsView extends StatefulWidget {
-  const _MyJobsView({required this.user});
+  const _MyJobsView({required this.user, this.initialFilter = 0});
   final AppUser? user;
+  final int initialFilter;
 
   @override
   State<_MyJobsView> createState() => _MyJobsViewState();
 }
 
 class _MyJobsViewState extends State<_MyJobsView> {
-  int _filter = 0;
+  late int _filter = widget.initialFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -105,13 +119,16 @@ class _MyJobsViewState extends State<_MyJobsView> {
               onOpen: () => context.push(Routes.seInstall),
             ),
         ];
-        final today = s.worksToday(now);
+        final waiting = s.waiting;
+        final waitingIds = waiting.map((w) => w.id).toSet();
+        final today = s.worksToday(now).where((w) => !waitingIds.contains(w.id)).toList();
         final upcoming = s.upcoming(now);
         final done = s.done;
-        final lists = [today, upcoming, done];
-        final counts = [today.length + onbCards.length, upcoming.length, done.length];
+        final lists = [today, waiting, upcoming, done];
+        final counts = [today.length + onbCards.length, waiting.length, upcoming.length, done.length];
         const filters = [
           ('Today', SeIcons.clockFace),
+          ('Waiting', SeIcons.hourglass),
           ('Upcoming', SeIcons.calendar),
           ('Done', SeIcons.done),
         ];
@@ -158,7 +175,7 @@ class _MyJobsViewState extends State<_MyJobsView> {
                             filters[i].$2,
                             size: 13,
                             strokeWidth: 2.4,
-                            color: on ? t.onAcc : (i == 2 ? t.accText : t.text),
+                            color: on ? t.onAcc : (i == 3 ? t.accText : t.text),
                           ),
                           const SizedBox(width: 5),
                           Text('${counts[i]}', style: SvcText.strong(18, fg).copyWith(height: 1)),
@@ -206,7 +223,7 @@ class _MyJobsViewState extends State<_MyJobsView> {
               ),
               child: Row(
                 children: [
-                  for (var i = 0; i < 3; i++) ...[if (i > 0) const SizedBox(width: 4), filterTab(i)],
+                  for (var i = 0; i < 4; i++) ...[if (i > 0) const SizedBox(width: 4), filterTab(i)],
                 ],
               ),
             ),
@@ -228,12 +245,14 @@ class _MyJobsViewState extends State<_MyJobsView> {
                   return BmsEmptyState(
                     title: switch (_filter) {
                       0 => 'No works today',
-                      1 => 'Nothing scheduled',
+                      1 => 'Nothing waiting',
+                      2 => 'Nothing scheduled',
                       _ => 'No finished works yet',
                     },
                     message: switch (_filter) {
                       0 => 'New jobs from the Service Manager show up here.',
-                      1 => 'Jobs planned for later show up here.',
+                      1 => 'Jobs on hold, or resolved and waiting for the Service Manager to verify, show up here.',
+                      2 => 'Jobs planned for later show up here.',
                       _ => 'Jobs you finish show up here.',
                     },
                     icon: BmsIcons.brief,

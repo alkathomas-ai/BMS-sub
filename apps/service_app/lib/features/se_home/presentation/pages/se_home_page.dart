@@ -70,10 +70,10 @@ class _SeHomeView extends StatelessWidget {
         final offShift = s.availability == EngineerAvailability.offline;
         final toDo = s.todoCount;
         final overview = [
-          (s.inProgressCount, 'In progress', SeIcons.fix, t.accText),
-          (toDo, 'To do', SeIcons.works, t.text),
-          (s.waiting.length, 'Waiting', SeIcons.clockFace, t.text),
-          (s.doneThisWeek(now), 'Done this week', SeIcons.done, t.text),
+          (s.inProgressCount, 'In progress', SeIcons.fix, t.accText, 'today'),
+          (toDo, 'To do', SeIcons.works, t.text, 'today'),
+          (s.waiting.length, 'Waiting', SeIcons.hourglass, t.text, 'waiting'),
+          (s.doneThisWeek(now), 'Done · 7 days', SeIcons.done, t.text, 'done'),
         ];
         final actions = [
           (
@@ -170,36 +170,40 @@ class _SeHomeView extends StatelessWidget {
                     gap: 8,
                     children: [
                       for (final o in overview)
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(color: seSoft(t), borderRadius: BorderRadius.circular(16)),
-                          child: Row(
-                            children: [
-                              BmsIconTile(
-                                icon: o.$3,
-                                size: 36,
-                                radius: 11,
-                                iconSize: 18,
-                                background: t.surf,
-                                foreground: o.$4,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('${o.$1}', style: SvcText.h1(22, o.$4).copyWith(height: 1)),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      o.$2,
-                                      style: SvcText.strong(12, t.text),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
+                        BmsPressable(
+                          onTap: () => context.go('${Routes.seJobs}?tab=${o.$5}'),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(color: seSoft(t), borderRadius: BorderRadius.circular(16)),
+                            child: Row(
+                              children: [
+                                BmsIconTile(
+                                  icon: o.$3,
+                                  size: 36,
+                                  radius: 11,
+                                  iconSize: 18,
+                                  background: t.surf,
+                                  foreground: o.$4,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('${o.$1}', style: SvcText.h1(22, o.$4).copyWith(height: 1)),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        o.$2,
+                                        style: SvcText.strong(12, t.text),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                     ],

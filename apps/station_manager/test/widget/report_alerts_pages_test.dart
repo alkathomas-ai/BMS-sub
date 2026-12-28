@@ -89,11 +89,11 @@ void main() {
       expect(find.textContaining('open the door'), findsNothing);
 
       final closed = cubit.state.woStats.closed;
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^Closed, ')));
+      await tester.tap(find.textContaining('Closed ·'));
       await settle(tester);
       expect(cubit.state.filteredWorkOrders.length, closed);
 
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^All, ')));
+      await tester.tap(find.textContaining('All ·'));
       await settle(tester);
       final first = find.text('Show details').first;
       await tester.ensureVisible(first);

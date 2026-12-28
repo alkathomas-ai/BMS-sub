@@ -13,6 +13,7 @@ import '../../../../app/routes.dart';
 import '../../../../core/icons.dart';
 import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_charts.dart';
+import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_scaffold.dart';
 import '../../../../core/ui/sm_states.dart';
 import '../../../../core/ui/sm_tokens.dart';
@@ -73,24 +74,29 @@ class WorkOrdersPage extends StatelessWidget {
       ),
       FadeUp(
         index: 2,
-        child: _FilterPills(
+        child: SmSegmented<WoFilter>(
+          semanticLabel: 'Filter work orders',
           value: s.woFilter,
           onChanged: context.read<AlertsCubit>().setWoFilter,
-          counts: {WoFilter.all: s.workOrders.length, WoFilter.open: stats.open, WoFilter.closed: stats.closed},
+          segments: [
+            SmSegment(WoFilter.all, 'All', count: s.workOrders.length),
+            SmSegment(WoFilter.open, 'Open', icon: BmsIcons.clock, count: stats.open),
+            SmSegment(WoFilter.closed, 'Closed', icon: BmsIcons.check, count: stats.closed),
+          ],
         ),
       ),
-      Row(
-        spacing: 6,
-        children: [
-          BmsIcon(BmsIcons.eye, size: 14, color: t.mute, strokeWidth: 1.9),
-          Flexible(
-            child: Text(
-              'Read only · Service Manager view',
-              style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ],
-      ),
+      // Row(
+        // spacing: 6,
+        // children: [
+          // BmsIcon(BmsIcons.eye, size: 14, color: t.mute, strokeWidth: 1.9),
+          // Flexible(
+            // child: Text(
+            //   'Read only · Service Manager view',
+            //   style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
+            // ),
+          // ),
+        // ],
+      // ),
       if (list.isEmpty)
         SmEmpty(
           message: switch (s.woFilter) {
@@ -151,102 +157,6 @@ class _Subtitle extends StatelessWidget {
   }
 }
 
-/// Pill filter: the chosen one is solid dark, the others show their count in
-/// a small grey circle.
-class _FilterPills extends StatelessWidget {
-  const _FilterPills({required this.value, required this.onChanged, required this.counts});
-  final WoFilter value;
-  final ValueChanged<WoFilter> onChanged;
-  final Map<WoFilter, int> counts;
-
-  static const _labels = {WoFilter.all: 'All', WoFilter.open: 'Open', WoFilter.closed: 'Closed'};
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    return Semantics(
-      label: 'Filter work orders',
-      container: true,
-      child: Container(
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          color: t.surf2,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: t.line),
-        ),
-        child: Row(
-          spacing: 4,
-          children: [
-            for (final f in WoFilter.values)
-              Expanded(
-                flex: f == value ? 5 : 4,
-                child: _pill(context, f),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _pill(BuildContext context, WoFilter f) {
-    final t = context.bms;
-    final selected = f == value;
-    final count = counts[f] ?? 0;
-    final style = BmsType.caption.copyWith(
-      fontSize: 16,
-      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-      color: selected ? t.bg : t.mute,
-    );
-    return Semantics(
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      button: true,
-      label: '${_labels[f]}, $count',
-      excludeSemantics: true,
-      child: BmsTap(
-        style: BmsPressStyle.filter,
-        onTap: () => onChanged(f),
-        radius: 999,
-        child: AnimatedContainer(
-          duration: BmsMotion.fast,
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? t.text : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: selected
-              ? FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text('${_labels[f]} ($count)', maxLines: 1, style: style),
-                )
-              : FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: 8,
-                    children: [
-                      Text(_labels[f]!, style: style),
-                      Container(
-                        constraints: const BoxConstraints(minWidth: 24),
-                        height: 24,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: t.line, borderRadius: BorderRadius.circular(999)),
-                        child: Text(
-                          '$count',
-                          style: BmsType.caption.copyWith(color: t.mute, fontSize: 12, fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Four separate stat cards in a 2×2 grid: icon, big number, label and a small
 /// tinted badge in the corner.
 class _Summary extends StatelessWidget {
@@ -266,11 +176,11 @@ class _Summary extends StatelessWidget {
     final openToday = orders.where((w) => w.status.isOpen && _sameDay(w.createdAt, now)).length;
     final closedToday = orders.where((w) => !w.status.isOpen && w.events.any((e) => _sameDay(e.at, now))).length;
     Widget disc(String icon, Color color) => Container(
-      width: 40,
-      height: 40,
+      width: 32,
+      height: 32,
       alignment: Alignment.center,
       decoration: BoxDecoration(shape: BoxShape.circle, color: context.smTint(color)),
-      child: BmsIcon(icon, size: 20, color: color, strokeWidth: 2.2),
+      child: BmsIcon(icon, size: 16, color: color, strokeWidth: 2.2),
     );
     Widget card({
       required Widget badge,
@@ -280,7 +190,7 @@ class _Summary extends StatelessWidget {
       Color chipColor = const Color(0x00000000),
       Color? valueColor,
     }) => Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+      padding: const EdgeInsets.fromLTRB(10, 9, 8, 9),
       decoration: BoxDecoration(
         color: t.surf,
         borderRadius: BorderRadius.circular(20),
@@ -294,7 +204,7 @@ class _Summary extends StatelessWidget {
               badge,
               Flexible(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 20),
+                  padding: const EdgeInsets.only(top: 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 1,
@@ -302,13 +212,13 @@ class _Summary extends StatelessWidget {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
-                        child: Text(value, style: SmType.metric(28).copyWith(color: valueColor ?? t.text, height: 1.1)),
+                        child: Text(value, style: SmType.metric(22).copyWith(color: valueColor ?? t.text, height: 1.1)),
                       ),
                       Text(
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: BmsType.caption.copyWith(color: t.mute, fontSize: 13),
+                        style: BmsType.caption.copyWith(color: t.mute, fontSize: 12),
                       ),
                     ],
                   ),
@@ -321,11 +231,11 @@ class _Summary extends StatelessWidget {
               top: 0,
               right: 0,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(color: context.smTint(chipColor), borderRadius: BorderRadius.circular(8)),
                 child: Text(
                   chip,
-                  style: BmsType.caption.copyWith(color: chipColor, fontSize: 10.5, fontWeight: FontWeight.w700),
+                  style: BmsType.caption.copyWith(color: chipColor, fontSize: 10, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -335,13 +245,13 @@ class _Summary extends StatelessWidget {
     final cards = [
       card(
         badge: SizedBox(
-          width: 40,
-          height: 40,
+          width: 32,
+          height: 32,
           child: SmRing(
-            size: 40,
-            thickness: 6,
+            size: 32,
+            thickness: 5,
             total: 1,
-            slices: [SmSlice(open, sm.charging)],
+            slices: [SmSlice(open, t.accText)],
             semanticLabel: '${stats.open} of $total open',
           ),
         ),
@@ -377,17 +287,17 @@ class _Summary extends StatelessWidget {
       container: true,
       label: 'Work order summary',
       child: Column(
-        spacing: 10,
+        spacing: 8,
         children: [
           Row(
-            spacing: 10,
+            spacing: 8,
             children: [
               Expanded(child: cards[0]),
               Expanded(child: cards[1]),
             ],
           ),
           Row(
-            spacing: 10,
+            spacing: 8,
             children: [
               Expanded(child: cards[2]),
               Expanded(child: cards[3]),

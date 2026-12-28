@@ -6,7 +6,7 @@ import 'sm_people.dart';
 import 'sm_tokens.dart';
 
 /// Reported → Assigned → Repairing → Verify → Confirm as a line graph: grey
-/// dots for finished steps, the current step a blue dot with a soft halo
+/// dots for finished steps, the current step a app-accent dot with a soft halo
 /// (red when escalated), hollow dots for what is left, the line coloured up
 /// to the current step, and the step names under the dots with "→" between.
 class SmStepGraph extends StatelessWidget {
@@ -21,7 +21,7 @@ class SmStepGraph extends StatelessWidget {
     final sm = context.sm;
     final p = progress;
     final now = p.cancelled ? -1 : p.current;
-    final accent = p.escalated ? sm.fault : sm.charging;
+    final accent = p.escalated ? sm.fault : t.accText;
     final doneColor = Color.alphaBlend(t.mute.withValues(alpha: 0.6), t.surf);
     const steps = WoStep.values;
     return Semantics(

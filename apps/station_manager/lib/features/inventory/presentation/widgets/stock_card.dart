@@ -306,7 +306,7 @@ class StockRow extends StatelessWidget {
       child: SmCard(
         radius: 22,
         padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-        onTap: s.online && !s.lowStock ? onRequest : null,
+        onTap: s.online && s.lowStock ? onRequest : null,
         child: ExcludeSemantics(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -337,22 +337,24 @@ class StockRow extends StatelessWidget {
               Divider(height: 1, thickness: 1, color: t.line),
               Opacity(
                 opacity: s.online ? 1 : 0.5,
-                child: s.lowStock
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        spacing: 10,
-                        children: [
-                          Expanded(child: chips),
-                          SmPrimaryButton.compact(
-                            label: 'Request',
-                            icon: BmsIcons.plus,
-                            height: 44,
-                            expand: false,
-                            onPressed: onRequest,
-                          ),
-                        ],
-                      )
-                    : Row(
+                child: 
+                // s.lowStock
+                //     ? Row(
+                //         crossAxisAlignment: CrossAxisAlignment.end,
+                //         spacing: 10,
+                //         children: [
+                //           Expanded(child: chips),
+                //           SmPrimaryButton.compact(
+                //             label: 'Request',
+                //             icon: BmsIcons.plus,
+                //             height: 44,
+                //             expand: false,
+                //             onPressed: onRequest,
+                //           ),
+                //         ],
+                //       )
+                //     : 
+                    Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(child: chips),

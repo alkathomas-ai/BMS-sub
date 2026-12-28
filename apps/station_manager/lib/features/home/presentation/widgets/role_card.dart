@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:bms_models/bms_models.dart';
 import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/routes.dart';
 import '../../../../core/icons.dart';
 import '../../../../core/ui/sm_battery.dart';
 import '../../../../core/ui/sm_controls.dart';
@@ -26,10 +30,10 @@ class RoleCard extends StatelessWidget {
     final n = stations.length;
     return SmCard(
       radius: 24,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: 10,
         children: [
           Row(
             spacing: 12,
@@ -37,7 +41,7 @@ class RoleCard extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 6,
+                  spacing: 4,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -47,14 +51,13 @@ class RoleCard extends StatelessWidget {
                         style: BmsType.caption.copyWith(color: t.onAcc, fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                     ),
-                    // One line; scales down a touch on narrow phones.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'You keep $n ${n == 1 ? 'station' : 'stations'} running',
-                        maxLines: 1,
-                        style: SmType.header.copyWith(color: t.text, height: 1.2),
+                    Text(
+                      'You keep $n ${n == 1 ? 'station' : 'stations'} running',
+                      style: SmType.header.copyWith(
+                        color: t.text,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        height: 24 / 20,
                       ),
                     ),
                     if (fleetLine.isNotEmpty)
@@ -69,28 +72,25 @@ class RoleCard extends StatelessWidget {
             spacing: 8,
             children: [
               _TaskTile(
-                icon: BmsIcons.eye,
-                label: 'Watch',
-                semantics: 'Watch your stations',
+                icon: BmsIcons.cabinet,
+                label: 'Stations',
+                semantics: 'Stations. Open your stations',
                 color: sm.linkText,
+                onTap: () => context.go(Routes.stations),
               ),
               _TaskTile(
                 icon: BmsIcons.alert,
-                label: 'Report',
+                label: 'Report fault',
                 semantics: 'Report fault. Add what happened; the affected bay locks',
                 color: sm.fault,
+                onTap: () => unawaited(context.push(Routes.reportFault())),
               ),
               _TaskTile(
                 icon: SmIcons.package,
-                label: 'Restock',
-                semantics: 'Restock. Request packs for your stations',
+                label: 'Request packs',
+                semantics: 'Request packs for your stations',
                 color: sm.charging,
-              ),
-              _TaskTile(
-                icon: SmIcons.shieldCheck,
-                label: 'Confirm',
-                semantics: 'Confirm the fix. Check the repair before the bay returns to service',
-                color: sm.linkText,
+                onTap: () => context.go(Routes.inventory),
               ),
             ],
           ),
@@ -106,42 +106,48 @@ class _TaskTile extends StatelessWidget {
     required this.label,
     required this.semantics,
     required this.color,
+    required this.onTap,
   });
   final String icon;
   final String label;
   final String semantics;
   final Color color;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
     return Expanded(
-      // Describes the job only; not a shortcut (no navigation).
       child: Semantics(
         label: semantics,
+        button: true,
         excludeSemantics: true,
-        child: Container(
+        child: BmsPressable(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
           decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(16)),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: Column(
-            spacing: 4,
-            children: [
-              SmIconTile(
-                icon: icon,
-                size: 30,
-                radius: 10,
-                iconSize: 16,
-                stroke: 2,
-                background: context.smTint(color),
-                foreground: color,
-              ),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: BmsType.caption.copyWith(color: t.text, fontSize: 12, fontWeight: FontWeight.w600),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+            child: Column(
+              spacing: 4,
+              children: [
+                SmIconTile(
+                  icon: icon,
+                  size: 28,
+                  radius: 9,
+                  iconSize: 15,
+                  stroke: 2,
+                  background: context.smTint(color),
+                  foreground: color,
+                ),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: BmsType.caption.copyWith(color: t.text, fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
           ),
         ),
       ),

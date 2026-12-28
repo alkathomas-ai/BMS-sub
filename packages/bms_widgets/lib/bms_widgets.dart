@@ -4,6 +4,7 @@ library;
 export 'src/bms_appearance.dart';
 export 'src/bms_button.dart';
 export 'src/bms_card.dart';
+export 'src/bms_charts.dart';
 export 'src/bms_chip.dart';
 export 'src/bms_header.dart';
 export 'src/bms_icon.dart';

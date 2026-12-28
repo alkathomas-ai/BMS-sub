@@ -362,11 +362,18 @@ class _GaugePainter extends CustomPainter {
     final rect = Rect.fromCircle(center: const Offset(60, 66), radius: 48);
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 11
+      ..strokeWidth = bmsThin(11)
       ..strokeCap = StrokeCap.round;
-    canvas
-      ..drawArc(rect, 3.14159265, 3.14159265, false, p..color = track)
-      ..drawArc(rect, 3.14159265, 3.14159265 * fraction, false, p..color = color);
+    canvas.drawArc(rect, 3.14159265, 3.14159265, false, p..color = track);
+    paintBmsArc(
+      canvas,
+      rect,
+      start: 3.14159265,
+      sweep: 3.14159265 * fraction,
+      color: color,
+      stroke: bmsThin(11),
+      knob: true,
+    );
     final tp = TextPainter(
       text: TextSpan(
         text: label,

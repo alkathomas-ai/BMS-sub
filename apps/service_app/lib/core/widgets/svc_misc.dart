@@ -170,6 +170,7 @@ class SvcColumnButton extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 60),
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 BmsIcon(icon, size: 20, color: fg, strokeWidth: 2),

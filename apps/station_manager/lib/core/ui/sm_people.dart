@@ -189,9 +189,12 @@ class SmTrackerStep {
 /// a line. Done steps are filled, the current one pulses, future ones are
 /// dashed. "You" is lime.
 class SmPeopleTracker extends StatelessWidget {
-  const SmPeopleTracker({super.key, required this.steps, this.avatar = 44});
+  const SmPeopleTracker({super.key, required this.steps, this.avatar = 44, this.showSub = true});
   final List<SmTrackerStep> steps;
   final double avatar;
+
+  /// The time / "Now" / "Next" line under each step label.
+  final bool showSub;
 
   /// The standard You → VK → engineer → VK → You track for a work order.
   factory SmPeopleTracker.forWorkOrder({
@@ -201,17 +204,22 @@ class SmPeopleTracker extends StatelessWidget {
     String? engineerInitials,
     List<String?> times = const [],
     double avatar = 44,
+    bool showSub = true,
+    bool roleLabels = false,
   }) {
-    final people = [
-      ('You', true),
-      (serviceManagerInitials, false),
-      (engineerInitials ?? 'EN', false),
-      (serviceManagerInitials, false),
-      ('You', true),
-    ];
+    final people = roleLabels
+        ? [('You', true), ('SVM', false), ('SE', false), ('SVM', false), ('You', true)]
+        : [
+            ('You', true),
+            (serviceManagerInitials, false),
+            (engineerInitials ?? 'EN', false),
+            (serviceManagerInitials, false),
+            ('You', true),
+          ];
     return SmPeopleTracker(
       key: key,
       avatar: avatar,
+      showSub: showSub,
       steps: [
         for (var i = 0; i < 5; i++)
           SmTrackerStep(
@@ -283,7 +291,7 @@ class SmPeopleTracker extends StatelessWidget {
                 children: [
                   for (final s in steps)
                     Expanded(
-                      child: _Step(step: s, size: avatar),
+                      child: _Step(step: s, size: avatar, showSub: showSub),
                     ),
                 ],
               ),
@@ -296,9 +304,10 @@ class SmPeopleTracker extends StatelessWidget {
 }
 
 class _Step extends StatelessWidget {
-  const _Step({required this.step, required this.size});
+  const _Step({required this.step, required this.size, this.showSub = true});
   final SmTrackerStep step;
   final double size;
+  final bool showSub;
 
   @override
   Widget build(BuildContext context) {
@@ -353,7 +362,7 @@ class _Step extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: BmsType.caption.copyWith(color: labelColor, fontSize: 11, fontWeight: FontWeight.w700),
         ),
-        if (s.sub != null)
+        if (showSub && s.sub != null)
           Text(
             s.sub!,
             maxLines: 1,

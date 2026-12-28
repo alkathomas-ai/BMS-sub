@@ -63,7 +63,7 @@ class LiveJobCard extends StatelessWidget {
       final what = w.asset.bayNumber != null ? 'Bay ${w.asset.bayNumber}' : w.asset.shortLabel;
       final at = door?.at ?? events.firstOrNull?.at;
       return (
-        '${SmRoles.withRole(eng, SmRoles.engineer)} opened $what',
+        '${SmRoles.engineer}(${SmRoles.firstName(eng)}) opened $what',
         ' on site${at == null ? '' : ' · ${BmsFormat.hm(at)}'}',
       );
     }
@@ -74,23 +74,15 @@ class LiveJobCard extends StatelessWidget {
     return (e.title, '$who · ${BmsFormat.hm(e.at)}');
   }
 
-  List<String?> _times() {
-    final w = workOrder;
-    DateTime? at(WorkOrderStatus s) => w.events.where((e) => e.status == s).firstOrNull?.at;
-    final assigned = at(WorkOrderStatus.assigned);
-    return [BmsFormat.hm(w.createdAt), if (assigned != null) BmsFormat.hm(assigned)];
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
     final w = workOrder;
     final (label, tone) = chip(w);
     final progress = WoProgress.of(workOrder: w);
-    final eng = w.assigneeName;
     final latest = _latest();
     return SmCard(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       onTap: () => unawaited(context.push(Routes.workOrder(w.id))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,31 +107,15 @@ class LiveJobCard extends StatelessWidget {
               ),
             ],
           ),
-          Text(
-            'Who is working on your fault',
-            style: BmsType.body.copyWith(color: t.text, fontSize: 15, fontWeight: FontWeight.w700),
-          ),
           SmPeopleTracker.forWorkOrder(
             progress: progress,
-            serviceManagerInitials: SmRoles.initials(serviceManagerName),
-            engineerInitials: eng == null ? null : SmRoles.initials(eng),
-            times: _times(),
-            avatar: 36,
-          ),
-          SmPeopleKey(
-            people: [
-              SmPerson(
-                initials: SmRoles.initials(serviceManagerName),
-                name: serviceManagerName,
-                role: SmRoles.serviceManager,
-              ),
-              if (eng != null)
-                SmPerson(initials: SmRoles.initials(eng), name: eng, role: SmRoles.engineer, highlight: true),
-            ],
+            roleLabels: true,
+            showSub: false,
+            avatar: 40,
           ),
           if (latest != null)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(12)),
               child: Row(
                 spacing: 8,

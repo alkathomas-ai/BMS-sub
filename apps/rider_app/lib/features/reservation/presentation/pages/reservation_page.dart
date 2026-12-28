@@ -468,18 +468,18 @@ class _HoldRingPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: 100);
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 14
+      ..strokeWidth = bmsThin(14)
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, 0, 2 * math.pi, false, p..color = track);
     if (progress > 0) {
-      canvas.drawArc(
+      paintBmsArc(
+        canvas,
         rect,
-        -math.pi / 2,
-        2 * math.pi * progress,
-        false,
-        p
-          ..color = RiderColors.lime
-          ..maskFilter = null,
+        start: -math.pi / 2,
+        sweep: 2 * math.pi * progress,
+        color: RiderColors.lime,
+        stroke: bmsThin(14),
+        knob: true,
       );
     }
   }

@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:bms_theme/bms_theme.dart';
 import 'package:flutter/material.dart';
 
+import 'bms_charts.dart';
+
 /// Thin rounded progress bar.
 class BmsProgressBar extends StatelessWidget {
   const BmsProgressBar({super.key, required this.value, this.color, this.track, this.height = 6, this.semanticLabel});
@@ -91,10 +93,20 @@ class _RingPainter extends CustomPainter {
     final r = rect.deflate(stroke / 2);
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
+      ..strokeWidth = bmsThin(stroke)
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(r, 0, math.pi * 2, false, p..color = track);
-    if (v > 0) canvas.drawArc(r, -math.pi / 2, math.pi * 2 * v, false, p..color = color);
+    if (v > 0) {
+      paintBmsArc(
+        canvas,
+        r,
+        start: -math.pi / 2,
+        sweep: math.pi * 2 * v,
+        color: color,
+        stroke: stroke,
+        knob: stroke >= 7,
+      );
+    }
   }
 
   @override

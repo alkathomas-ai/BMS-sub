@@ -21,7 +21,8 @@ void main() {
     expect(find.textContaining('stations running'), findsOneWidget);
     expect(find.text('Swaps today'), findsOneWidget);
     expect(find.text('Work orders'), findsOneWidget);
-    expect(find.text('My stations'), findsOneWidget);
+    expect(find.text('Report fault'), findsOneWidget);
+    expect(find.text('Request packs'), findsOneWidget);
     // Door rule: the SM never opens a cabinet / door from Home.
     expect(find.textContaining('open the cabinet'), findsNothing);
     expect(find.text('Open door'), findsNothing);

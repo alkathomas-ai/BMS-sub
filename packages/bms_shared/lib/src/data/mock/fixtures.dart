@@ -77,6 +77,17 @@ class Fixtures {
   DateTime ago(int minutes) => now.subtract(Duration(minutes: minutes));
   DateTime inMin(int minutes) => now.add(Duration(minutes: minutes));
 
+  /// Real Kochi positions of the mock stations (WGS84), for the Google maps.
+  static const _stationGeo = <String, (double, double)>{
+    'station1': (9.9816, 76.2999), // MG Road
+    'station2': (9.9975, 76.3005), // Kaloor
+    'station3': (9.9672, 76.3185), // Vyttila
+    'station4': (10.0159, 76.3419), // Kakkanad
+    'station5': (10.1076, 76.3517), // Aluva
+    'station12': (10.0073, 76.3051), // Palarivattom
+    'station27': (9.9658, 76.2421), // Fort Kochi
+  };
+
   static const p1 = 'station1';
 
   // ---------------------------------------------------------------- stations
@@ -175,6 +186,8 @@ class Fixtures {
       id: id,
       name: name,
       area: area,
+      lat: _stationGeo[id]?.$1,
+      lng: _stationGeo[id]?.$2,
       mode: mode,
       cabinets: cabs,
       chargers: chargers,

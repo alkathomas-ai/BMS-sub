@@ -71,6 +71,7 @@ class _StationsMapPageState extends State<StationsMapPage> {
           id: s.id,
           name: s.name,
           at: points[s.id]!,
+          position: stationPosition(s),
           color: stationStatus(t, s).color,
           hot: stationStatus(t, s).hot,
           onTap: () => setState(() => _selected = s.id),
@@ -80,6 +81,7 @@ class _StationsMapPageState extends State<StationsMapPage> {
           id: nsite.id,
           name: onboardingStationLabel(nsite.stationName),
           at: const Offset(0.14, 0.78),
+          position: newSiteLatLng,
           color: t.info,
           onTap: () => setState(() => _selected = nsite.id),
         ),
@@ -104,6 +106,8 @@ class _StationsMapPageState extends State<StationsMapPage> {
               child: StationMap(
                 radius: 0,
                 labels: true,
+                interactive: true,
+                mapPadding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 150, bottom: 250),
                 sites: sites,
                 selectedId: selectNew ? nsite.id : sel?.id,
               ),
@@ -114,50 +118,11 @@ class _StationsMapPageState extends State<StationsMapPage> {
               top: MediaQuery.paddingOf(context).top + 8,
               child: Column(
                 children: [
-                  Container(
-                    height: 52,
-                    padding: const EdgeInsets.fromLTRB(14, 0, 6, 0),
-                    decoration: BoxDecoration(
-                      color: t.surf,
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: const [BoxShadow(color: Color(0x470A0C0F), blurRadius: 28, offset: Offset(0, 10))],
-                    ),
-                    child: Row(
-                      children: [
-                        BmsIcon(SvcIcons.search, size: 18, color: t.mute, strokeWidth: 2.2),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            key: const Key('stations-search'),
-                            onChanged: (v) => setState(() => _query = v),
-                            style: SvcText.s(14, color: t.text, weight: FontWeight.w600),
-                            cursorColor: t.accText,
-                            decoration: InputDecoration(
-                              isDense: true,
-                              border: InputBorder.none,
-                              hintText: 'Search station or area',
-                              hintStyle: SvcText.s(14, color: t.mute, weight: FontWeight.w600),
-                              helperText: '${sites.length} of ${counts[_MapFilter.all]} stations shown',
-                              helperStyle: SvcText.s(11, color: t.mute),
-                              helperMaxLines: 1,
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                          ),
-                        ),
-                        BmsPressable(
-                          onTap: () => Navigator.of(context).maybePop(),
-                          borderRadius: BorderRadius.circular(13),
-                          decoration: BoxDecoration(color: t.surf2),
-                          child: SizedBox(
-                            width: 40,
-                            height: 40,
-                            child: Center(
-                              child: BmsIcon('M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7', size: 17, color: t.text),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  _MapSearchBar(
+                    shown: sites.length,
+                    total: counts[_MapFilter.all]!,
+                    onChanged: (v) => setState(() => _query = v),
+                    onCollapse: () => Navigator.of(context).maybePop(),
                   ),
                   const SizedBox(height: 10),
                   Align(
@@ -322,6 +287,151 @@ class _SelectedCard extends StatelessWidget {
           BmsButton(label: 'Open station', icon: SvcIcons.arrowRight, height: 48, radius: 14, onPressed: onOpen),
         ],
       ),
+    );
+  }
+}
+
+/// Floating search for the full-screen map: a pill that lights up with the
+/// accent when focused, a clear button, a live "shown / total" chip and a
+/// round button that collapses the map.
+class _MapSearchBar extends StatefulWidget {
+  const _MapSearchBar({required this.shown, required this.total, required this.onChanged, required this.onCollapse});
+  final int shown;
+  final int total;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onCollapse;
+
+  @override
+  State<_MapSearchBar> createState() => _MapSearchBarState();
+}
+
+class _MapSearchBarState extends State<_MapSearchBar> {
+  final _controller = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    _controller.clear();
+    widget.onChanged('');
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    final focused = _focus.hasFocus;
+    final filtered = widget.shown != widget.total;
+    const shadow = [BoxShadow(color: Color(0x330A0C0F), blurRadius: 24, offset: Offset(0, 8))];
+    return Row(
+      spacing: 10,
+      children: [
+        Expanded(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: 52,
+            padding: const EdgeInsets.only(left: 16, right: 8),
+            decoration: BoxDecoration(
+              color: t.surf,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: focused ? t.acc : t.line, width: focused ? 2 : 1),
+              boxShadow: shadow,
+            ),
+            child: Row(
+              spacing: 10,
+              children: [
+                BmsIcon(SvcIcons.search, size: 19, color: focused ? t.accText : t.mute, strokeWidth: 2.2),
+                Expanded(
+                  child: TextField(
+                    key: const Key('stations-search'),
+                    controller: _controller,
+                    focusNode: _focus,
+                    onChanged: (v) {
+                      widget.onChanged(v);
+                      setState(() {});
+                    },
+                    textInputAction: TextInputAction.search,
+                    style: SvcText.s(15, color: t.text, weight: FontWeight.w600),
+                    cursorColor: t.accText,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      hintText: 'Search station or area',
+                      hintStyle: SvcText.s(15, color: t.mute, weight: FontWeight.w500),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+                if (_controller.text.isNotEmpty)
+                  Semantics(
+                    button: true,
+                    label: 'Clear search',
+                    child: BmsPressable(
+                      onTap: _clear,
+                      borderRadius: BorderRadius.circular(999),
+                      decoration: BoxDecoration(color: t.surf2),
+                      child: SizedBox.square(
+                        dimension: 28,
+                        child: Center(child: BmsIcon(BmsIcons.close, size: 13, color: t.text, strokeWidth: 2.6)),
+                      ),
+                    ),
+                  ),
+                Semantics(
+                  label: '${widget.shown} of ${widget.total} stations shown',
+                  excludeSemantics: true,
+                  child: Container(
+                    height: 30,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: filtered ? t.acc : t.surf2,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Text(
+                      filtered ? '${widget.shown}/${widget.total}' : '${widget.total}',
+                      style: SvcText.s(12, color: filtered ? t.onAcc : t.mute, weight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Semantics(
+          button: true,
+          label: 'Collapse map',
+          excludeSemantics: true,
+          child: BmsPressable(
+            onTap: widget.onCollapse,
+            borderRadius: BorderRadius.circular(26),
+            decoration: BoxDecoration(
+              color: t.surf,
+              boxShadow: shadow,
+              border: Border.all(color: t.line),
+            ),
+            child: SizedBox.square(
+              dimension: 52,
+              child: Center(
+                child: BmsIcon('M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7', size: 19, color: t.text, strokeWidth: 2),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -33,10 +33,10 @@ class BatteriesCard extends StatelessWidget {
       excludeSemantics: true,
       child: SmCard(
         onTap: () => showBatteriesSheet(context, s),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
+          spacing: 6,
           children: [
             Text(
               'Batteries',
@@ -44,12 +44,12 @@ class BatteriesCard extends StatelessWidget {
             ),
             Center(
               child: SmRing(
-                size: 80,
-                thickness: 9,
+                size: 66,
+                thickness: 8,
                 // Empty bays show as track, so the ring reads "how full".
                 total: s.packs + s.empty,
                 slices: [SmSlice(s.ready, sm.ready), SmSlice(s.charging, sm.charging), SmSlice(s.faulted, sm.fault)],
-                center: SmRingCenter('${s.packs}', 'packs', fontSize: 20),
+                center: SmRingCenter('${s.packs}', 'packs', fontSize: 18),
               ),
             ),
             SmBatteryKey(
@@ -83,7 +83,7 @@ class SwapsTodayCard extends StatelessWidget {
     final peak = HomeMetrics.hourLabel(series.peakHour);
     return SmCard(
       semanticLabel: '$total swaps today, $changeText vs yesterday, peak at $peak',
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,7 +100,7 @@ class SwapsTodayCard extends StatelessWidget {
               children: [
                 Text(
                   '$total',
-                  style: SmType.metric(28).copyWith(color: t.text),
+                  style: SmType.metric(26).copyWith(color: t.text),
                 ),
                 Text(
                   changeText,
@@ -116,7 +116,7 @@ class SwapsTodayCard extends StatelessWidget {
             SmBars(
               // A List<num> on purpose: SmBars reduces with math.max, which throws on a List<int>.
               values: <num>[...series.values],
-              height: 64,
+              height: 38,
               startLabel: HomeMetrics.hourLabel(HomeMetrics.firstHour).replaceAll(' ', ''),
               endLabel: 'Now',
             ),

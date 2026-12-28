@@ -18,9 +18,14 @@ import '../../domain/wo_filters.dart';
 import '../cubit/work_orders_cubit.dart';
 import '../widgets/wo_list_card.dart';
 
-/// Route for tapping a work order in SM lists: Resolved → Verify, else detail.
-String smRouteForWorkOrder(WorkOrder wo) =>
-    wo.status == WorkOrderStatus.resolved ? Routes.smVerify(wo.id) : Routes.smWorkOrder(wo.id);
+/// Route for tapping a work order in SM lists, as on the SM 02 board:
+/// Unassigned → Assign engineer (SM 05), Resolved / To verify → Verify and
+/// close (SM 06), everything else → the work order (SM 04).
+String smRouteForWorkOrder(WorkOrder wo) => switch (wo.status) {
+  WorkOrderStatus.unassigned => Routes.smAssign(wo.id),
+  WorkOrderStatus.resolved => Routes.smVerify(wo.id),
+  _ => Routes.smWorkOrder(wo.id),
+};
 
 /// SM 02 Work orders (tab).
 class WorkOrdersPage extends StatelessWidget {
@@ -84,7 +89,6 @@ class _WorkOrdersViewState extends State<_WorkOrdersView> {
               const OnboardingListCard()
             else ...[
               _BoardTabs(items: s.items, selected: board, onTap: (b) => setState(() => _board = b)),
-              const _FlowStrip(),
             ],
             if (!_onboarding)
               SvcAsync(
@@ -102,8 +106,13 @@ class _WorkOrdersViewState extends State<_WorkOrdersView> {
                     : Column(
                         children: [
                           for (final (i, wo) in list.indexed) ...[
-                            if (i > 0) const SizedBox(height: 10),
-                            WoListCard(workOrder: wo, now: now, onTap: () => context.push(smRouteForWorkOrder(wo))),
+                            if (i > 0) const SizedBox(height: 8),
+                            WoListCard(
+                              workOrder: wo,
+                              now: now,
+                              onTap: () => context.push(smRouteForWorkOrder(wo)),
+                              onAssign: () => context.push(Routes.smAssign(wo.id)),
+                            ),
                           ],
                         ],
                       ),
@@ -329,26 +338,26 @@ class _ModeToggle extends StatelessWidget {
 }
 
 /// New → Assigned → Repairing → Verify → Closed hint line.
-class _FlowStrip extends StatelessWidget {
-  const _FlowStrip();
+// class _FlowStrip extends StatelessWidget {
+//   const _FlowStrip();
 
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    final style = SvcText.s(11, color: t.mute, weight: FontWeight.w600);
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      runSpacing: 4,
-      children: [
-        for (final (i, label) in WoListCard.stages.indexed) ...[
-          if (i > 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Text('→', style: style),
-            ),
-          Text(label, style: style),
-        ],
-      ],
-    );
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     final t = context.bms;
+//     final style = SvcText.s(11, color: t.mute, weight: FontWeight.w600);
+//     return Wrap(
+//       crossAxisAlignment: WrapCrossAlignment.center,
+//       runSpacing: 4,
+//       children: [
+//         for (final (i, label) in WoListCard.stages.indexed) ...[
+//           if (i > 0)
+//             Padding(
+//               padding: const EdgeInsets.symmetric(horizontal: 6),
+//               child: Text('→', style: style),
+//             ),
+//           Text(label, style: style),
+//         ],
+//       ],
+//     );
+//   }
+// }

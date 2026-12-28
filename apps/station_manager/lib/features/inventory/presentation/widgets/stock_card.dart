@@ -52,144 +52,131 @@ class InventoryOverview extends StatelessWidget {
     final low = stock.where((s) => s.lowStock).length;
     final parts = [
       (SmPackStatus.ready, ready, sm.ready),
-      (SmPackStatus.charging, charging, sm.charging),
       (SmPackStatus.fault, fault, sm.fault),
       (SmPackStatus.empty, empty, sm.track),
     ];
+    final readyShare = packs == 0 ? 0 : (ready * 100 / packs).round();
     return SmCard(
-      radius: 24,
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+      radius: 28,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: 10,
         children: [
-          Semantics(
-            label: '$packs packs in $bays bays across ${stock.length} stations, live',
-            excludeSemantics: true,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 4,
-                    children: [
-                      Text(
-                        'All packs',
-                        style: BmsType.caption.copyWith(color: t.mute, fontSize: 12, fontWeight: FontWeight.w600),
-                      ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        spacing: 6,
-                        children: [
-                          Text(
-                            '$packs',
-                            style: SmType.heroMetric(40).copyWith(color: t.text),
-                          ),
-                          Flexible(
-                            child: Text(
-                              'in $bays bays · ${stock.length} stations',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: BmsType.caption.copyWith(color: t.mute, fontSize: 13),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'ALL PACKS · ${stock.length} stations · $readyShare% ready',
+                  style: BmsType.caption.copyWith(
+                    color: t.mute,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.9,
                   ),
                 ),
-                const _LivePill(),
-              ],
-            ),
+              ),
+              const _LivePill(),
+            ],
           ),
           Semantics(
-            label: parts.map((p) => '${p.$2} ${p.$1.label.toLowerCase()}').join(', '),
+            label:
+                '$packs packs in $bays bays across ${stock.length} stations, live. '
+                '${parts.map((p) => '${p.$2} ${p.$1.label.toLowerCase()}').join(', ')}',
             excludeSemantics: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 10,
+            child: Row(
+              spacing: 16,
               children: [
                 GrowX(
-                  child: SizedBox(
-                    height: 14,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 3,
+                  child: SmRing(
+                    size: 84,
+                    thickness: 10,
+                    slices: [for (final p in parts) SmSlice(p.$2, p.$3)],
+                    center: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (final p in parts)
-                          if (p.$2 > 0)
-                            Expanded(
-                              flex: p.$2,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(color: p.$3, borderRadius: BorderRadius.circular(5)),
-                              ),
-                            ),
+                        Text('$packs', style: SmType.heroMetric(26).copyWith(color: t.text, height: 1)),
+                        Text(
+                          'packs',
+                          style: BmsType.caption.copyWith(color: t.mute, fontSize: 11, fontWeight: FontWeight.w600),
+                        ),
                       ],
                     ),
                   ),
                 ),
-                Row(
-                  children: [
-                    for (final p in parts)
-                      Expanded(
-                        child: Row(
-                          spacing: 5,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 6,
+                    children: [
+                      for (final p in parts)
+                        Row(
+                          spacing: 8,
                           children: [
-                            SmBattery.sideways(status: p.$1),
-                            Flexible(
-                              child: Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: '${p.$2}',
-                                      style: TextStyle(color: t.text, fontWeight: FontWeight.w700),
-                                    ),
-                                    TextSpan(text: ' ${p.$1.label.toLowerCase()}'),
-                                  ],
-                                ),
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(color: p.$3, shape: BoxShape.circle),
+                            ),
+                            Expanded(
+                              child: Text(
+                                p.$1.label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: BmsType.caption.copyWith(color: t.mute, fontSize: 11),
+                                style: BmsType.caption.copyWith(
+                                  color: t.mute,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
+                            ),
+                            Text(
+                              '${p.$2}',
+                              style: SmType.metric(16).copyWith(color: t.text, height: 1),
                             ),
                           ],
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: _OverviewTile(
-                  icon: SmIcons.tick,
-                  value: '$ready',
-                  label: 'Ready to swap',
-                  color: sm.linkText,
-                ),
+          DecoratedBox(
+            decoration: BoxDecoration(color: sm.soft, borderRadius: BorderRadius.circular(20)),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _OverviewTile(
+                      icon: SmIcons.tick,
+                      value: '$ready',
+                      label: 'Ready to swap',
+                      color: sm.linkText,
+                    ),
+                  ),
+                  VerticalDivider(width: 1, thickness: 1, color: t.line, indent: 12, endIndent: 12),
+                  Expanded(
+                    child: _OverviewTile(
+                      icon: BmsIcons.truck,
+                      value: '$incoming',
+                      label: 'On the way',
+                      color: incoming == 0 ? t.mute : sm.charging,
+                    ),
+                  ),
+                  VerticalDivider(width: 1, thickness: 1, color: t.line, indent: 12, endIndent: 12),
+                  Expanded(
+                    child: _OverviewTile(
+                      icon: SmIcons.alertTriangle,
+                      value: '$low',
+                      label: low == 1 ? 'Station low' : 'Stations low',
+                      color: low == 0 ? t.mute : sm.reserved,
+                    ),
+                  ),
+                ],
               ),
-              Expanded(
-                child: _OverviewTile(
-                  icon: BmsIcons.truck,
-                  value: '$incoming',
-                  label: 'On the way',
-                  color: incoming == 0 ? t.mute : sm.charging,
-                ),
-              ),
-              Expanded(
-                child: _OverviewTile(
-                  icon: SmIcons.alertTriangle,
-                  value: '$low',
-                  label: low == 1 ? 'Station low' : 'Stations low',
-                  color: low == 0 ? t.mute : sm.reserved,
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -230,7 +217,7 @@ class _LivePill extends StatelessWidget {
   }
 }
 
-/// Tinted tile: icon chip, big value, small label.
+/// Flat stat cell inside the soft strip: icon, big value, small label.
 class _OverviewTile extends StatelessWidget {
   const _OverviewTile({required this.icon, required this.value, required this.label, required this.color});
   final String icon;
@@ -244,34 +231,28 @@ class _OverviewTile extends StatelessWidget {
     return Semantics(
       label: '$value $label',
       excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: context.smTint(color), borderRadius: BorderRadius.circular(18)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: 2,
           children: [
-            Container(
-              width: 28,
-              height: 28,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: t.surf, borderRadius: BorderRadius.circular(9)),
-              child: BmsIcon(icon, size: 15, color: color, strokeWidth: 2.2),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 6,
               children: [
+                BmsIcon(icon, size: 16, color: color, strokeWidth: 2.2),
                 Text(
                   value,
-                  style: SmType.metric(22).copyWith(color: t.text, height: 1.1),
-                ),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: BmsType.caption.copyWith(color: t.mute, fontSize: 11, fontWeight: FontWeight.w600),
+                  style: SmType.metric(22).copyWith(color: t.text, height: 1),
                 ),
               ],
+            ),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: BmsType.caption.copyWith(color: t.mute, fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ],
         ),

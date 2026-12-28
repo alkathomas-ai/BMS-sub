@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -6,6 +7,24 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Google Maps key (bms_maps). Never committed: it arrives as a dart-define,
+// normally from the git-ignored config/env/<env>.local.json passed with
+// --dart-define-from-file (or --dart-define=... in CI). Flutter hands every
+// dart-define to Gradle base64-encoded in the "dart-defines" property.
+// SERVICE_GOOGLE_MAPS_API_KEY (this app only) wins over the shared
+// GOOGLE_MAPS_API_KEY.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.mapNotNull { runCatching { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }.getOrNull() }
+        ?.mapNotNull { entry -> entry.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }
+        ?.toMap()
+        ?: emptyMap()
+val googleMapsApiKey: String =
+    listOf("SERVICE_GOOGLE_MAPS_API_KEY", "GOOGLE_MAPS_API_KEY")
+        .firstNotNullOfOrNull { name -> dartDefines[name]?.takeIf { it.isNotEmpty() } }
+        ?: ""
 
 android {
     namespace = "com.ice.bms.service_app"
@@ -27,6 +46,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Google Maps key from the dart-defines (see above); empty without one.
+        manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey
     }
 
     // Release signing comes from android/key.properties (never committed).

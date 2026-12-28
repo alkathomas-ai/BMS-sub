@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bms_auth/bms_auth.dart';
 import 'package:bms_core/bms_core.dart';
 import 'package:bms_widgets/bms_widgets.dart';
@@ -21,7 +19,6 @@ import '../widgets/fleet_cards.dart';
 import '../widgets/home_header.dart';
 import '../widgets/live_job_card.dart';
 import '../widgets/role_card.dart';
-import '../widgets/station_strip.dart';
 
 /// Home dashboard (brief §3.1): the first screen after sign-in.
 class HomePage extends StatelessWidget {
@@ -61,7 +58,12 @@ class HomePage extends StatelessWidget {
     );
     final job = HomeMetrics.featured(s.liveWorkOrders, s.stations.map((st) => st.id));
 
+    // Tuned so the whole dashboard fits one phone screen (no scrolling on
+    // ~800dp-tall phones); the page still scrolls on very short screens or
+    // with a large font.
     return SmScrollPage(
+      gap: 10,
+      spread: true,
       bottomPadding: SmScrollPage.navPadding,
       children: [
         header,
@@ -88,7 +90,7 @@ class HomePage extends StatelessWidget {
           index: 3,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
+            spacing: 8,
             children: [
               SmSectionLabel(
                 'Work orders',
@@ -102,42 +104,20 @@ class HomePage extends StatelessWidget {
             ],
           ),
         ),
-        FadeUp(
-          index: 4,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              SmSectionLabel('My stations', actionLabel: 'View details', onAction: () => context.go(Routes.stations)),
-              if (s.stations.isEmpty)
-                const SmEmpty(message: 'No stations are assigned to you yet.', icon: BmsIcons.cabinet)
-              else
-                StationStrip(stations: s.stations),
-            ],
-          ),
-        ),
-        FadeUp(
-          index: 5,
-          child: Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: SmPrimaryButton(
-                  label: 'Report fault',
-                  icon: BmsIcons.plus,
-                  onPressed: () => unawaited(context.push(Routes.reportFault())),
-                ),
-              ),
-              Expanded(
-                child: SmSecondaryButton(
-                  label: 'Request packs',
-                  icon: BmsIcons.box,
-                  onPressed: () => context.go(Routes.inventory),
-                ),
-              ),
-            ],
-          ),
-        ),
+        // FadeUp(
+        //   index: 4,
+        //   child: Column(
+        //     crossAxisAlignment: CrossAxisAlignment.stretch,
+        //     spacing: 10,
+        //     children: [
+        //       SmSectionLabel('My stations', actionLabel: 'View details', onAction: () => context.go(Routes.stations)),
+        //       if (s.stations.isEmpty)
+        //         const SmEmpty(message: 'No stations are assigned to you yet.', icon: BmsIcons.cabinet)
+        //       else
+        //         StationStrip(stations: s.stations),
+        //     ],
+        //   ),
+        // ),
       ],
     );
   }

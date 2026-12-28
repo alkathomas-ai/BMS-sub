@@ -13,6 +13,7 @@ class SmScrollPage extends StatelessWidget {
     this.bottomPadding = 40,
     this.bottomBar,
     this.overlay,
+    this.spread = false,
   });
 
   /// Bottom padding for tab roots (clears the floating nav pill).
@@ -26,6 +27,11 @@ class SmScrollPage extends StatelessWidget {
   final Widget? bottomBar;
   final Widget? overlay;
 
+  /// When the content is shorter than the screen, spread it out evenly (extra
+  /// space goes between the children) instead of leaving it empty at the bottom.
+  /// Longer content still scrolls.
+  final bool spread;
+
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
@@ -35,9 +41,22 @@ class SmScrollPage extends StatelessWidget {
         children: [
           SafeArea(
             bottom: false,
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, bottomBar == null ? bottomPadding : 130),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: children),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final pad = EdgeInsets.fromLTRB(20, 12, 20, bottomBar == null ? bottomPadding : 130);
+                return SingleChildScrollView(
+                  padding: pad,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: spread ? box.maxHeight - pad.vertical : 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisAlignment: spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+                      spacing: gap,
+                      children: children,
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           if (bottomBar != null) Positioned(left: 0, right: 0, bottom: 0, child: SmBottomBar(child: bottomBar!)),

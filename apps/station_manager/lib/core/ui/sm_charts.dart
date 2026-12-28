@@ -69,19 +69,26 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final arcRect = rect.deflate(thickness / 2);
+    final w = bmsThin(thickness);
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = thickness;
-    canvas.drawArc(arcRect, 0, math.pi * 2, false, p..color = track);
+      ..strokeWidth = w
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(arcRect, 0, math.pi * 2, false, p..color = track.withValues(alpha: 0.7));
     final sum = total ?? slices.fold<num>(0, (a, s) => a + s.value);
     if (sum <= 0) return;
+    final live = [
+      for (final (i, s) in slices.indexed)
+        if (s.value > 0) (i, s),
+    ];
+    final radius = arcRect.width / 2;
+    // Hairline slices with a small gap.
+    final gap = live.length > 1 ? w / 2 / radius + 0.07 : 0.0;
     var start = -math.pi / 2;
-    for (final s in slices) {
-      if (s.value <= 0) continue;
+    for (final (_, s) in live) {
       final sweep = math.pi * 2 * s.value / sum;
-      // A hairline gap between slices, like the SVG dash offsets.
-      final gap = slices.where((x) => x.value > 0).length > 1 ? 0.02 : 0.0;
-      canvas.drawArc(arcRect, start + gap / 2, math.max(0, sweep - gap), false, p..color = s.color);
+      final inner = math.max(0.02, sweep - gap * 2);
+      paintBmsArc(canvas, arcRect, start: start + (sweep - inner) / 2, sweep: inner, color: s.color, stroke: w);
       start += sweep;
     }
   }
@@ -211,8 +218,8 @@ class _GrowY extends StatelessWidget {
   }
 }
 
-/// Thin stacked bar (e.g. ready / charging / fault / empty per station),
-/// 2px gaps, rounded ends.
+/// Thin segmented line (e.g. ready / charging / fault / empty per station):
+/// hairline segments with gaps.
 class SmStackedBar extends StatelessWidget {
   const SmStackedBar({super.key, required this.slices, this.height = 8, this.semanticLabel});
   final List<SmSlice> slices;
@@ -220,35 +227,52 @@ class SmStackedBar extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
-    final visible = slices.where((s) => s.value > 0).toList();
-    return Semantics(
-      label: semanticLabel,
-      excludeSemantics: semanticLabel != null,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(height / 2),
-        child: SizedBox(
-          height: height,
-          width: double.infinity,
-          child: visible.isEmpty
-              ? ColoredBox(color: context.sm.track)
-              : Row(
-                  // Stretch so the plain ColoredBox segments take the bar's
-                  // height (they have no intrinsic size).
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 2,
-                  children: [
-                    for (final s in visible)
-                      Expanded(
-                        flex: math.max(1, (s.value * 100).round()),
-                        child: ColoredBox(color: s.color),
-                      ),
-                  ],
-                ),
-        ),
-      ),
-    );
+  Widget build(BuildContext context) => Semantics(
+    label: semanticLabel,
+    excludeSemantics: semanticLabel != null,
+    child: SizedBox(
+      height: 16,
+      width: double.infinity,
+      child: CustomPaint(painter: _SegLinePainter(slices, context.sm.track)),
+    ),
+  );
+}
+
+class _SegLinePainter extends CustomPainter {
+  _SegLinePainter(this.slices, this.track);
+  final List<SmSlice> slices;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height / 2;
+    const w = 3.0;
+    const gap = 4.0;
+    const pad = 3.0;
+    final live = [
+      for (final (i, s) in slices.indexed)
+        if (s.value > 0) (i, s),
+    ];
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeCap = StrokeCap.round;
+    if (live.isEmpty) {
+      canvas.drawLine(Offset(pad, y), Offset(size.width - pad, y), line..color = track);
+      return;
+    }
+    final sum = live.fold<num>(0, (a, e) => a + e.$2.value);
+    final usable = size.width - pad * 2 - gap * (live.length - 1);
+    var x = pad;
+    for (final (_, s) in live) {
+      final len = math.max(2.0, usable * s.value / sum);
+      canvas.drawLine(Offset(x, y), Offset(x + len, y), line..color = s.color);
+      x += len + gap;
+    }
   }
+
+  @override
+  bool shouldRepaint(_SegLinePainter old) => true;
 }
 
 /// Horizontal meter: a track with a [value] fill (0–1) and an optional
@@ -438,16 +462,18 @@ class _LinePainter extends CustomPainter {
       ..strokeWidth = 1;
     for (var i = 0; i <= 2; i++) {
       final gy = size.height * i / 2;
-      canvas.drawLine(Offset(0, gy), Offset(size.width, gy), gridP);
+      for (var dx = 0.0; dx < size.width; dx += 6) {
+        canvas.drawLine(Offset(dx, gy), Offset(math.min(dx + 2, size.width), gy), gridP);
+      }
     }
     final solid = (solidUntil ?? points.length - 1).clamp(1, points.length - 1);
-    final line = Path()..moveTo(x(0), y(points[0]));
-    for (var i = 1; i <= solid; i++) {
-      line.lineTo(x(i), y(points[i]));
-    }
+    final pts = [for (var i = 0; i <= solid; i++) Offset(x(i), y(points[i]))];
+    final line = bmsSmoothPath(pts);
+    final now = pts.last;
+    final l = limit;
     if (fill) {
       final area = Path.from(line)
-        ..lineTo(x(solid), size.height)
+        ..lineTo(now.dx, size.height)
         ..lineTo(0, size.height)
         ..close();
       canvas.drawPath(
@@ -456,48 +482,47 @@ class _LinePainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [color.withValues(alpha: 0.18), color.withValues(alpha: 0)],
+            colors: [color.withValues(alpha: 0.16), color.withValues(alpha: 0.0)],
           ).createShader(Offset.zero & size),
       );
     }
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
+      ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    final l = limit;
+    Paint gradientStroke(Color c) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..shader = LinearGradient(
+        colors: [bmsGradientStart(c), c],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     if (l != null && overColor != null) {
       // Below the limit in [color], above it in [overColor].
       final ly = y(l);
       canvas
         ..save()
         ..clipRect(Rect.fromLTRB(0, ly, size.width, size.height))
-        ..drawPath(line, stroke..color = color)
+        ..drawPath(line, gradientStroke(color))
         ..restore()
         ..save()
         ..clipRect(Rect.fromLTRB(0, 0, size.width, ly))
         ..drawPath(line, stroke..color = overColor!)
         ..restore();
     } else {
-      canvas.drawPath(line, stroke..color = color);
+      canvas.drawPath(line, gradientStroke(color));
     }
     if (solid < points.length - 1) {
+      final rest = [for (var i = solid; i < points.length; i++) Offset(x(i), y(points[i]))];
       final dots = Paint()..color = color.withValues(alpha: 0.7);
-      for (var i = solid; i < points.length - 1; i++) {
-        final a = Offset(x(i), y(points[i]));
-        final b = Offset(x(i + 1), y(points[i + 1]));
-        final steps = ((b - a).distance / 7).floor();
-        for (var k = 1; k <= steps; k++) {
-          canvas.drawCircle(Offset.lerp(a, b, k / steps)!, 1.6, dots);
+      for (final m in bmsSmoothPath(rest).computeMetrics()) {
+        for (var d = 0.0; d < m.length; d += 7) {
+          canvas.drawCircle(m.getTangentForOffset(d)!.position, 1.6, dots);
         }
       }
     }
-    // "Now" dot at the end of the solid part.
-    final now = Offset(x(solid), y(points[solid]));
-    final nowColor = l != null && overColor != null && points[solid] > l ? overColor! : color;
-    canvas
-      ..drawCircle(now, 6, Paint()..color = nowColor.withValues(alpha: 0.2))
-      ..drawCircle(now, 3.5, Paint()..color = nowColor);
     if (l != null) {
       final ly = y(l);
       final dash = Paint()

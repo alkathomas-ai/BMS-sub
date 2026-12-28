@@ -326,24 +326,24 @@ class _EngineerCard extends StatelessWidget {
                                     children: [
                                       Text('$done/$jobs', style: SvcText.strong(14, t.text)),
                                       const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            for (var k = 0; k < 4; k++) ...[
-                                              if (k > 0) const SizedBox(width: 2),
-                                              Expanded(
-                                                child: Container(
-                                                  height: 6,
-                                                  decoration: BoxDecoration(
-                                                    color: k < done ? t.accText : (k < jobs ? t.info : t.surf2),
-                                                    borderRadius: BorderRadius.circular(3),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
+                                      //   Expanded(
+                                      //     child: Row(
+                                      //       children: [
+                                      //         for (var k = 0; k < 4; k++) ...[
+                                      //           if (k > 0) const SizedBox(width: 2),
+                                      //           Expanded(
+                                      //             child: Container(
+                                      //               height: 6,
+                                      //               decoration: BoxDecoration(
+                                      //                 color: k < done ? t.accText : (k < jobs ? t.info : t.surf2),
+                                      //                 borderRadius: BorderRadius.circular(3),
+                                      //               ),
+                                      //             ),
+                                      //           ),
+                                      //         ],
+                                      //       ],
+                                      //     ),
+                                      //   ),
                                     ],
                                   ),
                                 ),

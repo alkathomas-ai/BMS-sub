@@ -17,6 +17,7 @@ dependencies:
   bms_auth: any
   bms_theme: any
   bms_widgets: any
+  bms_maps: any
   bms_realtime: any
   bms_shared: any
   flutter_bloc: ^9.1.1

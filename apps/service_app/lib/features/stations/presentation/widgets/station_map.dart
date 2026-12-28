@@ -1,8 +1,11 @@
+import 'package:bms_maps/bms_maps.dart';
 import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/config/maps_config.dart';
 import '../../../../core/widgets/widgets.dart';
+import 'station_google_map.dart';
 import 'station_status.dart';
 
 /// One marker on the stations map.
@@ -14,6 +17,7 @@ class StationMapSite {
     required this.color,
     this.hot = false,
     this.onTap,
+    this.position,
   });
   final String id;
   final String name;
@@ -23,6 +27,9 @@ class StationMapSite {
   final Color color;
   final bool hot;
   final VoidCallback? onTap;
+
+  /// Real position; sites that have one show on the Google map.
+  final LatLng? position;
 }
 
 /// Stylised v2 city map (water, parks, blocks, roads) with station pins.
@@ -37,6 +44,8 @@ class StationMap extends StatelessWidget {
     this.radius = 24,
     this.height,
     this.children = const [],
+    this.interactive = false,
+    this.mapPadding = EdgeInsets.zero,
   });
 
   final List<StationMapSite> sites;
@@ -48,9 +57,30 @@ class StationMap extends StatelessWidget {
   /// Overlay widgets (legend, buttons) stacked above the pins.
   final List<Widget> children;
 
+  /// Full-screen map: the Google map takes every pan / pinch.
+  final bool interactive;
+
+  /// Space under overlaid controls on the Google map.
+  final EdgeInsets mapPadding;
+
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
+    if (serviceGoogleMapsEnabled && sites.any((s) => s.position != null)) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: SizedBox(
+          height: height,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              StationGoogleMap(sites: sites, selectedId: selectedId, interactive: interactive, padding: mapPadding),
+              ...children,
+            ],
+          ),
+        ),
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: SizedBox(

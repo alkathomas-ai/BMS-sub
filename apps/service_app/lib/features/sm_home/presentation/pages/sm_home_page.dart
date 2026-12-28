@@ -80,8 +80,8 @@ class _HomeView extends StatelessWidget {
               _OpenJobs(state: s, now: now),
               _NeedsYou(state: s, now: now),
               const _OnboardingProgress(),
-              _Engineers(engineers: s.engineers),
-              const _BottomCtas(),
+              // _Engineers(engineers: s.engineers),
+              _BottomCtas(toVerify: s.toVerify),
             ],
           ],
         );
@@ -108,27 +108,27 @@ class _HeroCard extends StatelessWidget {
         'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
         t.bad,
         t.badBg,
-        () => firstIssue == null ? context.go(Routes.smWorkOrders) : context.push(Routes.smIssue(firstIssue.id)),
+        // () => firstIssue == null ? context.go(Routes.smWorkOrders) : context.push(Routes.smIssue(firstIssue.id)),
       ),
       (
         'Assign',
         'M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6',
         t.info,
         t.infoBg,
-        () => unassigned.isEmpty
-            ? context.go(Routes.smWorkOrdersFiltered('Unassigned'))
-            : context.push(Routes.smAssign(unassigned.first.id)),
+        // () => unassigned.isEmpty
+        //     ? context.go(Routes.smWorkOrdersFiltered('Unassigned'))
+        //     : context.push(Routes.smAssign(unassigned.first.id)),
       ),
       (
         'Verify',
         'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
         t.accText,
         t.chip,
-        () => state.toVerify.length == 1
-            ? context.push(Routes.smVerify(state.toVerify.first.id))
-            : context.go(Routes.smWorkOrdersFiltered('To verify')),
+        // () => state.toVerify.length == 1
+        //     ? context.push(Routes.smVerify(state.toVerify.first.id))
+        //     : context.go(Routes.smWorkOrdersFiltered('To verify')),
       ),
-      ('Onboard', 'M4 20V8l8-5 8 5v12M12 11v6M9 14h6', t.warn, t.warnBg, () => context.push(Routes.smOnboarding)),
+      ('Onboard', 'M4 20V8l8-5 8 5v12M12 11v6M9 14h6', t.warn, t.warnBg),
     ];
     return Container(
       padding: const EdgeInsets.all(18),
@@ -181,18 +181,18 @@ class _HeroCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              for (final (i, (label, icon, fg, bg, onTap)) in actions.indexed) ...[
+              for (final (i, (label, icon, fg, bg)) in actions.indexed) ...[
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
                   child: Semantics(
                     button: true,
                     label: label,
                     excludeSemantics: true,
-                    child: BmsPressable(
-                      key: ValueKey('quick-$label'),
-                      onTap: onTap,
-                      borderRadius: BorderRadius.circular(16),
-                      decoration: BoxDecoration(color: t.bg),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: t.bg,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
                         child: Column(
@@ -275,8 +275,10 @@ class _CabinetPainter extends CustomPainter {
 }
 
 /// v2 "Open jobs" card: 2x2 owner-tagged tiles and the oldest-waiting strip.
+
 class _OpenJobs extends StatelessWidget {
   const _OpenJobs({required this.state, required this.now});
+
   final SmHomeState state;
   final DateTime now;
 
@@ -285,44 +287,50 @@ class _OpenJobs extends StatelessWidget {
     final t = context.bms;
     final g = state.groups;
     final verify = state.toVerify.length;
-    // (label, count, owner, colour, bg, icon, filter)
+
+    // (label, count, colour, background, icon, filter)
     final jobs = [
       (
         'New',
         g['Unassigned']!,
-        'You',
         t.bad,
         t.badBg,
-        t.accText,
         'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
         'Unassigned',
       ),
       (
         'In repair',
         g['Assigned']! + g['Repairing']!,
-        'Engineer',
         t.info,
         t.infoBg,
-        t.info,
         'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
         'Repairing',
       ),
       (
         'To verify',
         verify,
-        'You',
         t.accText,
         t.chip,
-        t.accText,
         'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
         'To verify',
       ),
-      ('Escalated', g['Escalated']!, 'Admin', t.warn, t.warnBg, t.warn, 'M12 19V5M5 12l7-7 7 7', 'Escalated'),
+      (
+        'Escalated',
+        g['Escalated']!,
+        t.warn,
+        t.warnBg,
+        'M12 19V5M5 12l7-7 7 7',
+        'Escalated',
+      ),
     ];
+
     final total = jobs.fold<int>(0, (a, j) => a + j.$2);
+
     final open = state.workOrders.where((w) => WoTab.open.includes(w.status)).toList()
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+
     final oldest = open.isEmpty ? null : open.first;
+
     return BmsCard(
       radius: 24,
       padding: const EdgeInsets.all(16),
@@ -333,24 +341,43 @@ class _OpenJobs extends StatelessWidget {
         children: [
           Row(
             children: [
-              Flexible(
-                child: Text('Open jobs', maxLines: 1, overflow: TextOverflow.ellipsis, style: SvcText.strong(16, t.text)),
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'Open jobs',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: SvcText.strong(16, t.text),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text('$total', style: SvcText.strong(16, t.mute)),
+                  ],
+                ),
               ),
-              const SizedBox(width: 8),
-              Text('$total', style: SvcText.strong(16, t.mute)),
-              const Spacer(),
               Text(
-                'Board',
-                style: SvcText.s(13, color: t.accText, weight: FontWeight.w700),
+                'View all',
+                style: SvcText.s(
+                  13,
+                  color: t.accText,
+                  weight: FontWeight.w700,
+                ),
               ),
-              BmsIcon(BmsIcons.chevron, size: 14, color: t.accText, strokeWidth: 2.4),
+              BmsIcon(
+                BmsIcons.chevron,
+                size: 14,
+                color: t.accText,
+                strokeWidth: 2.4,
+              ),
             ],
           ),
           const SizedBox(height: 12),
           SvcGrid(
             gap: 8,
             children: [
-              for (final (l, n, own, c, bg, oc, icon, filter) in jobs)
+              for (final (l, n, c, bg, icon, filter) in jobs)
                 BmsPressable(
                   key: ValueKey(filter),
                   onTap: () => context.go(Routes.smWorkOrdersFiltered(filter)),
@@ -374,28 +401,20 @@ class _OpenJobs extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.baseline,
-                                textBaseline: TextBaseline.alphabetic,
-                                children: [
-                                  Text('$n', style: SvcText.strong(22, c).copyWith(height: 1)),
-                                  const Spacer(),
-                                  Flexible(
-                                    child: Text(
-                                      own,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: SvcText.s(10, color: oc, weight: FontWeight.w800),
-                                    ),
-                                  ),
-                                ],
+                              Text(
+                                '$n',
+                                style: SvcText.strong(22, c),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 l,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: SvcText.s(12, color: t.text, weight: FontWeight.w700),
+                                style: SvcText.s(
+                                  12,
+                                  color: t.text,
+                                  weight: FontWeight.w700,
+                                ),
                               ),
                             ],
                           ),
@@ -409,11 +428,21 @@ class _OpenJobs extends StatelessWidget {
           if (oldest != null) ...[
             const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+              decoration: BoxDecoration(
+                color: t.bg,
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Row(
                 children: [
-                  BmsIcon(BmsIcons.clock, size: 16, color: t.bad),
+                  BmsIcon(
+                    BmsIcons.clock,
+                    size: 16,
+                    color: t.bad,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text.rich(
@@ -432,7 +461,10 @@ class _OpenJobs extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(_age(now.difference(oldest.createdAt)), style: SvcText.strong(12, t.bad)),
+                  Text(
+                    _age(now.difference(oldest.createdAt)),
+                    style: SvcText.strong(12, t.bad),
+                  ),
                 ],
               ),
             ),
@@ -443,7 +475,9 @@ class _OpenJobs extends StatelessWidget {
   }
 
   static String _age(Duration d) {
-    if (d.inDays >= 1) return '${d.inDays} day${d.inDays == 1 ? '' : 's'}';
+    if (d.inDays >= 1) {
+      return '${d.inDays} day${d.inDays == 1 ? '' : 's'}';
+    }
     return SvcFormat.hm(d);
   }
 }
@@ -488,21 +522,26 @@ class _SecHead extends StatelessWidget {
         Expanded(
           child: Semantics(header: true, child: Text(title, style: SvcText.strong(16, t.text))),
         ),
-        BmsPressable(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: SizedBox(
-            height: 32,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  action,
-                  style: SvcText.s(13, color: t.accText, weight: FontWeight.w700),
-                ),
-                const SizedBox(width: 4),
-                BmsIcon(BmsIcons.chevron, size: 14, color: t.accText, strokeWidth: 2.4),
-              ],
+        // The chevron glyph has ~5px of empty space on its right, so nudge the
+        // link right to line its visible edge up with the cards below.
+        Transform.translate(
+          offset: const Offset(5, 0),
+          child: BmsPressable(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              height: 32,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    action,
+                    style: SvcText.s(13, color: t.accText, weight: FontWeight.w700),
+                  ),
+                  const SizedBox(width: 4),
+                  BmsIcon(BmsIcons.chevron, size: 14, color: t.accText, strokeWidth: 2.4),
+                ],
+              ),
             ),
           ),
         ),
@@ -524,7 +563,6 @@ class _AttentionRow extends StatelessWidget {
     required this.action,
     required this.primary,
     required this.onTap,
-    this.who = '',
     this.urgent = false,
   });
 
@@ -539,7 +577,6 @@ class _AttentionRow extends StatelessWidget {
   final String action;
   final bool primary;
   final VoidCallback onTap;
-  final String who;
   final bool urgent;
 
   @override
@@ -564,30 +601,11 @@ class _AttentionRow extends StatelessWidget {
                   style: SvcText.s(15, color: t.text, weight: FontWeight.w700),
                 ),
                 const SizedBox(height: 2),
-                Row(
-                  children: [
-                    if (who.isNotEmpty) ...[
-                      Container(
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(color: t.surf2, shape: BoxShape.circle),
-                        alignment: Alignment.center,
-                        child: Text(
-                          who,
-                          style: SvcText.s(8, color: t.text, weight: FontWeight.w800),
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                    ],
-                    Expanded(
-                      child: Text(
-                        '$where · $due',
-                        style: SvcText.s(12, color: dueColor),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+                Text(
+                  where,
+                  style: SvcText.s(12, color: t.text),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -625,7 +643,6 @@ class _IssueRow extends StatelessWidget {
       dueColor: t.mute,
       action: 'Review',
       primary: true,
-      who: SvcFormat.initials(issue.reportedByName),
       urgent: issue.priority == Priority.high,
       onTap: () => context.push(Routes.smIssue(issue.id)),
     );
@@ -645,7 +662,7 @@ class _WoRow extends StatelessWidget {
       WorkOrderStatus.unassigned => ('Assign', true, Routes.smAssign(wo.id)),
       WorkOrderStatus.onHold => ('Review', false, Routes.smWorkOrder(wo.id)),
       WorkOrderStatus.resolved => ('Verify', false, smRouteForWorkOrder(wo)),
-      _ => ('Open', false, Routes.smWorkOrder(wo.id)),
+      _ => ('Open', false, smRouteForWorkOrder(wo)),
     };
     final (due, dueColor) = switch (wo.status) {
       WorkOrderStatus.onHold => (
@@ -670,7 +687,6 @@ class _WoRow extends StatelessWidget {
       dueColor: dueColor,
       action: action,
       primary: primary,
-      who: wo.assigneeName == null ? 'SM' : SvcFormat.initials(wo.assigneeName!),
       urgent: wo.status == WorkOrderStatus.unassigned && wo.priority == Priority.high,
       onTap: () => context.push(route),
     );
@@ -773,125 +789,126 @@ class _OnboardingProgress extends StatelessWidget {
 }
 
 /// v2 "My engineers" carousel: 150px cards with status chip and load bar.
-class _Engineers extends StatelessWidget {
-  const _Engineers({required this.engineers});
-  final List<Engineer> engineers;
+// class _Engineers extends StatelessWidget {
+//   const _Engineers({required this.engineers});
+//   final List<Engineer> engineers;
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SecHead(title: 'My engineers', action: 'View team', onTap: () => context.go(Routes.smTeam)),
-        const SizedBox(height: 10),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final e in engineers) ...[
-                  _EngineerCard(engineer: e),
-                  const SizedBox(width: 10),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     return Column(
+//       crossAxisAlignment: CrossAxisAlignment.stretch,
+//       children: [
+//         _SecHead(title: 'My engineers', action: 'View team', onTap: () => context.go(Routes.smTeam)),
+//         const SizedBox(height: 10),
+//         SingleChildScrollView(
+//           scrollDirection: Axis.horizontal,
+//           clipBehavior: Clip.none,
+//           child: IntrinsicHeight(
+//             child: Row(
+//               crossAxisAlignment: CrossAxisAlignment.stretch,
+//               children: [
+//                 for (final e in engineers) ...[
+//                   _EngineerCard(engineer: e),
+//                   const SizedBox(width: 10),
+//                 ],
+//               ],
+//             ),
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+// }
 
-class _EngineerCard extends StatelessWidget {
-  const _EngineerCard({required this.engineer});
-  final Engineer engineer;
+// class _EngineerCard extends StatelessWidget {
+//   const _EngineerCard({required this.engineer});
+//   final Engineer engineer;
 
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    final e = engineer;
-    final off = e.availability == EngineerAvailability.offline;
-    final (c, bg) = switch (e.availability) {
-      EngineerAvailability.available => (t.accText, t.chip),
-      EngineerAvailability.busy => (t.info, t.infoBg),
-      EngineerAvailability.offline => (t.mute, t.surf2),
-    };
-    final pct = (e.activeJobs / 3).clamp(0.0, 1.0);
-    return SizedBox(
-      width: 150,
-      child: Opacity(
-        opacity: off ? 0.75 : 1,
-        child: BmsCard(
-          key: ValueKey(e.id),
-          radius: 20,
-          padding: const EdgeInsets.all(12),
-          onTap: () => context.go(Routes.smTeam),
-          semanticLabel: '${e.name}, ${e.availability.label}',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(color: off ? t.surf2 : t.info, shape: BoxShape.circle),
-                    alignment: Alignment.center,
-                    child: Text(
-                      SvcFormat.initials(e.name),
-                      style: SvcText.s(12, color: off ? t.mute : t.bg, weight: FontWeight.w800),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      e.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: SvcText.strong(14, t.text),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
-                child: Text(
-                  e.availability.label,
-                  style: SvcText.s(11, color: c, weight: FontWeight.w700),
-                ),
-              ),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(3),
-                child: LinearProgressIndicator(
-                  value: pct,
-                  minHeight: 6,
-                  backgroundColor: t.surf2,
-                  valueColor: AlwaysStoppedAnimation(c),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                off ? 'Off shift' : '${e.base == null ? '' : '${e.base} · '}${e.activeJobs} active',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: SvcText.s(11, color: t.mute),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     final t = context.bms;
+//     final e = engineer;
+//     final off = e.availability == EngineerAvailability.offline;
+//     final (c, bg) = switch (e.availability) {
+//       EngineerAvailability.available => (t.accText, t.chip),
+//       EngineerAvailability.busy => (t.info, t.infoBg),
+//       EngineerAvailability.offline => (t.mute, t.surf2),
+//     };
+//     final pct = (e.activeJobs / 3).clamp(0.0, 1.0);
+//     return SizedBox(
+//       width: 150,
+//       child: Opacity(
+//         opacity: off ? 0.75 : 1,
+//         child: BmsCard(
+//           key: ValueKey(e.id),
+//           radius: 20,
+//           padding: const EdgeInsets.all(12),
+//           onTap: () => context.go(Routes.smTeam),
+//           semanticLabel: '${e.name}, ${e.availability.label}',
+//           child: Column(
+//             crossAxisAlignment: CrossAxisAlignment.start,
+//             children: [
+//               Row(
+//                 children: [
+//                   Container(
+//                     width: 34,
+//                     height: 34,
+//                     decoration: BoxDecoration(color: off ? t.surf2 : t.info, shape: BoxShape.circle),
+//                     alignment: Alignment.center,
+//                     child: Text(
+//                       SvcFormat.initials(e.name),
+//                       style: SvcText.s(12, color: off ? t.mute : t.bg, weight: FontWeight.w800),
+//                     ),
+//                   ),
+//                   const SizedBox(width: 8),
+//                   Expanded(
+//                     child: Text(
+//                       e.name,
+//                       maxLines: 1,
+//                       overflow: TextOverflow.ellipsis,
+//                       style: SvcText.strong(14, t.text),
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//               const SizedBox(height: 10),
+//               Container(
+//                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+//                 decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+//                 child: Text(
+//                   e.availability.label,
+//                   style: SvcText.s(11, color: c, weight: FontWeight.w700),
+//                 ),
+//               ),
+//               const SizedBox(height: 10),
+//               ClipRRect(
+//                 borderRadius: BorderRadius.circular(3),
+//                 child: LinearProgressIndicator(
+//                   value: pct,
+//                   minHeight: 6,
+//                   backgroundColor: t.surf2,
+//                   valueColor: AlwaysStoppedAnimation(c),
+//                 ),
+//               ),
+//               const SizedBox(height: 10),
+//               Text(
+//                 off ? 'Off shift' : '${e.base == null ? '' : '${e.base} · '}${e.activeJobs} active',
+//                 maxLines: 1,
+//                 overflow: TextOverflow.ellipsis,
+//                 style: SvcText.s(11, color: t.mute),
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
 
-/// Two CTAs at the foot of Home: New work order / Stations map.
+/// Two CTAs at the foot of Home: New work order / To verify.
 class _BottomCtas extends StatelessWidget {
-  const _BottomCtas();
+  const _BottomCtas({required this.toVerify});
+  final List<WorkOrder> toVerify;
 
   @override
   Widget build(BuildContext context) {
@@ -949,13 +966,15 @@ class _BottomCtas extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         cta(
-          'Stations map',
-          'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
+          toVerify.isEmpty ? 'To verify' : 'To verify · ${toVerify.length}',
+          'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
           t.surf,
           t.text,
-          t.infoBg,
-          t.info,
-          () => context.go(Routes.smStations),
+          toVerify.isEmpty ? t.surf2 : t.chip,
+          toVerify.isEmpty ? t.mute : t.accText,
+          () => toVerify.length == 1
+              ? context.push(Routes.smVerify(toVerify.first.id))
+              : context.go(Routes.smWorkOrdersFiltered('To verify')),
           border: true,
         ),
       ],

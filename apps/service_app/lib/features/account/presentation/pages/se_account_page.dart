@@ -91,9 +91,15 @@ class _SeAccountView extends StatelessWidget {
                   Row(
                     spacing: 8,
                     children: [
-                      Expanded(child: _StatTile(value: '${s.doneThisWeek(now)}', label: 'Done this week')),
-                      Expanded(child: _StatTile(value: '${s.inProgressCount}', label: 'In progress')),
-                      Expanded(child: _StatTile(value: '${s.todoCount}', label: 'To do')),
+                      Expanded(
+                        child: _StatTile(value: '${s.doneThisWeek(now)}', label: 'Done this week'),
+                      ),
+                      Expanded(
+                        child: _StatTile(value: '${s.inProgressCount}', label: 'In progress'),
+                      ),
+                      Expanded(
+                        child: _StatTile(value: '${s.todoCount}', label: 'To do'),
+                      ),
                     ],
                   ),
                 ],
@@ -122,7 +128,10 @@ class _SeAccountView extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                           decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(12)),
-                          child: Text(k, style: SvcText.s(12.5, color: t.text, weight: FontWeight.w700)),
+                          child: Text(
+                            k,
+                            style: SvcText.s(12.5, color: t.text, weight: FontWeight.w700),
+                          ),
                         ),
                     ],
                   ),
@@ -181,8 +190,16 @@ class _StatTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value, style: SvcText.s(22, color: t.text, weight: FontWeight.w800)),
-            Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: SvcText.s(11.5, color: t.mute)),
+            Text(
+              value,
+              style: SvcText.s(22, color: t.text, weight: FontWeight.w800),
+            ),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: SvcText.s(11.5, color: t.mute),
+            ),
           ],
         ),
       ),

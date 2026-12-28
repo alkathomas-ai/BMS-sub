@@ -194,7 +194,7 @@ class _BayPhotoTile extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         width: 92,
-        height: 92,
+        height: 92 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(color: t.surf2, borderRadius: BorderRadius.circular(16)),
         child: Stack(
@@ -213,7 +213,7 @@ class _BayPhotoTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: SvcText.strong(12, t.text)),
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: SvcText.strong(12, t.text)),
                   Text(
                     meta,
                     style: SvcText.s(11, color: t.mute),

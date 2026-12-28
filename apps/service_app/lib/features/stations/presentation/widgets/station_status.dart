@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:bms_maps/bms_maps.dart';
 import 'package:bms_models/bms_models.dart';
 import 'package:bms_theme/bms_theme.dart';
 import 'package:flutter/material.dart';
@@ -70,3 +71,9 @@ Map<String, Offset> stationMapPoints(List<Station> stations) {
   }
   return out;
 }
+
+/// Where [s] is on the Google map (null without coordinates).
+LatLng? stationPosition(Station s) => s.lat == null || s.lng == null ? null : LatLng(s.lat!, s.lng!);
+
+/// Station 7 · Edappally, the site being onboarded (it has no `Station` yet).
+const newSiteLatLng = LatLng(10.0261, 76.3086);

@@ -7,14 +7,19 @@ import '../../../../core/format.dart';
 import '../../../../core/svc_icons.dart';
 import '../../../../core/tone.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../se_home/presentation/se_icons.dart';
 
-/// SM Orders (v2) board card: priority stripe, status chip + id + priority/due,
-/// fault tile with title and where, 5-step stage bar, owner pill + stage text.
+/// SM 02 board card (compact): status chip + id + priority/due, fault tile
+/// with title and where, labelled 5-step bar, owner + current step (and a lime
+/// Assign Engineer button on unassigned orders).
 class WoListCard extends StatelessWidget {
-  const WoListCard({super.key, required this.workOrder, required this.now, this.onTap});
+  const WoListCard({super.key, required this.workOrder, required this.now, this.onTap, this.onAssign});
   final WorkOrder workOrder;
   final DateTime now;
   final VoidCallback? onTap;
+
+  /// Shown as a lime "Assign Engineer" button on unassigned orders.
+  final VoidCallback? onAssign;
 
   static const stages = ['New', 'Assigned', 'Repairing', 'Verify', 'Closed'];
 
@@ -40,206 +45,270 @@ class WoListCard extends StatelessWidget {
     final high = wo.priority == Priority.high;
     final stage = stageIndex(wo.status);
     final closed = stage == 4;
+    final attn = wo.status == WorkOrderStatus.unassigned;
+    final lime = t.isDark ? const Color(0xFFC8F560) : const Color(0xFF8CC43A);
 
-    // Owner pill: who has the ball.
+    // Status chip colours (SM 02 palette).
+    final (chipBg, chipFg) = switch (wo.status) {
+      WorkOrderStatus.unassigned => (t.badBg, t.bad),
+      WorkOrderStatus.resolved => (t.chip, t.accText),
+      WorkOrderStatus.closed || WorkOrderStatus.confirmed || WorkOrderStatus.cancelled => (t.surf2, t.mute),
+      WorkOrderStatus.repairing || WorkOrderStatus.onHold || WorkOrderStatus.escalated => (t.warnBg, t.warn),
+      _ => (t.infoBg, t.info),
+    };
+    final chipLabel = wo.status == WorkOrderStatus.resolved ? 'To verify' : wo.status.label;
+
+    // Who has the ball.
     final String own;
-    final Color ownBg;
     final Color ownFg;
     final Color ownDot;
     final Color ownInk;
     final String ini;
     if (closed) {
       own = 'Closed by you';
-      ownBg = t.surf2;
       ownFg = t.mute;
       ownDot = t.accText;
       ownInk = const Color(0xFF0A0C0F);
       ini = wo.assigneeName == null ? 'SM' : SvcFormat.initials(wo.assigneeName!);
     } else if (wo.status == WorkOrderStatus.escalated || wo.status == WorkOrderStatus.onHold) {
       own = 'With Super Admin';
-      ownBg = t.warnBg;
       ownFg = t.warn;
       ownDot = t.warn;
-      ownInk = t.bg;
+      ownInk = t.isDark ? const Color(0xFF0A0C0F) : Colors.white;
       ini = 'SA';
-    } else if (wo.status == WorkOrderStatus.unassigned || wo.status == WorkOrderStatus.resolved) {
+    } else if (attn || wo.status == WorkOrderStatus.resolved) {
       own = 'You decide';
-      ownBg = t.chip;
       ownFg = t.accText;
-      ownDot = t.acc;
-      ownInk = t.onAcc;
+      ownDot = const Color(0xFFC8F560);
+      ownInk = const Color(0xFF0A0C0F);
       ini = 'SM';
     } else {
       own = 'With ${wo.assigneeName ?? 'engineer'}';
-      ownBg = t.infoBg;
       ownFg = t.info;
       ownDot = t.info;
-      ownInk = t.bg;
+      ownInk = t.isDark ? const Color(0xFF0A0C0F) : Colors.white;
       ini = wo.assigneeName == null ? '—' : SvcFormat.initials(wo.assigneeName!);
     }
     final reported = closed ? '' : ' · reported ${SvcFormat.hm(now.difference(wo.createdAt))} ago';
-    final stageColor = ownDot;
+    final tint = t.isDark ? const Color(0xFF171D12) : const Color(0xFFF4F9E8);
+    final tintBd = t.isDark ? const Color(0x61C8F560) : const Color(0x6B6EA014);
 
-    return BmsCard(
-      radius: 22,
-      onTap: onTap,
-      padding: EdgeInsets.zero,
-      semanticLabel: '${wo.id}, ${wo.status.label}, ${wo.title}',
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(21),
-        child: Stack(
-          children: [
-            Positioned(
-              left: 0,
-              top: 14,
-              bottom: 14,
-              width: 4,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: pc,
-                  borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Semantics(
+      label: '${wo.id}, ${wo.status.label}, ${wo.title}',
+      button: true,
+      excludeSemantics: true,
+      child: BmsPressable(
+        onTap: onTap,
+        pressedScale: 0.98,
+        borderRadius: BorderRadius.circular(18),
+        decoration: BoxDecoration(
+          color: attn ? tint : t.surf,
+          border: Border.all(color: attn ? tintBd : t.line),
+          boxShadow: [
+            attn
+                ? const BoxShadow(color: Color(0x246EA014), offset: Offset(0, 8), blurRadius: 22)
+                : const BoxShadow(color: Color(0x0A0A0C0F), offset: Offset(0, 1), blurRadius: 2),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              Row(
+                spacing: 6,
                 children: [
-                  Row(
-                    children: [
-                      Flexible(child: WoStatusChip(status: wo.status, compact: true)),
-                      const SizedBox(width: 8),
-                      Text(wo.id, style: SvcText.s(12, color: t.mute), maxLines: 1),
-                      const Spacer(),
-                      SvcSwatch(color: pc),
-                      const SizedBox(width: 5),
-                      Text(
-                        wo.priority.label,
-                        style: SvcText.s(12, color: pc, weight: FontWeight.w700),
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          '· $due',
-                          style: SvcText.s(12, color: dueColor, weight: FontWeight.w600),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(color: chipBg, borderRadius: BorderRadius.circular(7)),
+                    child: Text(
+                      chipLabel,
+                      style: SvcText.s(10.5, color: chipFg, weight: FontWeight.w800),
+                    ),
                   ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      BmsIconTile(
-                        icon: SvcIcons.fault(wo.title),
-                        size: 40,
-                        radius: 13,
-                        iconSize: 20,
-                        background: high ? t.badBg : t.surf2,
-                        foreground: high ? t.bad : t.text,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              wo.title,
-                              style: SvcText.s(15, color: t.text, weight: FontWeight.w700),
-                            ),
-                            Text('${wo.asset.label}$reported', style: SvcText.s(12, color: t.mute)),
-                          ],
-                        ),
-                      ),
-                    ],
+                  Text(
+                    wo.id,
+                    style: SvcText.s(11, color: t.mute, weight: FontWeight.w600),
+                    maxLines: 1,
                   ),
-                  if (wo.status == WorkOrderStatus.onHold && wo.holdReason != null) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(color: t.warnBg, borderRadius: BorderRadius.circular(12)),
-                      child: Row(
-                        children: [
-                          BmsIcon(BmsIcons.alert, size: 15, color: t.warn),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text.rich(
-                              TextSpan(
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: attn
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 4,
                                 children: [
-                                  TextSpan(text: wo.holdReason, style: SvcText.strong(13, t.text)),
-                                  if (wo.holdFinding != null) TextSpan(text: ' · “${wo.holdFinding}”'),
+                                  BmsIcon(BmsIcons.alert, size: 12, color: t.warn, strokeWidth: 2.4),
+                                  Text(
+                                    'Unassigned · Priority Attention',
+                                    maxLines: 1,
+                                    style: SvcText.s(10, color: t.warn, weight: FontWeight.w700),
+                                  ),
+                                ],
+                              )
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 5,
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(color: pc, borderRadius: BorderRadius.circular(2)),
+                                  ),
+                                  Text(
+                                    wo.priority.label,
+                                    style: SvcText.s(11, color: t.text, weight: FontWeight.w700),
+                                  ),
+                                  // Text(
+                                  //   '· $due',
+                                  //   maxLines: 1,
+                                  //   style: SvcText.s(11, color: dueColor, weight: FontWeight.w600),
+                                  // ),
                                 ],
                               ),
-                              style: SvcText.s(13, color: t.text),
-                            ),
-                          ),
-                        ],
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 10),
-                  Semantics(
-                    label: 'Step ${stage + 1} of 5: ${stages[stage]}',
-                    child: Row(
+                  ),
+                ],
+              ),
+              Row(
+                spacing: 10,
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: high ? t.badBg : seSoft(t),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: t.line),
+                    ),
+                    child: Center(
+                      child: BmsIcon(
+                        SvcIcons.fault(wo.title),
+                        size: 19,
+                        color: high ? t.bad : t.text,
+                        strokeWidth: 1.9,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (var i = 0; i < 5; i++) ...[
-                          if (i > 0) const SizedBox(width: 4),
-                          Expanded(
-                            child: Container(
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: i < stage ? t.accText : (i == stage ? stageColor : t.surf2),
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            ),
-                          ),
-                        ],
+                        Text(
+                          wo.title,
+                          style: SvcText.s(16, color: t.text, weight: FontWeight.w800, height: 1.25),
+                        ),
+                        Text('${wo.asset.label}$reported', style: SvcText.s(11.5, color: t.mute)),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.fromLTRB(4, 4, 9, 4),
-                          decoration: BoxDecoration(color: ownBg, borderRadius: BorderRadius.circular(999)),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                ],
+              ),
+              Semantics(
+                label: 'Progress: step ${stage + 1} of 5, ${stages[stage]}',
+                child: Row(
+                  spacing: 3,
+                  children: [
+                    for (var i = 0; i < 5; i++)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Column(
+                            spacing: 5,
                             children: [
                               Container(
-                                width: 20,
-                                height: 20,
-                                decoration: BoxDecoration(color: ownDot, shape: BoxShape.circle),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  ini,
-                                  style: SvcText.s(9, color: ownInk, weight: FontWeight.w800),
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: i <= stage ? lime : t.surf2,
+                                  borderRadius: BorderRadius.circular(3),
                                 ),
                               ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  own,
-                                  style: SvcText.s(12, color: ownFg, weight: FontWeight.w700),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                              Text(
+                                stages[i],
+                                maxLines: 1,
+                                style: SvcText.s(
+                                  10,
+                                  color: i == stage ? t.text : t.mute,
+                                  weight: i == stage ? FontWeight.w800 : FontWeight.w600,
+                                  height: 1.2,
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(stages[stage], style: SvcText.s(12, color: t.mute)),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 26),
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(color: ownDot, shape: BoxShape.circle),
+                      alignment: Alignment.center,
+                      child: Text(
+                        ini,
+                        style: SvcText.s(8, color: ownInk, weight: FontWeight.w800),
+                      ),
+                    ),
+                    Flexible(
+                      flex: 3,
+                      child: Text(
+                        own,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: SvcText.s(11, color: ownFg, weight: FontWeight.w700),
+                      ),
+                    ),
+                    // Container(width: 1, height: 12, color: t.mute.withValues(alpha: 0.4)),
+                    // Expanded(
+                    // flex: 4,
+                    // child: Text.rich(
+                    // TextSpan(
+                    //   children: [
+                    //     const TextSpan(text: 'Current Step: '),
+                    //     TextSpan(
+                    //       text: stages[stage],
+                    //       style: TextStyle(color: t.text, fontWeight: FontWeight.w700),
+                    //     ),
+                    //   ],
+                    // ),
+                    // maxLines: 1,
+                    // overflow: TextOverflow.ellipsis,
+                    // style: SvcText.s(11, color: t.mute),
+                    // ),
+                    // ),
+                    if (attn && onAssign != null)
+                      BmsPressable(
+                        onTap: onAssign,
+                        borderRadius: BorderRadius.circular(8),
+                        decoration: const BoxDecoration(color: Color(0xFFC8F560)),
+                        child: Container(
+                          height: 26,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Assign Engineer',
+                            maxLines: 1,
+                            style: SvcText.s(11, color: const Color(0xFF0A0C0F), weight: FontWeight.w800),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

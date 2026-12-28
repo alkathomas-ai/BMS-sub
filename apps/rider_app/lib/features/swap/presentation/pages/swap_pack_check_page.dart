@@ -104,11 +104,18 @@ class _ArcPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: size.width / 2 * 78 / 85);
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 8 * size.width / 170
+      ..strokeWidth = bmsThin(8 * size.width / 170)
       ..strokeCap = StrokeCap.round;
-    canvas
-      ..drawArc(rect, 0, 2 * math.pi, false, p..color = track)
-      ..drawArc(rect, -math.pi / 2, math.pi / 2, false, p..color = RiderColors.lime);
+    canvas.drawArc(rect, 0, 2 * math.pi, false, p..color = track);
+    paintBmsArc(
+      canvas,
+      rect,
+      start: -math.pi / 2,
+      sweep: math.pi / 2,
+      color: RiderColors.lime,
+      stroke: bmsThin(8 * size.width / 170),
+      knob: true,
+    );
   }
 
   @override

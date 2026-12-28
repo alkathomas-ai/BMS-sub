@@ -207,11 +207,19 @@ class _RingPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: 70 * k);
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10 * k
+      ..strokeWidth = bmsThin(10 * k)
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, 0, 2 * math.pi, false, p..color = track);
     if (progress > 0) {
-      canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * progress.clamp(0, 1), false, p..color = RiderColors.lime);
+      paintBmsArc(
+        canvas,
+        rect,
+        start: -math.pi / 2,
+        sweep: 2 * math.pi * progress.clamp(0, 1),
+        color: RiderColors.lime,
+        stroke: bmsThin(10 * k),
+        knob: true,
+      );
     }
   }
 

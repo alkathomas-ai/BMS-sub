@@ -18,6 +18,22 @@ void main() {
       expect(const CabinetQr('mg-road', 'C1').encode(), 'snapgo://cabinet/mg-road/C1');
     });
 
+    test('carries location and a token', () {
+      const qr = CabinetQr('kaloor-hub', 'C1', lat: 9.9975, lng: 76.3005, token: 'a1b2c3');
+      expect(qr.encode(), 'snapgo://cabinet/kaloor-hub/C1?lat=9.9975&lng=76.3005&token=a1b2c3');
+      expect(CabinetQr.parse(qr.encode()), qr);
+      final p = CabinetQr.parse('snapgo://cabinet/kaloor-hub/c1?lat=9.9975&lng=76.3005&token=a1b2c3')!;
+      expect(p.hasLocation, isTrue);
+      expect(p.token, 'a1b2c3');
+    });
+
+    test('ignores a bad location, keeps the rest', () {
+      final p = CabinetQr.parse('snapgo://cabinet/kaloor-hub/C1?lat=abc&lng=76&token=t')!;
+      expect(p.hasLocation, isFalse);
+      expect(p.token, 't');
+      expect(CabinetQr.parse('snapgo://cabinet/kaloor-hub/C1?lat=95&lng=76')!.hasLocation, isFalse);
+    });
+
     test('rejects anything else', () {
       for (final raw in [
         '',

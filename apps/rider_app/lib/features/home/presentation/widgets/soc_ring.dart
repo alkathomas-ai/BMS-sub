@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/rider_tokens.dart';
@@ -55,10 +56,20 @@ class RingPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: (size.width - stroke) / 2);
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
+      ..strokeWidth = bmsThin(stroke)
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, 0, 2 * math.pi, false, p..color = track);
-    if (value > 0) canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * value.clamp(0, 1), false, p..color = color);
+    if (value > 0) {
+      paintBmsArc(
+        canvas,
+        rect,
+        start: -math.pi / 2,
+        sweep: 2 * math.pi * value.clamp(0, 1),
+        color: color,
+        stroke: bmsThin(stroke),
+        knob: stroke >= 7,
+      );
+    }
   }
 
   @override

@@ -43,16 +43,16 @@ class StationDetailPage extends StatelessWidget {
         final cab = s.cabinet;
         return SmScrollPage(
           gap: 14,
-          children: [
-            FadeUp(
-              child: SmDetailHeader(
-                title: st == null ? '' : '${st.name} · ${st.area.split(' · ').first}',
-                backLabel: 'Back to stations',
-                onBack: () => context.canPop() ? context.pop() : context.go(Routes.stations),
-                subtitleWidget: st == null ? null : _StatusLine(station: st, now: now),
-                onMore: st == null ? null : () => unawaited(_more(context, cubit, st)),
-              ),
+          header: FadeUp(
+            child: SmDetailHeader(
+              title: st == null ? '' : '${st.name} · ${st.area.split(' · ').first}',
+              backLabel: 'Back to stations',
+              onBack: () => context.canPop() ? context.pop() : context.go(Routes.stations),
+              subtitleWidget: st == null ? null : _StatusLine(station: st, now: now),
+              onMore: st == null ? null : () => unawaited(_more(context, cubit, st)),
             ),
+          ),
+          children: [
             if (st == null)
               s.status == ViewStatus.error
                   ? SmError(message: s.error ?? 'Couldn’t load this station.', onRetry: cubit.retry)
@@ -108,7 +108,7 @@ class StationDetailPage extends StatelessWidget {
                         SmSectionLabel(
                           'Ongoing jobs here',
                           actionLabel: 'View all',
-                          onAction: () => context.go(Routes.alertsWorkOrders),
+                          onAction: () => unawaited(context.push(Routes.workOrders)),
                         ),
                         if (s.workOrders.isEmpty)
                           const SmCard(
@@ -203,7 +203,7 @@ class StationDetailPage extends StatelessWidget {
         await Clipboard.setData(ClipboardData(text: where));
         if (context.mounted) showBmsToast(context, 'Location copied · paste it into Maps');
       case StationMoreAction.history:
-        context.go(Routes.alertsWorkOrders);
+        unawaited(context.push(Routes.workOrders));
       case StationMoreAction.lockAll:
         final c = lockAllCommand(st.mode);
         if (c == null) return;

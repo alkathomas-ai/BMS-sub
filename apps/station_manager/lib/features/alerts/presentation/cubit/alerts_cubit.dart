@@ -9,12 +9,9 @@ import '../../../../core/view_status.dart';
 import '../../domain/alert_display.dart';
 import '../../domain/wo_display.dart';
 
-enum AlertsView { alerts, workOrders }
-
 class AlertsState extends Equatable {
   const AlertsState({
     this.status = ViewStatus.loading,
-    this.view = AlertsView.alerts,
     this.woFilter = WoFilter.all,
     this.alerts = const [],
     this.workOrders = const [],
@@ -24,9 +21,8 @@ class AlertsState extends Equatable {
   });
 
   final ViewStatus status;
-  final AlertsView view;
 
-  /// All · Open · Closed on the Work orders tab.
+  /// All · Open · Closed on the Work orders page.
   final WoFilter woFilter;
 
   /// Unresolved alerts, newest first.
@@ -69,7 +65,6 @@ class AlertsState extends Equatable {
 
   AlertsState copyWith({
     ViewStatus? status,
-    AlertsView? view,
     WoFilter? woFilter,
     List<Alert>? alerts,
     List<WorkOrder>? workOrders,
@@ -78,7 +73,6 @@ class AlertsState extends Equatable {
     String? error,
   }) => AlertsState(
     status: status ?? this.status,
-    view: view ?? this.view,
     woFilter: woFilter ?? this.woFilter,
     alerts: alerts ?? this.alerts,
     workOrders: workOrders ?? this.workOrders,
@@ -88,7 +82,7 @@ class AlertsState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [status, view, woFilter, alerts, workOrders, issues, stationCount, error];
+  List<Object?> get props => [status, woFilter, alerts, workOrders, issues, stationCount, error];
 }
 
 /// Live alerts plus the (read-only) work orders at the manager's stations.
@@ -141,10 +135,6 @@ class AlertsCubit extends Cubit<AlertsState> {
       )
       ..add(_issues.watchIssues().listen((l) => emit(state.copyWith(issues: l)), onError: fail))
       ..add(_stations.watchStations().listen((l) => emit(state.copyWith(stationCount: l.length)), onError: fail));
-  }
-
-  void setView(AlertsView v) {
-    if (v != state.view) emit(state.copyWith(view: v));
   }
 
   void setWoFilter(WoFilter f) => emit(state.copyWith(woFilter: f));

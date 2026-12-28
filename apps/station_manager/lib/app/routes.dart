@@ -10,8 +10,9 @@ abstract final class Routes {
   static const stations = '/stations';
   static const alerts = '/alerts';
 
-  /// Alerts opened on its Work orders tab (Home "View all ›", station history).
-  static const alertsWorkOrders = '/alerts?tab=work-orders';
+  /// The work order list (Home "View all ›", station history). A full-screen
+  /// page of its own, separate from Alerts.
+  static const workOrders = '/work-orders';
   static const inventory = '/inventory';
   static const account = '/account';
 

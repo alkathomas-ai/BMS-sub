@@ -9,51 +9,19 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes.dart';
-import '../../../../core/icons.dart';
 import '../../../../core/ui/motion.dart';
-import '../../../../core/ui/sm_charts.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_scaffold.dart';
 import '../../../../core/ui/sm_states.dart';
 import '../../../../core/ui/sm_tokens.dart';
 import '../../../../core/view_status.dart';
-import '../../../account/domain/team_directory.dart';
-import '../../domain/wo_display.dart';
 import '../cubit/alerts_cubit.dart';
 import '../widgets/alert_cards.dart';
-import '../widgets/work_order_card.dart';
 
-/// 07 Alerts — open alerts and the read-only work orders at your stations.
-class AlertsPage extends StatefulWidget {
-  const AlertsPage({super.key, this.initialTab});
-
-  /// `work-orders` opens the Work orders tab.
-  final String? initialTab;
-
-  /// Query value that selects the Work orders view.
-  static const workOrdersTab = 'work-orders';
-
-  @override
-  State<AlertsPage> createState() => _AlertsPageState();
-}
-
-class _AlertsPageState extends State<AlertsPage> {
-  @override
-  void initState() {
-    super.initState();
-    _applyTab();
-  }
-
-  @override
-  void didUpdateWidget(AlertsPage old) {
-    super.didUpdateWidget(old);
-    // The cubit outlives tab switches, so a new `?tab=` must be applied here.
-    if (old.initialTab != widget.initialTab) _applyTab();
-  }
-
-  void _applyTab() {
-    if (widget.initialTab == AlertsPage.workOrdersTab) context.read<AlertsCubit>().setView(AlertsView.workOrders);
-  }
+/// 07 Alerts: what needs the Station Manager's attention now. The read-only
+/// work order list is its own page ([Routes.workOrders]), one tap away.
+class AlertsPage extends StatelessWidget {
+  const AlertsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -64,49 +32,33 @@ class _AlertsPageState extends State<AlertsPage> {
         final ready = s.status == ViewStatus.ready;
         return SmScrollPage(
           bottomPadding: SmScrollPage.navPadding,
+          header: FadeUp(
+            child: SmRootTitle(
+              title: 'Alerts',
+              subtitleWidget: _LiveSubtitle(stations: ready ? s.stationCount : null),
+              trailing: SmPrimaryButton.compact(
+                label: 'New work order',
+                icon: BmsIcons.plus,
+                height: 44,
+                expand: false,
+                onPressed: () => unawaited(context.push(Routes.reportFault())),
+              ),
+            ),
+          ),
           children: [
-            FadeUp(
-              child: SmRootTitle(
-                // overline: ready ? '${s.stationCount} ${s.stationCount == 1 ? 'station' : 'stations'} · live' : 'Live',
-                title: 'Alerts',
-                subtitle: ready ? '${s.stationCount} ${s.stationCount == 1 ? 'station' : 'stations'} · live' : 'Live',
-
-                trailing: SmPrimaryButton.compact(
-                  label: 'New work order',
-                  icon: BmsIcons.plus,
-                  height: 44,
-                  expand: false,
-                  onPressed: () => unawaited(context.push(Routes.reportFault())),
+            if (ready)
+              FadeUp(
+                index: 1,
+                child: _WorkOrdersLink(
+                  open: s.woStats.open,
+                  escalated: s.woStats.escalated,
+                  onTap: () => unawaited(context.push(Routes.workOrders)),
                 ),
               ),
-            ),
-            FadeUp(
-              index: 1,
-              child: SmSegmented<AlertsView>(
-                semanticLabel: 'Alerts views',
-                value: s.view,
-                onChanged: cubit.setView,
-                segments: [
-                  SmSegment(
-                    AlertsView.alerts,
-                    'Open alerts',
-                    icon: BmsIcons.alert,
-                    count: ready ? s.alerts.length : null,
-                  ),
-                  SmSegment(
-                    AlertsView.workOrders,
-                    'Work orders',
-                    icon: BmsIcons.wo,
-                    count: ready ? s.workOrders.length : null,
-                  ),
-                ],
-              ),
-            ),
             ...switch (s.status) {
               ViewStatus.loading => [const SmLoading(count: 3, height: 170)],
               ViewStatus.error => [SmError(message: s.error ?? 'Couldn’t load alerts.', onRetry: cubit.retry)],
-              ViewStatus.ready when s.view == AlertsView.alerts => _alerts(context, s, now),
-              ViewStatus.ready => _workOrders(context, s, now),
+              ViewStatus.ready => _alerts(context, s, now),
             },
           ],
         );
@@ -146,122 +98,141 @@ class _AlertsPageState extends State<AlertsPage> {
         ),
       ),
   ];
+}
 
-  List<Widget> _workOrders(BuildContext context, AlertsState s, DateTime now) {
+/// "4 stations · ● Live" under the page title.
+class _LiveSubtitle extends StatelessWidget {
+  const _LiveSubtitle({required this.stations});
+  final int? stations;
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.bms;
     final sm = context.sm;
-    final stats = s.woStats;
-    final list = s.filteredWorkOrders;
-    final serviceManager = GetIt.I<TeamDirectory>().serviceManager.name;
-    return [
-      FadeUp(
-        index: 2,
-        child: Semantics(
-          container: true,
-          label: 'Work order summary',
-          child: Column(
-            spacing: 8,
+    final style = BmsType.caption.copyWith(color: t.mute, fontSize: 13);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 5,
+      children: [
+        if (stations != null)
+          Flexible(
+            child: Text(
+              '$stations ${stations == 1 ? 'station' : 'stations'} ·',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          ),
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: sm.ready, shape: BoxShape.circle),
+        ),
+        Text(
+          'Live',
+          style: style.copyWith(color: sm.ready, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+}
+
+/// Shortcut to the Work orders page with the open / escalated counts.
+class _WorkOrdersLink extends StatelessWidget {
+  const _WorkOrdersLink({required this.open, required this.escalated, required this.onTap});
+  final int open;
+  final int escalated;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    final sm = context.sm;
+    final sub = ['$open open', if (escalated > 0) '$escalated escalated'].join(' · ');
+    return SmCard(
+      onTap: onTap,
+      semanticLabel: 'Active work orders, $sub',
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        spacing: 12,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
             children: [
-              Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: SmStatTile(
-                      value: '${stats.open}',
-                      label: 'Open',
-                      icon: BmsIcons.wo,
-                      color: sm.charging,
-                      tinted: true,
-                    ),
-                  ),
-                  Expanded(
-                    child: SmStatTile(
-                      value: '${stats.escalated}',
-                      label: 'Escalated',
-                      icon: SmIcons.arrowUp,
-                      color: sm.fault,
-                      tinted: true,
-                    ),
-                  ),
-                ],
+              SmIconTile(
+                icon: BmsIcons.wo,
+                size: 48,
+                radius: 15,
+                iconSize: 22,
+                background: context.smTint(sm.charging),
+                foreground: sm.charging,
               ),
-              Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: SmStatTile(
-                      value: '${stats.closed}',
-                      label: 'Closed',
-                      icon: BmsIcons.check,
-                      color: sm.ready,
-                      tinted: true,
-                    ),
+              Positioned(
+                top: -2,
+                right: -2,
+                child: Container(
+                  width: 11,
+                  height: 11,
+                  decoration: BoxDecoration(
+                    color: sm.charging,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: t.surf, width: 2),
                   ),
-                  Expanded(
-                    child: SmStatTile(
-                      value: stats.avgFixLabel,
-                      label: 'Avg fix time',
-                      icon: BmsIcons.clock,
-                      color: sm.reserved,
-                      tinted: true,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
-        ),
-      ),
-      FadeUp(
-        index: 3,
-        child: SmSegmented<WoFilter>(
-          semanticLabel: 'Filter work orders',
-          value: s.woFilter,
-          onChanged: context.read<AlertsCubit>().setWoFilter,
-          segments: [
-            SmSegment(WoFilter.all, 'All', count: s.workOrders.length),
-            SmSegment(WoFilter.open, 'Open', icon: BmsIcons.clock, count: stats.open),
-            SmSegment(WoFilter.closed, 'Closed', icon: BmsIcons.check, count: stats.closed),
-          ],
-        ),
-      ),
-      Row(
-        spacing: 6,
-        children: [
-          BmsIcon(BmsIcons.eye, size: 14, color: t.mute, strokeWidth: 1.9),
-          Flexible(
-            child: Text(
-              'Read only · your Service Manager runs these',
-              style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  'Active work orders',
+                  style: BmsType.body.copyWith(color: t.text, fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '$open open',
+                        style: TextStyle(color: sm.charging),
+                      ),
+                      if (escalated > 0) ...[
+                        TextSpan(
+                          text: ' · ',
+                          style: TextStyle(color: t.mute),
+                        ),
+                        TextSpan(
+                          text: '$escalated escalated',
+                          style: TextStyle(color: sm.fault),
+                        ),
+                      ],
+                    ],
+                  ),
+                  style: BmsType.caption.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ],
             ),
           ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(color: t.surf2, borderRadius: BorderRadius.circular(10)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                Text(
+                  'View list',
+                  style: BmsType.caption.copyWith(color: t.text, fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+                BmsIcon(BmsIcons.arrowRight, size: 13, color: t.text, strokeWidth: 2.2),
+              ],
+            ),
+          ),
+          BmsIcon(BmsIcons.chevron, size: 16, color: t.mute, strokeWidth: 2.2),
         ],
       ),
-      if (list.isEmpty)
-        SmEmpty(
-          message: switch (s.woFilter) {
-            WoFilter.all => 'No work orders at your stations.',
-            WoFilter.open => 'No open work orders.',
-            WoFilter.closed => 'No closed work orders yet.',
-          },
-          icon: BmsIcons.wo,
-        ),
-      for (final (i, w) in list.indexed)
-        FadeUp(
-          index: 4 + i,
-          child: WorkOrderCard(
-            key: ValueKey(w.id),
-            workOrder: w,
-            issue: s.issueForWorkOrder(w),
-            now: now,
-            people: WoPeople(
-              serviceManager: serviceManager,
-              reporter: s.issueForWorkOrder(w)?.reportedByName,
-              engineer: w.assigneeName,
-            ),
-            onOpen: () => unawaited(context.push(Routes.workOrder(w.id))),
-          ),
-        ),
-    ];
+    );
   }
 }

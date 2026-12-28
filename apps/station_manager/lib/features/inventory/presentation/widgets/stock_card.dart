@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/icons.dart';
 import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_battery.dart';
-import '../../../../core/ui/sm_charts.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_states.dart';
 import '../../../../core/ui/sm_tokens.dart';
@@ -50,135 +49,122 @@ class InventoryOverview extends StatelessWidget {
         .where((r) => r.stage == TransferStage.approved || r.stage == TransferStage.onTheWay)
         .fold(0, (a, r) => a + r.quantity);
     final low = stock.where((s) => s.lowStock).length;
-    final parts = [
-      (SmPackStatus.ready, ready, sm.ready),
-      (SmPackStatus.fault, fault, sm.fault),
-      (SmPackStatus.empty, empty, sm.track),
-    ];
     final readyShare = packs == 0 ? 0 : (ready * 100 / packs).round();
     return SmCard(
-      radius: 28,
-      padding: const EdgeInsets.all(14),
+      radius: 24,
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'ALL PACKS · ${stock.length} stations · $readyShare% ready',
-                  style: BmsType.caption.copyWith(
-                    color: t.mute,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.9,
-                  ),
-                ),
-              ),
-              const _LivePill(),
-            ],
-          ),
-          Semantics(
-            label:
-                '$packs packs in $bays bays across ${stock.length} stations, live. '
-                '${parts.map((p) => '${p.$2} ${p.$1.label.toLowerCase()}').join(', ')}',
-            excludeSemantics: true,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 14, 12),
             child: Row(
-              spacing: 16,
               children: [
-                GrowX(
-                  child: SmRing(
-                    size: 84,
-                    thickness: 10,
-                    slices: [for (final p in parts) SmSlice(p.$2, p.$3)],
-                    center: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('$packs', style: SmType.heroMetric(26).copyWith(color: t.text, height: 1)),
-                        Text(
-                          'packs',
-                          style: BmsType.caption.copyWith(color: t.mute, fontSize: 11, fontWeight: FontWeight.w600),
-                        ),
-                      ],
+                Expanded(
+                  child: Text(
+                    'ALL PACKS · ${stock.length} stations · $readyShare% ready',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: BmsType.caption.copyWith(
+                      color: t.mute,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.6,
                     ),
                   ),
                 ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 6,
-                    children: [
-                      for (final p in parts)
-                        Row(
-                          spacing: 8,
-                          children: [
-                            Container(
-                              width: 10,
-                              height: 10,
-                              decoration: BoxDecoration(color: p.$3, shape: BoxShape.circle),
-                            ),
-                            Expanded(
-                              child: Text(
-                                p.$1.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: BmsType.caption.copyWith(
-                                  color: t.mute,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              '${p.$2}',
-                              style: SmType.metric(16).copyWith(color: t.text, height: 1),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
+                const _LivePill(),
               ],
             ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(color: sm.soft, borderRadius: BorderRadius.circular(20)),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: _OverviewTile(
-                      icon: SmIcons.tick,
-                      value: '$ready',
-                      label: 'Ready to swap',
-                      color: sm.linkText,
-                    ),
+          Divider(height: 1, thickness: 1, color: t.line),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Semantics(
+                  label:
+                      '$packs packs in $bays bays across ${stock.length} stations, live. '
+                      '$ready ready, $empty empty, $fault faults',
+                  excludeSemantics: true,
+                  child: Row(
+                    spacing: 14,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          Text('$packs', style: SmType.heroMetric(44).copyWith(color: t.text, height: 1)),
+                          Text(
+                            'Total packs',
+                            style: BmsType.caption.copyWith(color: t.mute, fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                      Expanded(
+                        child: _StatStrip(
+                          children: [
+                            _OverviewTile(dot: sm.ready, value: '$ready', label: 'Ready', color: sm.ready),
+                            _OverviewTile(dot: sm.track, value: '$empty', label: 'Empty', color: t.mute),
+                            _OverviewTile(dot: sm.fault, value: '$fault', label: 'Faults', color: sm.fault),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  VerticalDivider(width: 1, thickness: 1, color: t.line, indent: 12, endIndent: 12),
-                  Expanded(
-                    child: _OverviewTile(
+                ),
+                _StatStrip(
+                  children: [
+                    _OverviewTile(icon: SmIcons.tick, value: '$ready', label: 'Ready to swap', color: sm.linkText),
+                    _OverviewTile(
                       icon: BmsIcons.truck,
                       value: '$incoming',
                       label: 'On the way',
                       color: incoming == 0 ? t.mute : sm.charging,
                     ),
-                  ),
-                  VerticalDivider(width: 1, thickness: 1, color: t.line, indent: 12, endIndent: 12),
-                  Expanded(
-                    child: _OverviewTile(
+                    _OverviewTile(
                       icon: SmIcons.alertTriangle,
                       value: '$low',
                       label: low == 1 ? 'Station low' : 'Stations low',
                       color: low == 0 ? t.mute : sm.reserved,
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Rounded outlined strip of equal cells with hairline dividers.
+class _StatStrip extends StatelessWidget {
+  const _StatStrip({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.sm.soft,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: t.line),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) VerticalDivider(width: 1, thickness: 1, color: t.line, indent: 10, endIndent: 10),
+              Expanded(child: children[i]),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -217,10 +203,11 @@ class _LivePill extends StatelessWidget {
   }
 }
 
-/// Flat stat cell inside the soft strip: icon, big value, small label.
+/// Stat cell: a status dot or icon beside the value, small label below.
 class _OverviewTile extends StatelessWidget {
-  const _OverviewTile({required this.icon, required this.value, required this.label, required this.color});
-  final String icon;
+  const _OverviewTile({this.icon, this.dot, required this.value, required this.label, required this.color});
+  final String? icon;
+  final Color? dot;
   final String value;
   final String label;
   final Color color;
@@ -232,19 +219,22 @@ class _OverviewTile extends StatelessWidget {
       label: '$value $label',
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
         child: Column(
-          spacing: 2,
+          spacing: 3,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 6,
               children: [
-                BmsIcon(icon, size: 16, color: color, strokeWidth: 2.2),
-                Text(
-                  value,
-                  style: SmType.metric(22).copyWith(color: t.text, height: 1),
-                ),
+                if (icon != null) BmsIcon(icon!, size: 16, color: color, strokeWidth: 2.2),
+                if (dot != null)
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+                  ),
+                Text(value, style: SmType.metric(22).copyWith(color: t.text, height: 1)),
               ],
             ),
             Text(
@@ -261,33 +251,23 @@ class _OverviewTile extends StatelessWidget {
   }
 }
 
-/// Every station's stock in one card: a row per station, low stock first.
+/// One card per station, low stock first.
 class StockList extends StatelessWidget {
   const StockList({super.key, required this.stock, required this.onRequest});
   final List<StationStock> stock;
   final ValueChanged<StationStock> onRequest;
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.bms;
-    return SmCard(
-      radius: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < stock.length; i++) ...[
-            if (i > 0) Divider(height: 1, thickness: 1, color: t.line),
-            StockRow(stock: stock[i], onRequest: () => onRequest(stock[i])),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [for (final s in stock) StockRow(stock: s, onRequest: () => onRequest(s))],
+  );
 }
 
-/// One station: name and area, status pill, stacked bar of its bays and
-/// counts with mini batteries. Low-stock rows offer a one-tap request.
+/// One station card: name and area, status pill, then count chips with mini
+/// batteries. Low-stock cards offer a one-tap request; the others open the
+/// same request sheet from the chevron.
 class StockRow extends StatelessWidget {
   const StockRow({super.key, required this.stock, required this.onRequest});
   final StationStock stock;
@@ -305,24 +285,34 @@ class StockRow extends StatelessWidget {
         ? ('Low stock', sm.reserved)
         : ('Healthy', sm.linkText);
     final counts = [
-      (SmPackStatus.ready, s.ready, 'ready'),
-      (SmPackStatus.charging, s.charging, 'charging'),
-      (SmPackStatus.fault, s.fault, 'fault'),
-      (SmPackStatus.empty, s.empty, 'empty'),
+      (SmPackStatus.ready, s.ready, 'ready', sm.ready),
+      (SmPackStatus.charging, s.charging, 'charging', sm.charging),
+      (SmPackStatus.fault, s.fault, s.fault == 1 ? 'fault' : 'faults', sm.fault),
+      (SmPackStatus.empty, s.empty, 'empty', t.mute),
     ];
+    final chips = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final c in counts)
+          if (c.$2 > 0 || c.$1 == SmPackStatus.ready) _CountChip(status: c.$1, count: c.$2, label: c.$3, color: c.$4),
+      ],
+    );
     return Semantics(
       container: true,
       label:
           '${s.stationName}, $pill, ${_packs(s)} packs: '
           '${counts.map((c) => '${c.$2} ${c.$3}').join(', ')}',
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            ExcludeSemantics(
-              child: Row(
+      child: SmCard(
+        radius: 22,
+        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+        onTap: s.online && !s.lowStock ? onRequest : null,
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              Row(
                 spacing: 10,
                 children: [
                   Expanded(
@@ -332,11 +322,11 @@ class StockRow extends StatelessWidget {
                       children: [
                         Text(
                           shortStation(s),
-                          style: BmsType.body.copyWith(color: t.text, fontSize: 15, fontWeight: FontWeight.w700),
+                          style: BmsType.body.copyWith(color: t.text, fontSize: 16, fontWeight: FontWeight.w700),
                         ),
                         Text(
                           [if (area.isNotEmpty) area, '${_packs(s)} packs'].join(' · '),
-                          style: BmsType.caption.copyWith(color: t.mute, fontSize: 12),
+                          style: BmsType.caption.copyWith(color: t.mute, fontSize: 13),
                         ),
                       ],
                     ),
@@ -344,59 +334,76 @@ class StockRow extends StatelessWidget {
                   _Pill(label: s.online ? pill : 'Offline · last known', color: pillColor),
                 ],
               ),
-            ),
-            ExcludeSemantics(
-              child: Opacity(
+              Divider(height: 1, thickness: 1, color: t.line),
+              Opacity(
                 opacity: s.online ? 1 : 0.5,
-                child: SmStackedBar(
-                  height: 10,
-                  slices: [
-                    SmSlice(s.ready, sm.ready),
-                    SmSlice(s.charging, sm.charging),
-                    SmSlice(s.fault, sm.fault),
-                    SmSlice(s.empty, sm.track),
-                  ],
-                ),
+                child: s.lowStock
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        spacing: 10,
+                        children: [
+                          Expanded(child: chips),
+                          SmPrimaryButton.compact(
+                            label: 'Request',
+                            icon: BmsIcons.plus,
+                            height: 44,
+                            expand: false,
+                            onPressed: onRequest,
+                          ),
+                        ],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(child: chips),
+                          if (s.online) BmsIcon(BmsIcons.chevron, size: 16, color: t.mute, strokeWidth: 2.2),
+                        ],
+                      ),
               ),
-            ),
-            Row(
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tinted count chip: mini battery, bold count and label.
+class _CountChip extends StatelessWidget {
+  const _CountChip({required this.status, required this.count, required this.label, required this.color});
+  final SmPackStatus status;
+  final int count;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bms;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+      decoration: BoxDecoration(
+        color: context.smTint(color),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          SmBattery.sideways(status: status, scale: 0.85),
+          Text.rich(
+            TextSpan(
               children: [
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        for (final c in counts)
-                          if (c.$2 > 0 || c.$1 == SmPackStatus.ready)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: 5,
-                              children: [
-                                SmBattery.sideways(status: c.$1),
-                                Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: '${c.$2}',
-                                        style: TextStyle(color: t.text, fontWeight: FontWeight.w700),
-                                      ),
-                                      TextSpan(text: ' ${c.$3}'),
-                                    ],
-                                  ),
-                                  style: BmsType.caption.copyWith(color: t.mute, fontSize: 12),
-                                ),
-                              ],
-                            ),
-                      ],
-                    ),
-                  ),
+                TextSpan(
+                  text: '$count',
+                  style: TextStyle(color: t.text, fontWeight: FontWeight.w700),
                 ),
-                if (s.lowStock) SmLink('Request packs', onTap: onRequest) else const SizedBox.shrink(),
+                TextSpan(text: ' $label'),
               ],
             ),
-          ],
-        ),
+            style: BmsType.caption.copyWith(color: t.mute, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ],
       ),
     );
   }

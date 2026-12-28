@@ -50,8 +50,8 @@ class BayControlPage extends StatelessWidget {
         if (view == null) {
           return SmScrollPage(
             gap: 14,
+            header: header,
             children: [
-              header,
               if (s.status == ViewStatus.error)
                 SmError(message: s.error ?? 'Couldn’t load this bay.', onRetry: cubit.retry)
               else
@@ -59,7 +59,7 @@ class BayControlPage extends StatelessWidget {
             ],
           );
         }
-        return SmScrollPage(gap: 14, children: [header, ..._body(context, cubit, view)]);
+        return SmScrollPage(gap: 14, header: header, children: _body(context, cubit, view));
       },
     );
   }
@@ -134,7 +134,7 @@ class BayControlPage extends StatelessWidget {
       onUnlock: v.enabled(BayCommand.back)
           ? () => unawaited(_command(context, cubit, v, BayCommand.back, 'Unlock bay'))
           : null,
-      onHistory: () => context.go(Routes.alertsWorkOrders),
+      onHistory: () => unawaited(context.push(Routes.workOrders)),
       onMessage: _messageAction(context, v),
       onReport: () => _report(context, cubit),
     ),

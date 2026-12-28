@@ -7,6 +7,7 @@ import '../../../../core/icons.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_people.dart';
 import '../../../../core/ui/sm_states.dart';
+import '../../../../core/ui/sm_step_graph.dart';
 import '../../../../core/ui/sm_timeline.dart';
 import '../../../../core/ui/sm_tokens.dart';
 import '../../domain/alert_display.dart';
@@ -23,6 +24,7 @@ class WorkOrderCard extends StatefulWidget {
     required this.people,
     required this.now,
     required this.onOpen,
+    this.onMessage,
   });
 
   final WorkOrder workOrder;
@@ -32,6 +34,10 @@ class WorkOrderCard extends StatefulWidget {
   final WoPeople people;
   final DateTime now;
   final VoidCallback onOpen;
+
+  /// Opens the work order's conversation with the engineer. Null hides the
+  /// Message button.
+  final VoidCallback? onMessage;
 
   @override
   State<WorkOrderCard> createState() => _WorkOrderCardState();
@@ -100,31 +106,54 @@ class _WorkOrderCardState extends State<WorkOrderCard> {
               ),
             ],
           ),
-          SmWoProgressBar(progress: progress),
+          SmStepGraph(progress: progress),
           Row(
             spacing: 8,
             children: [
               SmAvatar(
                 w.assigneeName == null ? '?' : SmRoles.initials(w.assigneeName!),
-                size: 24,
-                fontSize: 10,
+                size: 30,
+                fontSize: 11,
               ),
               Expanded(
                 child: Text(
                   woAssigneeText(w),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: BmsType.caption.copyWith(color: t.text, fontWeight: FontWeight.w600),
+                  style: BmsType.caption.copyWith(color: t.text, fontSize: 13, fontWeight: FontWeight.w600),
                 ),
               ),
-              Text(
-                progress.cancelled
-                    ? 'Cancelled'
-                    : progress.done
-                    ? 'Done'
-                    : progress.step!.label,
-                style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
-              ),
+              if (w.assigneeName != null && widget.onMessage != null)
+                BmsTap(
+                  onTap: widget.onMessage,
+                  radius: 12,
+                  color: t.surf,
+                  border: Border.all(color: t.line2),
+                  semanticLabel: 'Message ${w.assigneeName}',
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 6,
+                      children: [
+                        BmsIcon(SmIcons.chat, size: 15, color: t.text, strokeWidth: 2),
+                        Text(
+                          'Message',
+                          style: BmsType.caption.copyWith(color: t.text, fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                Text(
+                  progress.cancelled
+                      ? 'Cancelled'
+                      : progress.done
+                      ? 'Done'
+                      : progress.step!.label,
+                  style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
+                ),
             ],
           ),
           Semantics(
@@ -135,21 +164,22 @@ class _WorkOrderCardState extends State<WorkOrderCard> {
             child: BmsTap(
               onTap: () => setState(() => _open = !_open),
               radius: 12,
-              color: sm.soft,
+              color: t.surf,
+              border: Border.all(color: t.line2),
               child: SizedBox(
-                height: 38,
+                height: 42,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 6,
                   children: [
                     Text(
                       _open ? 'Hide details' : 'Show details',
-                      style: BmsType.caption.copyWith(color: sm.linkText, fontWeight: FontWeight.w700, fontSize: 13),
+                      style: BmsType.caption.copyWith(color: t.text, fontWeight: FontWeight.w700, fontSize: 14),
                     ),
                     AnimatedRotation(
                       turns: _open ? 0.5 : 0,
                       duration: BmsMotion.fast,
-                      child: BmsIcon(SmIcons.chevronDown, size: 14, color: sm.linkText, strokeWidth: 2.2),
+                      child: BmsIcon(SmIcons.chevronDown, size: 14, color: t.text, strokeWidth: 2.2),
                     ),
                   ],
                 ),

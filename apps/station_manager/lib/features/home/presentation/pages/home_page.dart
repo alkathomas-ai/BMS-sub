@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bms_auth/bms_auth.dart';
 import 'package:bms_core/bms_core.dart';
 import 'package:bms_widgets/bms_widgets.dart';
@@ -37,14 +39,15 @@ class HomePage extends StatelessWidget {
     if (s.status == ViewStatus.loading && s.stations.isEmpty) {
       return SmScrollPage(
         bottomPadding: SmScrollPage.navPadding,
-        children: [header, const SmLoading(count: 4, height: 120)],
+        header: header,
+        children: [const SmLoading(count: 4, height: 120)],
       );
     }
     if (s.status == ViewStatus.error && s.stations.isEmpty) {
       return SmScrollPage(
         bottomPadding: SmScrollPage.navPadding,
+        header: header,
         children: [
-          header,
           SmError(message: s.error ?? 'Couldn’t load your stations.', onRetry: context.read<HomeCubit>().retry),
         ],
       );
@@ -65,8 +68,8 @@ class HomePage extends StatelessWidget {
       gap: 10,
       spread: true,
       bottomPadding: SmScrollPage.navPadding,
+      header: header,
       children: [
-        header,
         FadeUp(
           index: 1,
           child: RoleCard(stations: s.stations, fleetLine: fleet),
@@ -95,7 +98,7 @@ class HomePage extends StatelessWidget {
               SmSectionLabel(
                 'Work orders',
                 actionLabel: 'View all',
-                onAction: () => context.go(Routes.alertsWorkOrders),
+                onAction: () => unawaited(context.push(Routes.workOrders)),
               ),
               if (job == null)
                 const SmEmpty(message: 'No live work orders. Faults you report show up here.', icon: BmsIcons.wo)

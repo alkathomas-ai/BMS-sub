@@ -48,14 +48,10 @@ void main() {
   testWidgets('Station detail: bays, jobs and the ⋯ sheet', (tester) async {
     await open(tester, Routes.station('station1'));
     expect(find.textContaining('need'), findsWidgets);
-    expect(find.text('Open jobs here'), findsOneWidget);
+    expect(find.text('Ongoing jobs here'), findsOneWidget);
     expect(find.text('Report fault'), findsOneWidget);
     expect(find.text('Open door'), findsNothing);
-    expect(
-      find.textContaining('(Engineer)').evaluate().isNotEmpty ||
-          find.textContaining('(Service manager)').evaluate().isNotEmpty,
-      isTrue,
-    );
+    // The job card's people row is commented out for now, so no role text is asserted here.
 
     await tester.tap(find.bySemanticsLabel('More options'));
     await settle(tester);
@@ -75,11 +71,11 @@ void main() {
     await tester.tap(tab('Chargers'));
     await settle(tester);
     expect(find.text('Report a charger fault'), findsOneWidget);
-    expect(find.text('Open jobs here'), findsNothing);
+    expect(find.text('Ongoing jobs here'), findsNothing);
 
     await tester.tap(tab('Bookings'));
     await settle(tester);
-    expect(find.text('Open jobs here'), findsNothing);
+    expect(find.text('Ongoing jobs here'), findsNothing);
 
     await tester.tap(tab('Activity'));
     await settle(tester);
@@ -90,7 +86,7 @@ void main() {
 
     await tester.tap(tab('Bays'));
     await settle(tester);
-    expect(find.text('Open jobs here'), findsOneWidget);
+    expect(find.text('Ongoing jobs here'), findsOneWidget);
   });
 
   testWidgets('Swaps: segmented filter keeps full status names in rows', (tester) async {

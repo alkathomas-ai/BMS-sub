@@ -22,7 +22,7 @@ void main() {
   testWidgets('Station detail', (tester) async {
     await open(tester, Routes.station('station1'));
     expect(find.textContaining('Station1'), findsWidgets);
-    expect(find.text('Open jobs here'), findsOneWidget);
+    expect(find.text('Ongoing jobs here'), findsOneWidget);
   });
 
   testWidgets('Offline station', (tester) async {
@@ -50,9 +50,9 @@ void main() {
   testWidgets('Alerts and work orders', (tester) async {
     await open(tester, Routes.alerts);
     expect(find.text('Cell over-temperature'), findsWidgets);
-    await tester.tap(find.textContaining('Work orders'));
+    await tester.tap(find.textContaining('Active work orders'));
     await settle(tester);
-    expect(find.text('Read only · your Service Manager runs these'), findsOneWidget);
+    expect(find.text('Read only · Service Manager view'), findsOneWidget);
   });
 
   testWidgets('Inventory with request sheet', (tester) async {

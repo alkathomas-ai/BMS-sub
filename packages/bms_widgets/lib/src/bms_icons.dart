@@ -56,6 +56,7 @@ abstract final class BmsIcons {
   static const String temp = 'M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0zM12 9v7';
   static const String truck =
       'M3 7h11v10H3zM14 10h4l3 3v4h-7M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z';
+  static const String arrowRight = 'M5 12h14M13 6l6 6-6 6';
   static const String arrowUp = 'M12 19V5M5 12l7-7 7 7';
   static const String user = 'M20 21a8 8 0 0 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z';
   static const String users =

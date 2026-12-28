@@ -70,21 +70,21 @@ class _InventoryPageState extends State<InventoryPage> {
         final shown = _view == _RequestView.active ? active : done;
         return SmScrollPage(
           bottomPadding: SmScrollPage.navPadding,
-          children: [
-            FadeUp(
-              child: SmRootTitle(
-                title: 'Inventory',
-                subtitle: 'Packs across your stations',
-                trailing: SmPrimaryButton.compact(
-                  label: 'Request packs',
-                  icon: BmsIcons.plus,
-                  height: 44,
-                  expand: false,
-                  loading: s.busy,
-                  onPressed: ready && s.stock.isNotEmpty ? () => unawaited(_request(context)) : null,
-                ),
+          header: FadeUp(
+            child: SmRootTitle(
+              title: 'Inventory',
+              subtitle: 'Packs across your stations',
+              trailing: SmPrimaryButton.compact(
+                label: 'Request packs',
+                icon: BmsIcons.plus,
+                height: 44,
+                expand: false,
+                loading: s.busy,
+                onPressed: ready && s.stock.isNotEmpty ? () => unawaited(_request(context)) : null,
               ),
             ),
+          ),
+          children: [
             if (s.lastSent case final sent?) FadeUp(child: _SentBanner(request: sent)),
             ...switch (s.status) {
               ViewStatus.loading => [const SmLoading(count: 3, height: 130)],

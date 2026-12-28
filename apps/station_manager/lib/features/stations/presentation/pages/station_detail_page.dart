@@ -26,6 +26,7 @@ import '../cubit/station_detail_cubit.dart';
 import '../widgets/station_controls_sheet.dart';
 import '../widgets/station_detail_widgets.dart';
 import '../widgets/station_more_sheet.dart';
+import '../widgets/station_view_widgets.dart';
 
 /// Station detail (brief §3.3): bays needing attention by cabinet, packs and
 /// swaps charts, open jobs, chargers, actions, and the ⋯ sheet.
@@ -60,108 +61,123 @@ class StationDetailPage extends StatelessWidget {
               if (!st.isOnline) OfflineBanner(stationName: st.name),
               FadeUp(
                 index: 1,
-                child: cab == null
-                    ? const SmEmpty(message: 'No cabinets at this station.', icon: BmsIcons.cabinet)
-                    : BaysAttentionCard(
-                        station: st,
-                        cabinet: cab,
-                        needAttention: s.needAttention,
-                        onCabinet: cubit.setCabinet,
-                        onBay: (b) => unawaited(context.push(Routes.bay(st.id, b.cabinetId, b.number))),
-                      ),
+                child: StationViewTabs(
+                  value: s.view,
+                  onChanged: cubit.setView,
+                  bookings: s.reservedBays.length,
+                ),
               ),
-              FadeUp(
-                index: 2,
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 10,
-                    children: [
-                      Expanded(child: PacksCard(station: st)),
-                      Expanded(
-                        child: SwapsMiniCard(
-                          station: st,
-                          onTap: () => unawaited(context.push(Routes.swaps(st.id))),
-                        ),
-                      ),
-                    ],
+              ...switch (s.view) {
+                StationView.bays => [
+                  FadeUp(
+                    index: 2,
+                    child: cab == null
+                        ? const SmEmpty(message: 'No cabinets at this station.', icon: BmsIcons.cabinet)
+                        : BaysAttentionCard(
+                            station: st,
+                            cabinet: cab,
+                            needAttention: s.needAttention,
+                            onCabinet: cubit.setCabinet,
+                            onBay: (b) => unawaited(context.push(Routes.bay(st.id, b.cabinetId, b.number))),
+                          ),
                   ),
-                ),
-              ),
-              FadeUp(
-                index: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 10,
-                  children: [
-                    SmSectionLabel(
-                      'Open jobs here',
-                      actionLabel: 'View all',
-                      onAction: () => context.go(Routes.alertsWorkOrders),
-                    ),
-                    if (s.workOrders.isEmpty)
-                      const SmCard(
-                        child: SmEmpty(message: 'No open jobs at this station.', icon: BmsIcons.wrench),
-                      ),
-                    for (final w in s.workOrders)
-                      OpenJobCard(
-                        workOrder: w,
-                        serviceManager: _serviceManager(),
-                        onTap: () => unawaited(context.push(Routes.workOrder(w.id))),
-                      ),
-                  ],
-                ),
-              ),
-              if (st.chargers.isNotEmpty)
-                FadeUp(
-                  index: 4,
-                  child: Column(
-                    spacing: 10,
-                    children: [
-                      for (var i = 0; i < st.chargers.length; i += 2)
-                        Row(
-                          spacing: 10,
-                          children: [
-                            Expanded(child: ChargerTile(charger: st.chargers[i])),
-                            Expanded(
-                              child: i + 1 < st.chargers.length
-                                  ? ChargerTile(charger: st.chargers[i + 1])
-                                  : const SizedBox.shrink(),
+                  FadeUp(
+                    index: 3,
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 10,
+                        children: [
+                          Expanded(child: PacksCard(station: st)),
+                          Expanded(
+                            child: SwapsMiniCard(
+                              station: st,
+                              onTap: () => unawaited(context.push(Routes.swaps(st.id))),
                             ),
-                          ],
-                        ),
-                    ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              FadeUp(
-                index: 5,
-                child: Row(
-                  spacing: 10,
-                  children: [
-                    Expanded(
-                      child: SmPrimaryButton(
-                        label: 'Report fault',
-                        icon: BmsIcons.alert,
-                        onPressed: st.isOnline
-                            ? () => unawaited(context.push(Routes.reportFault(stationId: st.id)))
-                            : null,
-                      ),
+                  FadeUp(
+                    index: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 10,
+                      children: [
+                        SmSectionLabel(
+                          'Ongoing jobs here',
+                          actionLabel: 'View all',
+                          onAction: () => context.go(Routes.alertsWorkOrders),
+                        ),
+                        if (s.workOrders.isEmpty)
+                          const SmCard(
+                            child: SmEmpty(message: 'No open jobs at this station.', icon: BmsIcons.wrench),
+                          ),
+                        for (final w in s.workOrders)
+                          OpenJobCard(
+                            workOrder: w,
+                            serviceManager: _serviceManager(),
+                            onTap: () => unawaited(context.push(Routes.workOrder(w.id))),
+                          ),
+                      ],
                     ),
-                    Expanded(
-                      child: SmSecondaryButton(
-                        label: 'Request packs',
-                        icon: BmsIcons.box,
-                        onPressed: () => context.go(Routes.inventory),
-                      ),
+                  ),
+                  FadeUp(
+                    index: 5,
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        Expanded(
+                          child: SmPrimaryButton(
+                            label: 'Report fault',
+                            icon: BmsIcons.alert,
+                            onPressed: st.isOnline
+                                ? () => unawaited(context.push(Routes.reportFault(stationId: st.id)))
+                                : null,
+                          ),
+                        ),
+                        Expanded(
+                          child: SmSecondaryButton(
+                            label: 'Request packs',
+                            icon: BmsIcons.box,
+                            onPressed: () => context.go(Routes.inventory),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                ],
+                StationView.chargers => [
+                  ChargersView(
+                    station: st,
+                    onReportFault: st.isOnline
+                        ? () => unawaited(context.push(Routes.reportFault(stationId: st.id)))
+                        : null,
+                  ),
+                ],
+                StationView.bookings => [
+                  BookingsView(
+                    bays: s.reservedBays,
+                    now: now,
+                    onRelease: (b) => unawaited(_release(context, cubit, b)),
+                  ),
+                ],
+                StationView.activity => [
+                  ActivityView(filter: s.activityFilter, events: s.activity, onFilter: cubit.setActivityFilter),
+                ],
+              },
             ],
           ],
         );
       },
     );
+  }
+
+  Future<void> _release(BuildContext context, StationDetailCubit cubit, Bay b) async {
+    final r = await cubit.releaseHold(b);
+    if (!context.mounted) return;
+    showBmsToast(context, r.isOk ? '${b.label} released' : 'Couldn’t release ${b.label}. Try again.');
   }
 
   static String _serviceManager() =>

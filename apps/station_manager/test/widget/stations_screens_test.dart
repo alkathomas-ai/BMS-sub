@@ -68,6 +68,31 @@ void main() {
     expect(find.text('Lock all bays?'), findsOneWidget);
   });
 
+  testWidgets('Station detail: Chargers, Bookings and Activity views', (tester) async {
+    await open(tester, Routes.station('station1'));
+    Finder tab(String l) => find.bySemanticsLabel(RegExp('^$l')).last;
+
+    await tester.tap(tab('Chargers'));
+    await settle(tester);
+    expect(find.text('Report a charger fault'), findsOneWidget);
+    expect(find.text('Open jobs here'), findsNothing);
+
+    await tester.tap(tab('Bookings'));
+    await settle(tester);
+    expect(find.text('Open jobs here'), findsNothing);
+
+    await tester.tap(tab('Activity'));
+    await settle(tester);
+    expect(find.text('All'), findsWidgets);
+    expect(find.text('Commands'), findsWidgets);
+    await tester.tap(find.bySemanticsLabel('Commands').last);
+    await settle(tester);
+
+    await tester.tap(tab('Bays'));
+    await settle(tester);
+    expect(find.text('Open jobs here'), findsOneWidget);
+  });
+
   testWidgets('Swaps: segmented filter keeps full status names in rows', (tester) async {
     await open(tester, Routes.swaps('station1'));
     expect(find.text('Swaps today'), findsOneWidget);

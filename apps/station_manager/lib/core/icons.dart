@@ -22,6 +22,7 @@ abstract final class SmIcons {
   static const chevronDown = 'M6 9l6 6 6-6';
   static const chevronLeft = 'M15 6l-6 6 6 6';
   static const refresh = 'M21 12a9 9 0 1 1-3-6.7M21 4v5h-5';
+  static const calendar = 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4';
   static const history = 'M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5';
   static const shieldCheck = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4';
   static const package = 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8';

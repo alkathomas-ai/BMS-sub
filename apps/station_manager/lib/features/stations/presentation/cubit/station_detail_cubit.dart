@@ -10,6 +10,10 @@ import 'package:get_it/get_it.dart';
 import '../../../../core/view_status.dart';
 import '../../../bay_control/data/command_log.dart';
 import '../../../bay_control/domain/bay_command.dart';
+import '../../domain/station_activity.dart';
+
+/// The four views of the station detail screen.
+enum StationView { bays, chargers, bookings, activity }
 
 /// Bays hotter than this are flagged on the bay cards (°C).
 const kBayHotC = 45.0;
@@ -21,6 +25,10 @@ class StationDetailState extends Equatable {
     this.alerts = const [],
     this.workOrders = const [],
     this.cabinetId,
+    this.view = StationView.bays,
+    this.activityFilter = ActivityFilter.all,
+    this.swaps = const [],
+    this.commands = const [],
     this.error,
   });
 
@@ -35,7 +43,26 @@ class StationDetailState extends Equatable {
 
   /// Selected cabinet (defaults to the first).
   final String? cabinetId;
+  final StationView view;
+  final ActivityFilter activityFilter;
+
+  /// Today's swaps here (newest first) and commands this device sent here.
+  final List<SwapRecord> swaps;
+  final List<DeviceCommand> commands;
   final String? error;
+
+  /// Bays holding a reservation (the Bookings view).
+  List<Bay> get reservedBays => [
+    for (final b in station?.bays ?? const <Bay>[])
+      if (b.state == BayState.reserved) b,
+  ];
+
+  List<ActivityEvent> get activity => ActivityEvent.build(
+    swaps: swaps,
+    alerts: alerts,
+    commands: commands,
+    filter: activityFilter,
+  );
 
   Cabinet? get cabinet {
     final cabs = station?.cabinets ?? const <Cabinet>[];
@@ -54,6 +81,10 @@ class StationDetailState extends Equatable {
     List<Alert>? alerts,
     List<WorkOrder>? workOrders,
     String? cabinetId,
+    StationView? view,
+    ActivityFilter? activityFilter,
+    List<SwapRecord>? swaps,
+    List<DeviceCommand>? commands,
     String? error,
   }) => StationDetailState(
     status: status ?? this.status,
@@ -61,11 +92,26 @@ class StationDetailState extends Equatable {
     alerts: alerts ?? this.alerts,
     workOrders: workOrders ?? this.workOrders,
     cabinetId: cabinetId ?? this.cabinetId,
+    view: view ?? this.view,
+    activityFilter: activityFilter ?? this.activityFilter,
+    swaps: swaps ?? this.swaps,
+    commands: commands ?? this.commands,
     error: error,
   );
 
   @override
-  List<Object?> get props => [status, station, alerts, workOrders, cabinetId, error];
+  List<Object?> get props => [
+    status,
+    station,
+    alerts,
+    workOrders,
+    cabinetId,
+    view,
+    activityFilter,
+    swaps,
+    commands,
+    error,
+  ];
 }
 
 /// One station: bays by cabinet, packs, open jobs, chargers, station commands.
@@ -124,6 +170,29 @@ class StationDetailCubit extends Cubit<StationDetailState> {
           onError: fail,
         ),
       );
+    // Activity feeds are secondary: keep the station visible if they fail.
+    _subs
+      ..add(
+        _stations
+            .watchSwapsToday(stationId: stationId)
+            .listen(
+              (l) => emit(state.copyWith(swaps: [...l]..sort((a, b) => b.at.compareTo(a.at)))),
+              onError: (Object _) {},
+            ),
+      )
+      ..add(
+        _log.watch().listen(
+          (l) => emit(
+            state.copyWith(
+              commands: [
+                for (final c in l)
+                  if (c.stationId == stationId) c,
+              ],
+            ),
+          ),
+          onError: (Object _) {},
+        ),
+      );
     final wo = _workOrders;
     if (wo != null) {
       _subs.add(
@@ -149,6 +218,14 @@ class StationDetailCubit extends Cubit<StationDetailState> {
   }
 
   void setCabinet(String id) => emit(state.copyWith(cabinetId: id));
+
+  void setView(StationView v) => emit(state.copyWith(view: v));
+
+  void setActivityFilter(ActivityFilter f) => emit(state.copyWith(activityFilter: f));
+
+  /// Frees a reserved bay (an expired booking).
+  Future<Result<Object?>> releaseHold(Bay b) =>
+      _send(CommandType.releaseHold, cabinetId: b.cabinetId, bayNumber: b.number);
 
   Future<Result<Object?>> runStationCommand(StationCommand c) => _send(c.type);
 

@@ -411,7 +411,7 @@ class OpenJobCard extends StatelessWidget {
     final icon = BmsIcons.byKey[FaultCatalog.iconFor(w.title)] ?? BmsIcons.wrench;
     return SmCard(
       onTap: onTap,
-      borderColor: escalated ? sm.fault : null,
+      // borderColor: escalated ? sm.fault : null,
       semanticLabel: '${w.title}, $asset, ${w.id}. ${WoProgress.of(workOrder: w).semantics}. $who',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -460,19 +460,19 @@ class OpenJobCard extends StatelessWidget {
                 BmsIcon(BmsIcons.chevron, size: 16, color: t.mute, strokeWidth: 2.2),
             ],
           ),
-          SmWoProgressBar(progress: WoProgress.of(workOrder: w)),
-          Row(
-            spacing: 8,
-            children: [
-              SmAvatar(SmRoles.initials(person), size: 26, fontSize: 10),
-              Expanded(
-                child: Text(
-                  who,
-                  style: BmsType.caption.copyWith(color: t.text, fontSize: 12, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
-          ),
+          // SmWoProgressBar(progress: WoProgress.of(workOrder: w)),
+          // Row(
+          //   spacing: 8,
+          //   children: [
+          //     SmAvatar(SmRoles.initials(person), size: 26, fontSize: 10),
+          //     Expanded(
+          //       child: Text(
+          //         who,
+          //         style: BmsType.caption.copyWith(color: t.text, fontSize: 12, fontWeight: FontWeight.w600),
+          //       ),
+          //     ),
+          //   ],
+          // ),
         ],
       ),
     );

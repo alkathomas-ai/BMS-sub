@@ -50,8 +50,8 @@ class BayControlPage extends StatelessWidget {
         if (view == null) {
           return SmScrollPage(
             gap: 14,
+            header: header,
             children: [
-              header,
               if (s.status == ViewStatus.error)
                 SmError(message: s.error ?? 'Couldn’t load this bay.', onRetry: cubit.retry)
               else
@@ -59,7 +59,7 @@ class BayControlPage extends StatelessWidget {
             ],
           );
         }
-        return SmScrollPage(gap: 14, children: [header, ..._body(context, cubit, view)]);
+        return SmScrollPage(gap: 14, header: header, children: _body(context, cubit, view));
       },
     );
   }
@@ -136,6 +136,7 @@ class BayControlPage extends StatelessWidget {
     );
   }
 
+<<<<<<< Updated upstream
   Future<void> _openDoorForEngineer(BuildContext context, BayControlCubit cubit, BayView v) async {
     await showCommandSheet(
       context,
@@ -144,6 +145,79 @@ class BayControlPage extends StatelessWidget {
       icon: BayCommand.door.icon,
       tone: BayCommand.door.tone,
       run: cubit.openDoorForEngineer,
+=======
+  Future<void> _more(BuildContext context, BayControlCubit cubit, BayView v) => showBayMoreSheet(
+    context,
+    v,
+    BayMoreActions(
+      onLock: v.enabled(BayCommand.lock)
+          ? () => unawaited(_command(context, cubit, v, BayCommand.lock, 'Lock bay'))
+          : null,
+      onUnlock: v.enabled(BayCommand.back)
+          ? () => unawaited(_command(context, cubit, v, BayCommand.back, 'Unlock bay'))
+          : null,
+      onHistory: () => unawaited(context.push(Routes.workOrders)),
+      onMessage: _messageAction(context, v),
+      onReport: () => _report(context, cubit),
+    ),
+  );
+}
+
+/// The two buttons at the bottom: secondary (white) and primary (lime).
+class _Buttons extends StatelessWidget {
+  const _Buttons({required this.view, required this.cubit});
+  final BayView view;
+  final BayControlCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = view;
+    Widget secondary(String label, String icon, VoidCallback? onTap) =>
+        SmSecondaryButton(label: label, icon: icon, height: 52, onPressed: onTap);
+    Widget primary(String label, String icon, VoidCallback? onTap) =>
+        SmPrimaryButton(label: label, icon: icon, height: 52, onPressed: onTap);
+    VoidCallback? cmd(BayCommand c, String label) =>
+        v.enabled(c) ? () => unawaited(BayControlPage._command(context, cubit, v, c, label)) : null;
+    final lock = v.bay.lockedOut
+        ? secondary('Unlock bay', SmIcons.unlock, cmd(BayCommand.back, 'Unlock bay'))
+        : secondary('Lock bay', SmIcons.lockClosed, cmd(BayCommand.lock, 'Lock bay'));
+    final report = primary('Report issue', BmsIcons.flag, () => BayControlPage._report(context, cubit));
+
+    final (Widget a, Widget b) = switch (v.screen) {
+      BayScreen.faultNew => (
+        v.bay.lockedOut
+            ? secondary('Bay locked', SmIcons.lockClosed, null)
+            : secondary('Lock bay', SmIcons.lockClosed, cmd(BayCommand.lock, 'Lock bay')),
+        primary('Report fault', BmsIcons.wo, () => BayControlPage._report(context, cubit)),
+      ),
+      BayScreen.fixInProgress => (
+        secondary('Message', SmIcons.chat, BayControlPage._messageAction(context, v)),
+        primary(
+          v.activeWorkOrder == null && v.bay.workOrderId == null
+              ? 'View report'
+              : v.activeWorkOrder?.status == WorkOrderStatus.closed
+              ? 'Confirm fix'
+              : 'Work order',
+          BmsIcons.wo,
+          () => BayControlPage._openCase(context, v),
+        ),
+      ),
+      // There is no pause-charging command on the controller yet, so the
+      // charging state keeps Lock bay (which also stops the charge).
+      BayScreen.charging => (lock, report),
+      BayScreen.reserved => (
+        secondary('Release hold', BmsIcons.close, cmd(BayCommand.release, 'Release hold')),
+        report,
+      ),
+      BayScreen.ready || BayScreen.empty => (lock, report),
+    };
+    return Row(
+      spacing: 10,
+      children: [
+        Expanded(child: a),
+        Expanded(child: b),
+      ],
+>>>>>>> Stashed changes
     );
   }
 }

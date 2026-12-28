@@ -12,6 +12,11 @@ class SmScrollPage extends StatelessWidget {
     this.bottomPadding = 40,
     this.bottomBar,
     this.overlay,
+<<<<<<< Updated upstream
+=======
+    this.spread = false,
+    this.header,
+>>>>>>> Stashed changes
   });
 
   /// Bottom padding for tab roots (clears the floating nav pill).
@@ -25,6 +30,17 @@ class SmScrollPage extends StatelessWidget {
   final Widget? bottomBar;
   final Widget? overlay;
 
+<<<<<<< Updated upstream
+=======
+  /// When the content is shorter than the screen, spread it out evenly (extra
+  /// space goes between the children) instead of leaving it empty at the bottom.
+  /// Longer content still scrolls.
+  final bool spread;
+
+  /// Top bar kept fixed while [children] scroll beneath it.
+  final Widget? header;
+
+>>>>>>> Stashed changes
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
@@ -34,9 +50,41 @@ class SmScrollPage extends StatelessWidget {
         children: [
           SafeArea(
             bottom: false,
+<<<<<<< Updated upstream
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(20, 12, 20, bottomBar == null ? bottomPadding : 130),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: children),
+=======
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (header != null) Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 8), child: header),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final pad = EdgeInsets.fromLTRB(
+                        20,
+                        header != null ? 6 : 12,
+                        20,
+                        bottomBar == null ? bottomPadding : 130,
+                      );
+                      return SingleChildScrollView(
+                        padding: pad,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: spread ? box.maxHeight - pad.vertical : 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisAlignment: spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+                            spacing: gap,
+                            children: children,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+>>>>>>> Stashed changes
             ),
           ),
           if (bottomBar != null) Positioned(left: 0, right: 0, bottom: 0, child: SmBottomBar(child: bottomBar!)),
@@ -148,20 +196,42 @@ class SmDetailHeader extends StatelessWidget {
 
 /// Tab-root title: 13px muted overline + 26px headline.
 class SmRootTitle extends StatelessWidget {
+<<<<<<< Updated upstream
   const SmRootTitle({super.key, required this.title, this.overline, this.trailing});
   final String title;
   final String? overline;
+=======
+  const SmRootTitle({super.key, required this.title, this.overline, this.subtitle, this.subtitleWidget, this.trailing});
+  final String title;
+  final String? overline;
+
+  /// Muted line under the title (Stations v2: "4 stations · GreenMile Fleet").
+  final String? subtitle;
+
+  /// Rich replacement for [subtitle] (e.g. a status dot before the text).
+  final Widget? subtitleWidget;
+>>>>>>> Stashed changes
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
+    final hasSub = subtitle != null || subtitleWidget != null;
     return Row(
+<<<<<<< Updated upstream
       crossAxisAlignment: CrossAxisAlignment.end,
+=======
+      crossAxisAlignment: hasSub ? CrossAxisAlignment.center : CrossAxisAlignment.end,
+      spacing: 12,
+>>>>>>> Stashed changes
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+<<<<<<< Updated upstream
+=======
+            spacing: hasSub ? 2 : 0,
+>>>>>>> Stashed changes
             children: [
               if (overline != null)
                 Text(
@@ -172,6 +242,18 @@ class SmRootTitle extends StatelessWidget {
                 header: true,
                 child: Text(title, style: BmsType.title.copyWith(color: t.text, fontSize: 26)),
               ),
+<<<<<<< Updated upstream
+=======
+              if (subtitleWidget != null)
+                subtitleWidget!
+              else if (subtitle != null)
+                Text(
+                  subtitle!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: BmsType.caption.copyWith(color: t.mute, fontSize: 13),
+                ),
+>>>>>>> Stashed changes
             ],
           ),
         ),

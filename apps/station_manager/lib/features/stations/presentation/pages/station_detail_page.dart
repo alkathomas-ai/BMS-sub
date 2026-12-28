@@ -36,6 +36,7 @@ class StationDetailPage extends StatelessWidget {
         final st = s.station;
         return SmScrollPage(
           gap: 14,
+<<<<<<< Updated upstream
           children: [
             FadeUp(
               child: SmDetailHeader(
@@ -51,7 +52,18 @@ class StationDetailPage extends StatelessWidget {
                         onPressed: () => unawaited(_controls(context, cubit, st)),
                       ),
               ),
+=======
+          header: FadeUp(
+            child: SmDetailHeader(
+              title: st == null ? '' : '${st.name} · ${st.area.split(' · ').first}',
+              backLabel: 'Back to stations',
+              onBack: () => context.canPop() ? context.pop() : context.go(Routes.stations),
+              subtitleWidget: st == null ? null : _StatusLine(station: st, now: now),
+              onMore: st == null ? null : () => unawaited(_more(context, cubit, st)),
+>>>>>>> Stashed changes
             ),
+          ),
+          children: [
             if (st == null)
               s.status == ViewStatus.error
                   ? SmError(message: s.error ?? 'Couldn’t load this station.', onRetry: cubit.retry)
@@ -74,7 +86,110 @@ class StationDetailPage extends StatelessWidget {
                   ],
                 ),
               ),
+<<<<<<< Updated upstream
               FadeUp(index: 3, child: _view(context, cubit, s, st, now)),
+=======
+              ...switch (s.view) {
+                StationView.bays => [
+                  FadeUp(
+                    index: 2,
+                    child: cab == null
+                        ? const SmEmpty(message: 'No cabinets at this station.', icon: BmsIcons.cabinet)
+                        : BaysAttentionCard(
+                            station: st,
+                            cabinet: cab,
+                            needAttention: s.needAttention,
+                            onCabinet: cubit.setCabinet,
+                            onBay: (b) => unawaited(context.push(Routes.bay(st.id, b.cabinetId, b.number))),
+                          ),
+                  ),
+                  FadeUp(
+                    index: 3,
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 10,
+                        children: [
+                          Expanded(child: PacksCard(station: st)),
+                          Expanded(
+                            child: SwapsMiniCard(
+                              station: st,
+                              onTap: () => unawaited(context.push(Routes.swaps(st.id))),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  FadeUp(
+                    index: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 10,
+                      children: [
+                        SmSectionLabel(
+                          'Ongoing jobs here',
+                          actionLabel: 'View all',
+                          onAction: () => unawaited(context.push(Routes.workOrders)),
+                        ),
+                        if (s.workOrders.isEmpty)
+                          const SmCard(
+                            child: SmEmpty(message: 'No open jobs at this station.', icon: BmsIcons.wrench),
+                          ),
+                        for (final w in s.workOrders)
+                          OpenJobCard(
+                            workOrder: w,
+                            serviceManager: _serviceManager(),
+                            onTap: () => unawaited(context.push(Routes.workOrder(w.id))),
+                          ),
+                      ],
+                    ),
+                  ),
+                  FadeUp(
+                    index: 5,
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        Expanded(
+                          child: SmPrimaryButton(
+                            label: 'Report fault',
+                            icon: BmsIcons.alert,
+                            onPressed: st.isOnline
+                                ? () => unawaited(context.push(Routes.reportFault(stationId: st.id)))
+                                : null,
+                          ),
+                        ),
+                        Expanded(
+                          child: SmSecondaryButton(
+                            label: 'Request packs',
+                            icon: BmsIcons.box,
+                            onPressed: () => context.go(Routes.inventory),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                StationView.chargers => [
+                  ChargersView(
+                    station: st,
+                    onReportFault: st.isOnline
+                        ? () => unawaited(context.push(Routes.reportFault(stationId: st.id)))
+                        : null,
+                  ),
+                ],
+                StationView.bookings => [
+                  BookingsView(
+                    bays: s.reservedBays,
+                    now: now,
+                    onRelease: (b) => unawaited(_release(context, cubit, b)),
+                  ),
+                ],
+                StationView.activity => [
+                  ActivityView(filter: s.activityFilter, events: s.activity, onFilter: cubit.setActivityFilter),
+                ],
+              },
+>>>>>>> Stashed changes
             ],
           ],
         );
@@ -126,10 +241,53 @@ class StationDetailPage extends StatelessWidget {
     );
   }
 
+<<<<<<< Updated upstream
   Future<void> _release(BuildContext context, StationDetailCubit cubit, Station st, Bay b) async {
     final r = await cubit.releaseHold(b);
     if (!context.mounted) return;
     showBmsToast(context, r.isOk ? 'Hold released · ${b.label} is free for anyone' : r.failureOrNull!.message);
+=======
+  Future<void> _more(BuildContext context, StationDetailCubit cubit, Station st) async {
+    final phone = _sitePhone(st);
+    final a = await showStationMoreSheet(context, st, sitePhone: phone);
+    if (a == null || !context.mounted) return;
+    switch (a) {
+      case StationMoreAction.call:
+        if (phone == null) return;
+        final msg = await GetIt.I<PhoneDialer>().call(phone, name: st.name);
+        if (context.mounted) showBmsToast(context, msg);
+      case StationMoreAction.maps:
+        // No URL-launcher plugin in the workspace yet: copy the location
+        // (same approach as ClipboardPhoneDialer).
+        final where = st.lat != null && st.lng != null ? '${st.lat},${st.lng}' : st.area;
+        await Clipboard.setData(ClipboardData(text: where));
+        if (context.mounted) showBmsToast(context, 'Location copied · paste it into Maps');
+      case StationMoreAction.history:
+        unawaited(context.push(Routes.workOrders));
+      case StationMoreAction.lockAll:
+        final c = lockAllCommand(st.mode);
+        if (c == null) return;
+        await showCommandSheet(
+          context,
+          label: c == StationCommand.maintenanceOn ? 'Lock all bays' : 'Unlock all bays',
+          target: '${st.name} · ${st.area}',
+          icon: c.icon,
+          tone: c.tone,
+          run: () => cubit.runStationCommand(c),
+        );
+      case StationMoreAction.controls:
+        final c = await showStationControls(context, st.mode);
+        if (c == null || !context.mounted) return;
+        await showCommandSheet(
+          context,
+          label: c.label,
+          target: '${st.name} · ${st.area}',
+          icon: c.icon,
+          tone: c.tone,
+          run: () => cubit.runStationCommand(c),
+        );
+    }
+>>>>>>> Stashed changes
   }
 }
 

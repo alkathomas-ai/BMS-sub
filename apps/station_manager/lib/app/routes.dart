@@ -8,6 +8,13 @@ abstract final class Routes {
 
   static const stations = '/stations';
   static const alerts = '/alerts';
+<<<<<<< Updated upstream
+=======
+
+  /// The work order list (Home "View all ›", station history). A full-screen
+  /// page of its own, separate from Alerts.
+  static const workOrders = '/work-orders';
+>>>>>>> Stashed changes
   static const inventory = '/inventory';
   static const account = '/account';
 

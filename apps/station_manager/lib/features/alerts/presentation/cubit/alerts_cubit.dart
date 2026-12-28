@@ -7,12 +7,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/view_status.dart';
 
-enum AlertsView { alerts, workOrders }
-
 class AlertsState extends Equatable {
   const AlertsState({
     this.status = ViewStatus.loading,
+<<<<<<< Updated upstream
     this.view = AlertsView.alerts,
+=======
+    this.woFilter = WoFilter.all,
+>>>>>>> Stashed changes
     this.alerts = const [],
     this.workOrders = const [],
     this.issues = const [],
@@ -21,8 +23,13 @@ class AlertsState extends Equatable {
   });
 
   final ViewStatus status;
-  final AlertsView view;
 
+<<<<<<< Updated upstream
+=======
+  /// All · Open · Closed on the Work orders page.
+  final WoFilter woFilter;
+
+>>>>>>> Stashed changes
   /// Unresolved alerts, newest first.
   final List<Alert> alerts;
   final List<WorkOrder> workOrders;
@@ -53,7 +60,11 @@ class AlertsState extends Equatable {
 
   AlertsState copyWith({
     ViewStatus? status,
+<<<<<<< Updated upstream
     AlertsView? view,
+=======
+    WoFilter? woFilter,
+>>>>>>> Stashed changes
     List<Alert>? alerts,
     List<WorkOrder>? workOrders,
     List<Issue>? issues,
@@ -61,7 +72,11 @@ class AlertsState extends Equatable {
     String? error,
   }) => AlertsState(
     status: status ?? this.status,
+<<<<<<< Updated upstream
     view: view ?? this.view,
+=======
+    woFilter: woFilter ?? this.woFilter,
+>>>>>>> Stashed changes
     alerts: alerts ?? this.alerts,
     workOrders: workOrders ?? this.workOrders,
     issues: issues ?? this.issues,
@@ -70,7 +85,11 @@ class AlertsState extends Equatable {
   );
 
   @override
+<<<<<<< Updated upstream
   List<Object?> get props => [status, view, alerts, workOrders, issues, stationCount, error];
+=======
+  List<Object?> get props => [status, woFilter, alerts, workOrders, issues, stationCount, error];
+>>>>>>> Stashed changes
 }
 
 /// Live alerts plus the (read-only) work orders at the manager's stations.
@@ -123,7 +142,11 @@ class AlertsCubit extends Cubit<AlertsState> {
       ..add(_stations.watchStations().listen((l) => emit(state.copyWith(stationCount: l.length)), onError: fail));
   }
 
+<<<<<<< Updated upstream
   void setView(AlertsView v) => emit(state.copyWith(view: v));
+=======
+  void setWoFilter(WoFilter f) => emit(state.copyWith(woFilter: f));
+>>>>>>> Stashed changes
 
   void retry() {
     emit(state.copyWith(status: ViewStatus.loading));

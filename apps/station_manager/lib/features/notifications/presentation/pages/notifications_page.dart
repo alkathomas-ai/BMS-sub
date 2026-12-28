@@ -28,22 +28,22 @@ class NotificationsPage extends StatelessWidget {
         final cubit = context.read<NotificationsCubit>();
         return SmScrollPage(
           gap: 14,
-          children: [
-            FadeUp(
-              child: SmDetailHeader(
-                title: 'Notifications',
-                subtitle: '${s.unread} unread · today',
-                backLabel: 'Back to stations',
-                onBack: () => context.canPop() ? context.pop() : context.go(Routes.stations),
-                trailing: SmSecondaryButton(
-                  label: 'Mark all read',
-                  height: 40,
-                  radius: 12,
-                  expand: false,
-                  onPressed: s.unread == 0 ? null : () => unawaited(cubit.markAllRead()),
-                ),
+          header: FadeUp(
+            child: SmDetailHeader(
+              title: 'Notifications',
+              subtitle: '${s.unread} unread · today',
+              backLabel: 'Back to stations',
+              onBack: () => context.canPop() ? context.pop() : context.go(Routes.stations),
+              trailing: SmSecondaryButton(
+                label: 'Mark all read',
+                height: 40,
+                radius: 12,
+                expand: false,
+                onPressed: s.unread == 0 ? null : () => unawaited(cubit.markAllRead()),
               ),
             ),
+          ),
+          children: [
             FadeUp(
               index: 1,
               child: SmPillRow<NotificationFilter>(

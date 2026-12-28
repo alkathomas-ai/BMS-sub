@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:bms_auth/bms_auth.dart';
 import 'package:bms_core/bms_core.dart';
-import 'package:bms_theme/bms_theme.dart';
 import 'package:bms_widgets/bms_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,11 +18,23 @@ import '../../../../core/view_status.dart';
 import '../../../notifications/presentation/cubit/notifications_cubit.dart';
 import '../../domain/station_health.dart';
 import '../cubit/stations_cubit.dart';
+<<<<<<< Updated upstream
 import '../widgets/kpi_tile.dart';
 import '../widgets/station_card.dart';
 
 /// 03 Stations (home) — greeting, alert banner, fleet KPIs, stations, quick actions.
 class StationsPage extends StatelessWidget {
+=======
+import '../widgets/fleet_map_card.dart';
+import '../widgets/station_card.dart';
+
+/// Filter-lines glyph for the "All" segment (StationsV2 mockup).
+const _allIcon = 'M4 6h16M7 12h10M10 18h4';
+
+/// Stations tab (brief §3.2): title + search, the fleet map with 4 count tiles, a segmented
+/// filter (All / Faults / Low / Offline) and the station cards.
+class StationsPage extends StatefulWidget {
+>>>>>>> Stashed changes
   const StationsPage({super.key});
 
   @override
@@ -34,10 +45,61 @@ class StationsPage extends StatelessWidget {
         final cubit = context.read<StationsCubit>();
         return SmScrollPage(
           bottomPadding: SmScrollPage.navPadding,
+<<<<<<< Updated upstream
           children: [
             FadeUp(child: _Greeting(now: now)),
             if (s.alerts.isNotEmpty) FadeUp(index: 1, child: _AlertBanner(state: s)),
             if (s.status == ViewStatus.ready) FadeUp(index: 2, child: _FleetKpis(kpis: FleetKpis.of(s.stations))),
+=======
+          header: FadeUp(
+            child: SmRootTitle(
+              title: 'My stations',
+              subtitle: s.status == ViewStatus.ready ? _note(context, s.stations.length) : null,
+              trailing: BmsIconButton(
+                icon: _searching ? BmsIcons.close : SmIcons.search,
+                semanticLabel: _searching ? 'Close search' : 'Search stations',
+                onPressed: () => _toggleSearch(cubit),
+              ),
+            ),
+          ),
+          children: [
+            if (_searching)
+              BmsTextField(
+                key: const Key('stations-search'),
+                label: 'Search stations',
+                hint: 'Name or area',
+                icon: SmIcons.search,
+                autofocus: true,
+                initialValue: s.query,
+                textInputAction: TextInputAction.search,
+                onChanged: cubit.setQuery,
+              ),
+            if (s.status == ViewStatus.ready) ...[
+              FadeUp(
+                index: 1,
+                child: FleetMapCard(
+                  stations: s.stations,
+                  kpis: FleetKpis.of(s.stations),
+                  onFilter: cubit.setFilter,
+                  onStation: (st) => unawaited(context.push(Routes.station(st.id))),
+                ),
+              ),
+              FadeUp(
+                index: 2,
+                child: SmSegmented<StationFilter>(
+                  semanticLabel: 'Filter stations',
+                  value: s.filter,
+                  onChanged: cubit.setFilter,
+                  segments: const [
+                    SmSegment(StationFilter.all, 'All', icon: _allIcon),
+                    SmSegment(StationFilter.faults, 'Faults', icon: BmsIcons.alert),
+                    SmSegment(StationFilter.low, 'Low', icon: BmsIcons.box),
+                    SmSegment(StationFilter.offline, 'Offline', icon: SmIcons.wifiOff),
+                  ],
+                ),
+              ),
+            ],
+>>>>>>> Stashed changes
             FadeUp(
               index: 3,
               child: Column(
@@ -76,6 +138,7 @@ class StationsPage extends StatelessWidget {
     return org == null ? '$n' : '$n · $org';
   }
 }
+<<<<<<< Updated upstream
 
 class _Greeting extends StatelessWidget {
   const _Greeting({required this.now});
@@ -301,3 +364,5 @@ class _QuickActions extends StatelessWidget {
     );
   }
 }
+=======
+>>>>>>> Stashed changes

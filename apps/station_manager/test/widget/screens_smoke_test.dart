@@ -19,6 +19,7 @@ void main() {
     expect(find.text('Request packs'), findsOneWidget);
   });
 
+<<<<<<< Updated upstream
   testWidgets('Station detail views', (tester) async {
     await open(tester, Routes.station('porter1'));
     for (final view in ['Chargers', 'Bookings', 'Activity', 'Bays']) {
@@ -26,6 +27,12 @@ void main() {
       await settle(tester);
     }
     expect(find.text('Porter1'), findsWidgets);
+=======
+  testWidgets('Station detail', (tester) async {
+    await open(tester, Routes.station('station1'));
+    expect(find.textContaining('Station1'), findsWidgets);
+    expect(find.text('Ongoing jobs here'), findsOneWidget);
+>>>>>>> Stashed changes
   });
 
   testWidgets('Offline station', (tester) async {
@@ -53,6 +60,7 @@ void main() {
   testWidgets('Alerts and work orders', (tester) async {
     await open(tester, Routes.alerts);
     expect(find.text('Cell over-temperature'), findsWidgets);
+<<<<<<< Updated upstream
     // A rider's report from the Rider app shows where it happened and who sent it.
     await tester.scrollUntilVisible(find.text('Door did not open'), 200);
     expect(find.text('Rider report'), findsOneWidget);
@@ -61,8 +69,11 @@ void main() {
     expect(find.textContaining('Arjun Menon'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Work orders'), -200);
     await tester.tap(find.text('Work orders'));
+=======
+    await tester.tap(find.textContaining('Active work orders'));
+>>>>>>> Stashed changes
     await settle(tester);
-    expect(find.text('Read only · your Service Manager runs these'), findsOneWidget);
+    expect(find.text('Read only · Service Manager view'), findsOneWidget);
   });
 
   testWidgets('Inventory with request sheet', (tester) async {

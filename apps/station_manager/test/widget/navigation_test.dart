@@ -46,7 +46,11 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel('Alerts').last);
       await settle(tester);
+<<<<<<< Updated upstream
       expect(find.text('Open alerts'), findsOneWidget);
+=======
+      expect(find.text('Alerts'), findsWidgets);
+>>>>>>> Stashed changes
 
       await tester.tap(find.bySemanticsLabel('Inventory').last);
       await settle(tester);

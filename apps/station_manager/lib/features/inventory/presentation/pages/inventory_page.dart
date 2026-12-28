@@ -57,6 +57,7 @@ class InventoryPage extends StatelessWidget {
         final ready = s.status == ViewStatus.ready;
         return SmScrollPage(
           bottomPadding: SmScrollPage.navPadding,
+<<<<<<< Updated upstream
           children: [
             FadeUp(
               child: SmRootTitle(
@@ -70,8 +71,23 @@ class InventoryPage extends StatelessWidget {
                   loading: s.busy,
                   onPressed: ready && s.stock.isNotEmpty ? () => unawaited(_request(context)) : null,
                 ),
+=======
+          header: FadeUp(
+            child: SmRootTitle(
+              title: 'Inventory',
+              subtitle: 'Packs across your stations',
+              trailing: SmPrimaryButton.compact(
+                label: 'Request packs',
+                icon: BmsIcons.plus,
+                height: 44,
+                expand: false,
+                loading: s.busy,
+                onPressed: ready && s.stock.isNotEmpty ? () => unawaited(_request(context)) : null,
+>>>>>>> Stashed changes
               ),
             ),
+          ),
+          children: [
             if (s.lastSent case final sent?) FadeUp(child: _SentBanner(request: sent)),
             ...switch (s.status) {
               ViewStatus.loading => [const SmLoading(count: 3, height: 130)],

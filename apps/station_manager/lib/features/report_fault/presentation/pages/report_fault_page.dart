@@ -47,8 +47,8 @@ class ReportFaultPage extends StatelessWidget {
         );
         if (s.status != ViewStatus.ready || station == null) {
           return SmScrollPage(
+            header: header,
             children: [
-              header,
               if (s.status == ViewStatus.loading)
                 const SmLoading(count: 3, height: 110)
               else
@@ -58,6 +58,7 @@ class ReportFaultPage extends StatelessWidget {
         }
         final submitted = s.submitted;
         return SmScrollPage(
+          header: header,
           bottomBar: s.valid
               ? SmPrimaryButton(
                   label: isBay ? 'Send and lock bay' : 'Send and lock charger',
@@ -76,7 +77,6 @@ class ReportFaultPage extends StatelessWidget {
                   onBack: () => context.go(Routes.station(submitted.asset.stationId)),
                 ),
           children: [
-            header,
             FadeUp(
               index: 1,
               child: ReportProgress(

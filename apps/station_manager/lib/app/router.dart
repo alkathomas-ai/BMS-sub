@@ -11,6 +11,7 @@ import '../features/account/presentation/cubit/notification_prefs_cubit.dart';
 import '../features/account/presentation/pages/account_page.dart';
 import '../features/alerts/presentation/cubit/alerts_cubit.dart';
 import '../features/alerts/presentation/pages/alerts_page.dart';
+import '../features/alerts/presentation/pages/work_orders_page.dart';
 import '../features/auth/presentation/pages/sign_in_page.dart';
 import '../features/auth/presentation/pages/splash_page.dart';
 import '../features/auth/presentation/pages/verify_otp_page.dart';
@@ -176,10 +177,9 @@ GoRouter buildRouter({required AuthCubit auth, String initialLocation = Routes.h
             routes: [
               GoRoute(
                 path: Routes.alerts,
-                builder: (_, s) => withCubit<AlertsCubit>(
-                  () => di<AlertsCubit>(),
-                  AlertsPage(initialTab: s.uri.queryParameters['tab']),
-                ),
+                // Old deep links (`/alerts?tab=work-orders`) land on the Work orders page.
+                redirect: (_, s) => s.uri.queryParameters['tab'] == 'work-orders' ? Routes.workOrders : null,
+                builder: (_, _) => withCubit<AlertsCubit>(() => di<AlertsCubit>(), const AlertsPage()),
               ),
             ],
           ),
@@ -233,6 +233,7 @@ GoRouter buildRouter({required AuthCubit auth, String initialLocation = Routes.h
           ),
         ],
       ),
+      full(Routes.workOrders, (_) => withCubit<AlertsCubit>(() => di<AlertsCubit>(), const WorkOrdersPage())),
       full(
         '/work-orders/:id',
         (s) => caseRoute((issueId: null, workOrderId: s.pathParameters['id'])),

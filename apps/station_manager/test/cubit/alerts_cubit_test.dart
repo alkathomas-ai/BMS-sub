@@ -33,14 +33,10 @@ void main() {
   );
 
   blocTest<AlertsCubit, AlertsState>(
-    'switches to the read-only work orders view, open ones first',
+    'sorts work orders with the open ones first',
     build: build,
-    act: (c) async {
-      await flush();
-      c.setView(AlertsView.workOrders);
-    },
+    act: (c) => flush(),
     verify: (c) {
-      expect(c.state.view, AlertsView.workOrders);
       final list = c.state.sortedWorkOrders;
       final firstClosed = list.indexWhere((w) => !w.status.isOpen);
       if (firstClosed >= 0) expect(list.skip(firstClosed).every((w) => !w.status.isOpen), isTrue);
@@ -51,7 +47,6 @@ void main() {
     final c = build();
     addTearDown(c.close);
     await flush();
-    c.setView(AlertsView.workOrders);
     final s = c.state;
     final stats = s.woStats;
     expect(stats.open + stats.closed, s.workOrders.length);

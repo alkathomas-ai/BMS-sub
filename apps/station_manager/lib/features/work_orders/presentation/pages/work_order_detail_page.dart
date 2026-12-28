@@ -40,8 +40,8 @@ class WorkOrderDetailPage extends StatelessWidget {
         if (v == null) {
           return SmScrollPage(
             gap: 14,
+            header: SmDetailHeader(title: 'Work order', backLabel: 'Back to alerts', onBack: back),
             children: [
-              SmDetailHeader(title: 'Work order', backLabel: 'Back to alerts', onBack: back),
               if (s.status == ViewStatus.error)
                 SmError(message: s.error ?? 'Couldn’t load this work order.', onRetry: cubit.retry)
               else
@@ -53,23 +53,23 @@ class WorkOrderDetailPage extends StatelessWidget {
         return SmScrollPage(
           gap: 14,
           bottomBar: _BottomBar(view: v, busy: s.busy),
-          children: [
-            FadeUp(
-              child: SmDetailHeader(
-                overline: v.idLabel,
-                title: v.title,
-                titleSize: 21,
-                backLabel: 'Back to alerts',
-                onBack: back,
-                trailing: SmTag(
-                  label: chipLabel,
-                  tone: chipTone,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  radius: 10,
-                  fontSize: 12,
-                ),
+          header: FadeUp(
+            child: SmDetailHeader(
+              overline: v.idLabel,
+              title: v.title,
+              titleSize: 21,
+              backLabel: 'Back to alerts',
+              onBack: back,
+              trailing: SmTag(
+                label: chipLabel,
+                tone: chipTone,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                radius: 10,
+                fontSize: 12,
               ),
             ),
+          ),
+          children: [
             FadeUp(index: 1, child: CaseHero(view: v)),
             FadeUp(
               index: 1,

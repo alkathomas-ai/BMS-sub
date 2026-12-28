@@ -10,6 +10,7 @@ import '../../../../core/ui/motion.dart';
 import '../../../../core/ui/sm_controls.dart';
 import '../../../../core/ui/sm_people.dart';
 import '../../../../core/ui/sm_states.dart';
+import '../../../../core/ui/sm_step_graph.dart';
 import '../../domain/alert_display.dart';
 
 /// Open alert card with its work-order / issue panel and actions.
@@ -43,6 +44,7 @@ class AlertCard extends StatelessWidget {
     final critical = a.severity == AlertSeverity.critical && a.source == AlertSource.controller;
     final w = workOrder;
     final i = issue;
+    final hasBay = a.cabinetId != null && a.bayNumber != null;
     return SmCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,16 +89,37 @@ class AlertCard extends StatelessWidget {
                       alertTitle(a, w),
                       style: BmsType.body.copyWith(color: t.text, fontSize: 16, fontWeight: FontWeight.w600),
                     ),
-                    Row(
-                      spacing: 4,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        BmsIcon(BmsIcons.pin, size: 13, color: t.mute, strokeWidth: 2),
-                        Expanded(
-                          child: Text(
-                            a.location,
-                            style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 4,
+                          children: [
+                            BmsIcon(BmsIcons.pin, size: 13, color: t.mute, strokeWidth: 2),
+                            Flexible(
+                              child: Text(
+                                a.location,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: BmsType.caption.copyWith(color: t.mute, fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          ],
                         ),
+                        if (a.source != AlertSource.rider && a.detail != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(color: t.surf2, borderRadius: BorderRadius.circular(8)),
+                            child: Text(
+                              a.detail!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: BmsType.caption.copyWith(color: t.text, fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ),
                       ],
                     ),
                   ],
@@ -113,7 +136,8 @@ class AlertCard extends StatelessWidget {
               sub: woPanelSub(w),
               chip: woStatusLabel(w.status),
               tone: woTone(w.status),
-              progress: SmWoProgressBar(
+              chipIcon: w.status == WorkOrderStatus.escalated ? BmsIcons.alert : null,
+              progress: SmStepGraph(
                 progress: WoProgress.of(workOrder: w, issue: i),
               ),
             )
@@ -124,7 +148,7 @@ class AlertCard extends StatelessWidget {
               sub: 'Reported ${BmsFormat.ago(i.createdAt, now)}',
               chip: i.status.stationLabel,
               tone: i.status == IssueStatus.asked ? BmsTone.warn : BmsTone.info,
-              progress: SmWoProgressBar(progress: WoProgress.of(issue: i)),
+              progress: SmStepGraph(progress: WoProgress.of(issue: i)),
             ),
           Row(
             spacing: 8,
@@ -133,10 +157,10 @@ class AlertCard extends StatelessWidget {
                 flex: 3,
                 child: SmPrimaryButton.compact(
                   label: w != null
-                      ? 'Track work order'
+                      ? 'Track WO'
                       : i != null
                       ? 'Track issue'
-                      : 'Raise work order',
+                      : 'Raise WO',
                   icon: BmsIcons.wo,
                   height: 44,
                   onPressed: w != null || i != null ? onTrack : onRaise,
@@ -145,8 +169,8 @@ class AlertCard extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: SmSecondaryButton(
-                  label: 'View',
-                  icon: BmsIcons.pin,
+                  label: hasBay ? 'View details' : 'View',
+                  icon: hasBay ? BmsIcons.eye : BmsIcons.pin,
                   height: 44,
                   radius: 14,
                   iconSize: 16,
@@ -169,6 +193,7 @@ class _Panel extends StatelessWidget {
     required this.sub,
     required this.chip,
     required this.tone,
+    this.chipIcon,
     this.progress,
   });
 
@@ -177,6 +202,7 @@ class _Panel extends StatelessWidget {
   final String sub;
   final String chip;
   final BmsTone tone;
+  final String? chipIcon;
   final Widget? progress;
 
   @override
@@ -184,7 +210,11 @@ class _Panel extends StatelessWidget {
     final t = context.bms;
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: t.bg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: t.line),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
@@ -200,7 +230,7 @@ class _Panel extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: BmsType.meta.copyWith(color: t.text, fontWeight: FontWeight.w700),
+                      style: BmsType.body.copyWith(color: t.text, fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                     Text(
                       sub,
@@ -209,7 +239,7 @@ class _Panel extends StatelessWidget {
                   ],
                 ),
               ),
-              SmTag(label: chip, tone: tone),
+              SmTag(label: chip, tone: tone, icon: chipIcon, fontSize: 12, radius: 8),
             ],
           ),
           ?progress,

@@ -11,6 +11,7 @@ import 'package:station_manager/features/account/data/static_team_directory.dart
 import 'package:station_manager/features/account/domain/team_directory.dart';
 import 'package:station_manager/features/alerts/presentation/cubit/alerts_cubit.dart';
 import 'package:station_manager/features/alerts/presentation/pages/alerts_page.dart';
+import 'package:station_manager/features/alerts/presentation/pages/work_orders_page.dart';
 import 'package:station_manager/features/report_fault/presentation/cubit/report_fault_cubit.dart';
 import 'package:station_manager/features/report_fault/presentation/pages/report_fault_page.dart';
 
@@ -50,38 +51,49 @@ void main() {
 
   Widget placeholder(GoRouterState s) => Scaffold(body: Text('route ${s.uri}'));
 
-  group('Alerts', () {
+  group('Alerts and Work orders', () {
     late AlertsCubit cubit;
     setUp(() => cubit = AlertsCubit(alerts: backend, workOrders: backend, issues: backend, stations: backend));
     tearDown(() async => cubit.close());
 
-    GoRouter router() => GoRouter(
-      initialLocation: '/alerts?tab=work-orders',
+    GoRouter router(String initial) => GoRouter(
+      initialLocation: initial,
       routes: [
         GoRoute(
           path: '/alerts',
-          builder: (_, s) => BlocProvider.value(
-            value: cubit,
-            child: AlertsPage(initialTab: s.uri.queryParameters['tab']),
-          ),
+          builder: (_, _) => BlocProvider.value(value: cubit, child: const AlertsPage()),
+        ),
+        GoRoute(
+          path: '/work-orders',
+          builder: (_, _) => BlocProvider.value(value: cubit, child: const WorkOrdersPage()),
         ),
         GoRoute(path: '/work-orders/:id', builder: (_, s) => placeholder(s)),
       ],
     );
 
-    testWidgets('?tab=work-orders opens Work orders; filters and details work', (tester) async {
-      await pump(tester, router());
-      expect(cubit.state.view, AlertsView.workOrders);
+    testWidgets('Alerts shows alerts only, with a link to the Work orders page', (tester) async {
+      await pump(tester, router('/alerts'));
+      expect(find.text('Avg fix time'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp(r'^Active work orders, ')), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Active work orders, ')));
+      await settle(tester);
+      expect(find.byType(WorkOrdersPage), findsOneWidget);
+      expect(find.byType(AlertsPage), findsNothing);
+    });
+
+    testWidgets('Work orders page: filters and details work', (tester) async {
+      await pump(tester, router('/work-orders'));
       expect(find.text('Avg fix time'), findsOneWidget);
-      expect(find.text('Read only · your Service Manager runs these'), findsOneWidget);
+      expect(find.text('Read only · Service Manager view'), findsOneWidget);
       expect(find.textContaining('open the door'), findsNothing);
 
       final closed = cubit.state.woStats.closed;
-      await tester.tap(find.textContaining('Closed ·'));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Closed, ')));
       await settle(tester);
       expect(cubit.state.filteredWorkOrders.length, closed);
 
-      await tester.tap(find.textContaining('All ·'));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^All, ')));
       await settle(tester);
       final first = find.text('Show details').first;
       await tester.ensureVisible(first);
@@ -93,26 +105,6 @@ void main() {
       await tester.tap(find.text('Open full work order'));
       await settle(tester);
       expect(find.textContaining('route /work-orders/'), findsOneWidget);
-    });
-
-    testWidgets('a new ?tab=work-orders is applied to the kept cubit', (tester) async {
-      final r = GoRouter(
-        initialLocation: '/alerts',
-        routes: [
-          GoRoute(
-            path: '/alerts',
-            builder: (_, s) => BlocProvider.value(
-              value: cubit,
-              child: AlertsPage(initialTab: s.uri.queryParameters['tab']),
-            ),
-          ),
-        ],
-      );
-      await pump(tester, r);
-      expect(cubit.state.view, AlertsView.alerts);
-      r.go('/alerts?tab=work-orders');
-      await settle(tester);
-      expect(cubit.state.view, AlertsView.workOrders);
     });
   });
 

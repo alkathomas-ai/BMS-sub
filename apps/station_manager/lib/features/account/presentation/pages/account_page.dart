@@ -67,8 +67,8 @@ class AccountPage extends StatelessWidget {
     final theme = context.watch<AppearanceCubit>().state;
     return SmScrollPage(
       bottomPadding: SmScrollPage.navPadding,
+      header: const FadeUp(child: SmRootTitle(title: 'Account')),
       children: [
-        const FadeUp(child: SmRootTitle(title: 'Account')),
         if (user != null)
           FadeUp(
             index: 1,

@@ -51,7 +51,7 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel('Alerts').last);
       await settle(tester);
-      expect(find.textContaining('Open alerts'), findsOneWidget);
+      expect(find.text('Alerts'), findsWidgets);
 
       await tester.tap(find.bySemanticsLabel('Inventory').last);
       await settle(tester);

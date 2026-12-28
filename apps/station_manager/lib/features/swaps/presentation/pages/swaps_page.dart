@@ -30,15 +30,15 @@ class SwapsPage extends StatelessWidget {
         final name = s.station?.name ?? '';
         return SmScrollPage(
           gap: 14,
-          children: [
-            FadeUp(
-              child: SmDetailHeader(
-                title: 'Swaps today',
-                subtitle: [if (name.isNotEmpty) name, SmFormat.dayMonth(now)].join(' · '),
-                backLabel: name.isEmpty ? 'Back' : 'Back to $name',
-                onBack: () => context.canPop() ? context.pop() : context.go(Routes.station(cubit.stationId)),
-              ),
+          header: FadeUp(
+            child: SmDetailHeader(
+              title: 'Swaps today',
+              subtitle: [if (name.isNotEmpty) name, SmFormat.dayMonth(now)].join(' · '),
+              backLabel: name.isEmpty ? 'Back' : 'Back to $name',
+              onBack: () => context.canPop() ? context.pop() : context.go(Routes.station(cubit.stationId)),
             ),
+          ),
+          children: [
             ...switch (s.status) {
               ViewStatus.loading => [const SmLoading(count: 3, height: 110)],
               ViewStatus.error => [SmError(message: s.error ?? 'Couldn’t load today’s swaps.', onRetry: cubit.retry)],

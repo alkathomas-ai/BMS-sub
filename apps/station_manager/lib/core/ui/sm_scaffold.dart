@@ -14,6 +14,7 @@ class SmScrollPage extends StatelessWidget {
     this.bottomBar,
     this.overlay,
     this.spread = false,
+    this.header,
   });
 
   /// Bottom padding for tab roots (clears the floating nav pill).
@@ -32,6 +33,9 @@ class SmScrollPage extends StatelessWidget {
   /// Longer content still scrolls.
   final bool spread;
 
+  /// Top bar kept fixed while [children] scroll beneath it.
+  final Widget? header;
+
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
@@ -41,22 +45,35 @@ class SmScrollPage extends StatelessWidget {
         children: [
           SafeArea(
             bottom: false,
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final pad = EdgeInsets.fromLTRB(20, 12, 20, bottomBar == null ? bottomPadding : 130);
-                return SingleChildScrollView(
-                  padding: pad,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: spread ? box.maxHeight - pad.vertical : 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisAlignment: spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
-                      spacing: gap,
-                      children: children,
-                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (header != null) Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 8), child: header),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final pad = EdgeInsets.fromLTRB(
+                        20,
+                        header != null ? 6 : 12,
+                        20,
+                        bottomBar == null ? bottomPadding : 130,
+                      );
+                      return SingleChildScrollView(
+                        padding: pad,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: spread ? box.maxHeight - pad.vertical : 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisAlignment: spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+                            spacing: gap,
+                            children: children,
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
+                ),
+              ],
             ),
           ),
           if (bottomBar != null) Positioned(left: 0, right: 0, bottom: 0, child: SmBottomBar(child: bottomBar!)),
@@ -183,25 +200,29 @@ class SmMoreButton extends StatelessWidget {
 
 /// Tab-root title: 13px muted overline + 26px headline.
 class SmRootTitle extends StatelessWidget {
-  const SmRootTitle({super.key, required this.title, this.overline, this.subtitle, this.trailing});
+  const SmRootTitle({super.key, required this.title, this.overline, this.subtitle, this.subtitleWidget, this.trailing});
   final String title;
   final String? overline;
 
   /// Muted line under the title (Stations v2: "4 stations · GreenMile Fleet").
   final String? subtitle;
+
+  /// Rich replacement for [subtitle] (e.g. a status dot before the text).
+  final Widget? subtitleWidget;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final t = context.bms;
+    final hasSub = subtitle != null || subtitleWidget != null;
     return Row(
-      crossAxisAlignment: subtitle != null ? CrossAxisAlignment.center : CrossAxisAlignment.end,
+      crossAxisAlignment: hasSub ? CrossAxisAlignment.center : CrossAxisAlignment.end,
       spacing: 12,
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: subtitle != null ? 2 : 0,
+            spacing: hasSub ? 2 : 0,
             children: [
               if (overline != null)
                 Text(
@@ -212,7 +233,9 @@ class SmRootTitle extends StatelessWidget {
                 header: true,
                 child: Text(title, style: SmType.page.copyWith(color: t.text)),
               ),
-              if (subtitle != null)
+              if (subtitleWidget != null)
+                subtitleWidget!
+              else if (subtitle != null)
                 Text(
                   subtitle!,
                   maxLines: 1,

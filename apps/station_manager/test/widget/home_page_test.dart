@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:station_manager/app/routes.dart';
-import 'package:station_manager/features/alerts/presentation/pages/alerts_page.dart';
+import 'package:station_manager/features/alerts/presentation/pages/work_orders_page.dart';
 import 'package:station_manager/features/home/presentation/pages/home_page.dart';
 import 'package:station_manager/features/home/presentation/widgets/fleet_cards.dart';
 
@@ -46,7 +46,7 @@ void main() {
     expect(find.byType(BatteriesSheet), findsNothing);
   });
 
-  testWidgets('Work orders "View all" opens Alerts', (tester) async {
+  testWidgets('Work orders "View all" opens the Work orders page', (tester) async {
     await signInSneha();
     await pumpApp(tester, initialLocation: Routes.home);
 
@@ -55,7 +55,6 @@ void main() {
     await tester.tap(viewAll);
     await settle(tester);
 
-    expect(find.byType(AlertsPage), findsOneWidget);
-    expect(find.byType(HomePage), findsNothing);
+    expect(find.byType(WorkOrdersPage), findsOneWidget);
   });
 }
